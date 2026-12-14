@@ -11,6 +11,10 @@ describe("signInErrorMessage", () => {
     expect(signInErrorMessage("AccessDenied")).toMatch(/cancelled/);
   });
 
+  it("explains a bad email address", () => {
+    expect(signInErrorMessage("EmailInvalid")).toBe("Please enter a valid email address.");
+  });
+
   it("never shows unknown codes back to the user", () => {
     const msg = signInErrorMessage("<script>alert(1)</script>");
     expect(msg).not.toContain("script");
