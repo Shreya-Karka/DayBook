@@ -23,5 +23,6 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 
 ### Changed
 
+- The testing environment is now called **test env** everywhere: Vercel preview with its own Neon branch `test-env` (DB-45).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
