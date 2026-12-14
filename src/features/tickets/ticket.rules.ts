@@ -1,0 +1,132 @@
+import type { TicketEventType, TicketPriority, TicketStatus } from "./ticket.types";
+import type { UpdateTicketInput } from "./ticket.schemas";
+
+/**
+ * Pure business rules for tickets. Nothing here touches the database, which
+ * is what makes these rules easy to unit test (see ticket.rules.test.ts).
+ */
+
+export const PRIORITY_RANK: Record<TicketPriority, number> = {
+  URGENT: 0,
+  HIGH: 1,
+  MEDIUM: 2,
+  LOW: 3,
+};
+
+export function formatTicketKey(workspaceKey: string, number: number): string {
+  return `${workspaceKey}-${number}`;
+}
+
+/** Most urgent first; among equals, the one scheduled sooner first. */
+export function compareByUrgency(
+  a: { priority: TicketPriority; scheduledStart: string | null; createdAt: string },
+  b: { priority: TicketPriority; scheduledStart: string | null; createdAt: string },
+): number {
+  const byPriority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+  if (byPriority !== 0) return byPriority;
+  if (a.scheduledStart && b.scheduledStart) return a.scheduledStart.localeCompare(b.scheduledStart);
+  if (a.scheduledStart) return -1;
+  if (b.scheduledStart) return 1;
+  return a.createdAt.localeCompare(b.createdAt);
+}
+
+/** A ticket is overdue when its time block has ended and it isn't done. */
+export function isOverdue(
+  t: { status: TicketStatus; scheduledStart: string | null; durationMinutes: number },
+  now: Date,
+): boolean {
+  if (t.status === "DONE" || !t.scheduledStart) return false;
+  const end = new Date(t.scheduledStart).getTime() + t.durationMinutes * 60_000;
+  return end < now.getTime();
+}
+
+/** The fields of a stored ticket that an update can change. */
+export interface TicketState {
+  title: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  scheduledStart: Date | null;
+  durationMinutes: number;
+  rescheduleCount: number;
+  completedAt: Date | null;
+}
+
+export interface PlannedEvent {
+  type: TicketEventType;
+  fromValue: string | null;
+  toValue: string | null;
+}
+
+export interface UpdatePlan {
+  changes: Partial<TicketState>;
+  events: PlannedEvent[];
+}
+
+/**
+ * Works out what an update really changes and which history events it
+ * produces. Fields sent with the same value as before are ignored, so a
+ * client that resends the whole ticket does not create noise in the history.
+ */
+export function planTicketUpdate(
+  before: TicketState,
+  input: UpdateTicketInput,
+  now: Date,
+): UpdatePlan {
+  const changes: Partial<TicketState> = {};
+  const events: PlannedEvent[] = [];
+
+  if (input.title !== undefined && input.title !== before.title) {
+    changes.title = input.title;
+    events.push({ type: "TITLE_CHANGED", fromValue: before.title, toValue: input.title });
+  }
+
+  if (input.description !== undefined && input.description !== before.description) {
+    // Description edits are frequent and small; they are not logged as events.
+    changes.description = input.description;
+  }
+
+  if (input.priority !== undefined && input.priority !== before.priority) {
+    changes.priority = input.priority;
+    events.push({ type: "PRIORITY_CHANGED", fromValue: before.priority, toValue: input.priority });
+  }
+
+  if (input.status !== undefined && input.status !== before.status) {
+    changes.status = input.status;
+    // completedAt records when work was finished, and is cleared if reopened.
+    changes.completedAt = input.status === "DONE" ? now : null;
+    events.push({ type: "STATUS_CHANGED", fromValue: before.status, toValue: input.status });
+  }
+
+  if (input.durationMinutes !== undefined && input.durationMinutes !== before.durationMinutes) {
+    changes.durationMinutes = input.durationMinutes;
+    events.push({
+      type: "DURATION_CHANGED",
+      fromValue: String(before.durationMinutes),
+      toValue: String(input.durationMinutes),
+    });
+  }
+
+  if (input.scheduledStart !== undefined) {
+    const next = input.scheduledStart === null ? null : new Date(input.scheduledStart);
+    const prev = before.scheduledStart;
+    const same = (prev?.getTime() ?? null) === (next?.getTime() ?? null);
+
+    if (!same) {
+      changes.scheduledStart = next;
+      const fromValue = prev?.toISOString() ?? null;
+      const toValue = next?.toISOString() ?? null;
+      if (prev && next) {
+        // Moving planned work is the signal the product tracks: "moved 3×".
+        changes.rescheduleCount = before.rescheduleCount + 1;
+        events.push({ type: "RESCHEDULED", fromValue, toValue });
+      } else if (next) {
+        events.push({ type: "SCHEDULED", fromValue, toValue });
+      } else {
+        events.push({ type: "UNSCHEDULED", fromValue, toValue });
+      }
+    }
+  }
+
+  return { changes, events };
+}
