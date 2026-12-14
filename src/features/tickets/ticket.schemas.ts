@@ -9,7 +9,7 @@ import { TICKET_PRIORITIES, TICKET_STATUSES } from "./ticket.types";
 
 const title = z.string().trim().min(1, "Give the ticket a title.").max(200);
 const description = z.string().max(10_000);
-const isoDateTime = z.string().datetime({ offset: true });
+export const isoDateTime = z.string().datetime({ offset: true });
 /** A calendar day, YYYY-MM-DD, that really exists (no 2026-02-30). */
 export const isoDay = z
   .string()
