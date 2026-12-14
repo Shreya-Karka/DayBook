@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Components use these through Tailwind classes such as
+ * bg-surface or text-muted, so light and dark themes come from one place.
+ * The theme is "system" by default; a toggle sets data-theme on <html>.
+ */
+:root {
+  color-scheme: light;
+  --canvas: #f3f5f1;
+  --surface: #ffffff;
+  --surface-2: #edf1eb;
+  --surface-3: #e2e8df;
+  --line: #d9e1d6;
+  --ink: #0f1f1a;
+  --muted: #5b6b64;
+  --faint: #8a9a93;
+  --brand: #00463c;
+  --brand-ink: #e6f5c8;
+  --accent: #b6e04a;
+  --accent-ink: #13300f;
+  --urgent: #e8533f;
+  --high: #d98a14;
+  --medium: #1f8a7c;
+  --low: #7d8d86;
+  --urgent-soft: #fde6e1;
+  --high-soft: #fcefd9;
+  --medium-soft: #dcf1ed;
+  --low-soft: #eaefec;
+  --busy: #dfe5dc;
+  --shadow: 0 1px 2px rgb(15 31 26 / 0.06), 0 8px 24px -12px rgb(15 31 26 / 0.18);
+}
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0b1412;
+  --surface: #111d1a;
+  --surface-2: #172622;
+  --surface-3: #1f312c;
+  --line: #243a34;
+  --ink: #e6efea;
+  --muted: #93a8a0;
+  --faint: #6b8078;
+  --brand: #0f4d42;
+  --brand-ink: #e6f5c8;
+  --accent: #c3ec63;
+  --accent-ink: #10260b;
+  --urgent: #ff7a66;
+  --high: #f0a83c;
+  --medium: #3cc2ae;
+  --low: #8fa39b;
+  --urgent-soft: #3a1d19;
+  --high-soft: #352816;
+  --medium-soft: #12322d;
+  --low-soft: #1c2925;
+  --busy: #1b2b27;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas: #0b1412;
+    --surface: #111d1a;
+    --surface-2: #172622;
+    --surface-3: #1f312c;
+    --line: #243a34;
+    --ink: #e6efea;
+    --muted: #93a8a0;
+    --faint: #6b8078;
+    --brand: #0f4d42;
+    --brand-ink: #e6f5c8;
+    --accent: #c3ec63;
+    --accent-ink: #10260b;
+    --urgent: #ff7a66;
+    --high: #f0a83c;
+    --medium: #3cc2ae;
+    --low: #8fa39b;
+    --urgent-soft: #3a1d19;
+    --high-soft: #352816;
+    --medium-soft: #12322d;
+    --low-soft: #1c2925;
+    --busy: #1b2b27;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-urgent: var(--urgent);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --color-low: var(--low);
+  --color-urgent-soft: var(--urgent-soft);
+  --color-high-soft: var(--high-soft);
+  --color-medium-soft: var(--medium-soft);
+  --color-low-soft: var(--low-soft);
+  --color-busy: var(--busy);
+  --shadow-card: var(--shadow);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+* {
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px; /* stops iOS from zooming into fields */
+}
+
+/* Busy calendar time: diagonal hatching reads as "not yours" at a glance. */
+.busy-hatch {
+  background-color: var(--busy);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--ink) 6%, transparent) 6px 7px
+  );
+}
+
+.scroll-x {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
