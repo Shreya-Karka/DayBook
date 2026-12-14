@@ -11,9 +11,34 @@ const base: TicketState = {
   durationMinutes: 60,
   rescheduleCount: 0,
   completedAt: null,
+  dueDate: null,
 };
 
 describe("planTicketUpdate", () => {
+  it("records a new due date as YYYY-MM-DD and ignores the same date again", () => {
+    const plan = planTicketUpdate(base, { dueDate: "2026-12-20" }, now);
+    expect(plan.changes.dueDate?.toISOString()).toBe("2026-12-20T00:00:00.000Z");
+    expect(plan.events).toEqual([
+      { type: "DUE_DATE_CHANGED", fromValue: null, toValue: "2026-12-20" },
+    ]);
+    const same = planTicketUpdate(
+      { ...base, dueDate: new Date("2026-12-20T00:00:00.000Z") },
+      { dueDate: "2026-12-20" },
+      now,
+    );
+    expect(same.events).toEqual([]);
+  });
+
+  it("clears a due date", () => {
+    const plan = planTicketUpdate(
+      { ...base, dueDate: new Date("2026-12-20T00:00:00.000Z") },
+      { dueDate: null },
+      now,
+    );
+    expect(plan.changes).toEqual({ dueDate: null });
+    expect(plan.events[0]).toMatchObject({ fromValue: "2026-12-20", toValue: null });
+  });
+
   it("counts a move from one time to another as a reschedule", () => {
     const plan = planTicketUpdate(base, { scheduledStart: "2026-12-16T15:00:00Z" }, now);
     expect(plan.changes.rescheduleCount).toBe(1);

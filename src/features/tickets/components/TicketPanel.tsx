@@ -1,0 +1,190 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { Button, IconButton } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import type { UpdateTicketInput } from "../ticket.schemas";
+import type { TicketDto } from "../ticket.types";
+import { DueChip } from "./DueChip";
+import { PriorityPill } from "./PriorityPill";
+import {
+  DueDateInput,
+  EstimateSelect,
+  Field,
+  inputClass,
+  PriorityPicker,
+  StatusPicker,
+} from "./TicketFields";
+
+/**
+ * The side panel for one ticket. Every field saves the moment it changes;
+ * text fields save when you leave them or press Enter. Undo lives in the toast.
+ */
+export function TicketPanel({
+  ticket,
+  onClose,
+  onChange,
+  onDelete,
+}: {
+  ticket: TicketDto | null;
+  onClose: () => void;
+  onChange: (patch: UpdateTicketInput) => void;
+  onDelete: () => void;
+}) {
+  useEffect(() => {
+    if (!ticket) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ticket, onClose]);
+
+  return (
+    <AnimatePresence>
+      {ticket && (
+        <>
+          <motion.div
+            className="fixed inset-0 z-40 bg-black/30 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+          />
+          <motion.aside
+            key="panel"
+            role="dialog"
+            aria-label={`${ticket.key}: ${ticket.title}`}
+            initial={{ x: 40, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: 40, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 36 }}
+            className="bg-surface border-line shadow-card fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l"
+          >
+            <PanelBody
+              key={ticket.id}
+              ticket={ticket}
+              onClose={onClose}
+              onChange={onChange}
+              onDelete={onDelete}
+            />
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function PanelBody({
+  ticket,
+  onClose,
+  onChange,
+  onDelete,
+}: {
+  ticket: TicketDto;
+  onClose: () => void;
+  onChange: (patch: UpdateTicketInput) => void;
+  onDelete: () => void;
+}) {
+  const [title, setTitle] = useState(ticket.title);
+  const [description, setDescription] = useState(ticket.description);
+
+  // Follow changes that come from elsewhere (Undo, the row's status button).
+  useEffect(() => setTitle(ticket.title), [ticket.title]);
+  useEffect(() => setDescription(ticket.description), [ticket.description]);
+
+  function saveTitle() {
+    const next = title.trim();
+    if (!next) {
+      setTitle(ticket.title);
+      return;
+    }
+    if (next !== ticket.title) onChange({ title: next });
+  }
+  function saveDescription() {
+    if (description !== ticket.description) onChange({ description });
+  }
+
+  return (
+    <>
+      <header className="border-line flex items-center gap-2 border-b px-5 py-3">
+        <span className="text-faint font-mono text-xs">{ticket.key}</span>
+        <PriorityPill priority={ticket.priority} />
+        <DueChip ticket={ticket} />
+        <span className="flex-1" />
+        <IconButton aria-label="Close ticket" size="sm" onClick={onClose}>
+          <Icon name="close" />
+        </IconButton>
+      </header>
+
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
+        <label className="sr-only" htmlFor="panel-title">
+          Title
+        </label>
+        <textarea
+          id="panel-title"
+          rows={2}
+          value={title}
+          maxLength={200}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={saveTitle}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.blur();
+            }
+          }}
+          className="font-display focus:bg-surface-2 w-full resize-none rounded-xl bg-transparent px-2 py-1 text-xl font-bold outline-none"
+        />
+
+        <Field label="Status">
+          <StatusPicker value={ticket.status} onChange={(status) => onChange({ status })} />
+        </Field>
+        <Field label="Urgency">
+          <PriorityPicker value={ticket.priority} onChange={(priority) => onChange({ priority })} />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Due date" htmlFor="panel-due">
+            <DueDateInput
+              id="panel-due"
+              value={ticket.dueDate}
+              onChange={(dueDate) => onChange({ dueDate })}
+            />
+          </Field>
+          <Field label="Estimate" htmlFor="panel-estimate">
+            <EstimateSelect
+              id="panel-estimate"
+              value={ticket.durationMinutes}
+              onChange={(durationMinutes) => onChange({ durationMinutes })}
+            />
+          </Field>
+        </div>
+        <Field label="Details" htmlFor="panel-description">
+          <textarea
+            id="panel-description"
+            rows={5}
+            placeholder="Add details, links or a checklist"
+            value={description}
+            maxLength={10_000}
+            onChange={(e) => setDescription(e.target.value)}
+            onBlur={saveDescription}
+            className={`${inputClass} h-auto py-2.5`}
+          />
+        </Field>
+      </div>
+
+      <footer className="border-line flex items-center justify-between border-t px-5 py-3">
+        <span className="text-faint text-xs">
+          Created{" "}
+          {new Date(ticket.createdAt).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+          })}
+        </span>
+        <Button variant="ghost" size="sm" onClick={onDelete} className="hover:text-urgent">
+          <Icon name="trash" size={16} />
+          Delete
+        </Button>
+      </footer>
+    </>
+  );
+}

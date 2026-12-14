@@ -50,6 +50,16 @@ export interface TicketState {
   durationMinutes: number;
   rescheduleCount: number;
   completedAt: Date | null;
+  dueDate: Date | null;
+}
+
+/** A due date as the API shows it: YYYY-MM-DD (stored as midnight UTC). */
+export function toIsoDay(d: Date | null): string | null {
+  return d ? d.toISOString().slice(0, 10) : null;
+}
+
+export function fromIsoDay(v: string | null): Date | null {
+  return v ? new Date(`${v}T00:00:00.000Z`) : null;
 }
 
 export interface PlannedEvent {
@@ -105,6 +115,14 @@ export function planTicketUpdate(
       fromValue: String(before.durationMinutes),
       toValue: String(input.durationMinutes),
     });
+  }
+
+  if (input.dueDate !== undefined) {
+    const prev = toIsoDay(before.dueDate);
+    if (input.dueDate !== prev) {
+      changes.dueDate = fromIsoDay(input.dueDate);
+      events.push({ type: "DUE_DATE_CHANGED", fromValue: prev, toValue: input.dueDate });
+    }
   }
 
   if (input.scheduledStart !== undefined) {

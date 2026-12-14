@@ -12,7 +12,7 @@ import type { TicketDetailRow, TicketRow } from "./ticket.mapper";
 
 const listInclude = {
   workspace: { select: { key: true } },
-  followUps: { select: { status: true } },
+  followUps: { where: { deletedAt: null }, select: { status: true } },
   _count: { select: { notes: true } },
 } satisfies Prisma.TicketInclude;
 
@@ -24,6 +24,7 @@ export function findActiveTickets(workspaceId: string, now: Date): Promise<Ticke
   return prisma.ticket.findMany({
     where: {
       workspaceId,
+      deletedAt: null,
       OR: [{ status: { not: "DONE" } }, { completedAt: { gte: doneSince } }],
     },
     include: listInclude,
@@ -38,7 +39,7 @@ export function findTicketsScheduledBetween(
   to: Date,
 ): Promise<TicketRow[]> {
   return prisma.ticket.findMany({
-    where: { workspaceId, scheduledStart: { gte: from, lt: to } },
+    where: { workspaceId, deletedAt: null, scheduledStart: { gte: from, lt: to } },
     include: listInclude,
     orderBy: { scheduledStart: "asc" },
     take: MAX_LIST,
@@ -48,8 +49,15 @@ export function findTicketsScheduledBetween(
 /** Finds a ticket only if `userId` may see it. */
 export function findTicketForUser(ticketId: string, userId: string, db: Db = prisma) {
   return db.ticket.findFirst({
-    where: { id: ticketId, workspace: { members: { some: { userId } } } },
+    where: { id: ticketId, deletedAt: null, workspace: { members: { some: { userId } } } },
     include: listInclude,
+  });
+}
+
+/** Finds a deleted ticket that `userId` may restore. */
+export function findDeletedTicketForUser(ticketId: string, userId: string) {
+  return prisma.ticket.findFirst({
+    where: { id: ticketId, deletedAt: { not: null }, workspace: { members: { some: { userId } } } },
   });
 }
 
@@ -58,7 +66,7 @@ export async function findTicketDetailForUser(
   userId: string,
 ): Promise<TicketDetailRow | null> {
   const row = await prisma.ticket.findFirst({
-    where: { id: ticketId, workspace: { members: { some: { userId } } } },
+    where: { id: ticketId, deletedAt: null, workspace: { members: { some: { userId } } } },
     include: {
       ...listInclude,
       notes: { include: { author: { select: { name: true } } }, orderBy: { createdAt: "desc" } },
@@ -72,7 +80,7 @@ export async function findTicketDetailForUser(
   });
   if (!row) return null;
   const followUpRows = await prisma.ticket.findMany({
-    where: { parentId: row.id },
+    where: { parentId: row.id, deletedAt: null },
     include: listInclude,
     orderBy: { createdAt: "asc" },
   });
@@ -98,8 +106,21 @@ export function insertEvents(ticketId: string, actorId: string, events: PlannedE
   });
 }
 
-export function deleteTicketById(ticketId: string) {
-  return prisma.ticket.delete({ where: { id: ticketId } });
+export function markTicketDeleted(ticketId: string, now: Date) {
+  return prisma.ticket.update({ where: { id: ticketId }, data: { deletedAt: now } });
+}
+
+export function restoreTicketById(ticketId: string): Promise<TicketRow> {
+  return prisma.ticket.update({
+    where: { id: ticketId },
+    data: { deletedAt: null },
+    include: listInclude,
+  });
+}
+
+/** Removes for good the workspace's tickets deleted before `before`. */
+export function purgeDeletedTickets(workspaceId: string, before: Date) {
+  return prisma.ticket.deleteMany({ where: { workspaceId, deletedAt: { lt: before } } });
 }
 
 export function insertNote(ticketId: string, authorId: string, body: string) {
