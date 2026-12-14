@@ -9,6 +9,6 @@ type Ctx = RouteContext<{ ticketId: string }>;
 export const POST = route(async (req, { params }: Ctx) => {
   const userId = await requireUserId();
   const { ticketId } = await params;
-  const input = await parseBody(req, createTicketSchema.omit({ parentId: true }));
+  const input = await parseBody(req, createTicketSchema.omit({ parentId: true }).strict());
   return ok(await tickets.createFollowUp(userId, ticketId, input), 201);
 });

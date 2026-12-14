@@ -21,6 +21,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Tickets screen: tickets grouped by To do, Doing and Done; "New ticket" with title, status, urgency, due date and estimate; a side panel where every change saves at once with Undo; delete asks once and can be undone (deleted tickets are kept for a day, then removed for good); new `POST /api/tickets/:id/restore` (DB-23).
 - Ticket history in the side panel, newest first, in plain words with who and when; "Moved N×" now counts only moves to a later day in your own time zone (moves within a day are recorded but not counted) (DB-24).
 - Notes in the ticket panel: add, edit and delete your own notes; line breaks kept and web addresses shown as safe links; "edited" shown after a change; new `PATCH`/`DELETE /api/notes/:id` (author only; others get 404) (DB-25).
+- Follow-up tickets: "Add follow-up" in the ticket panel makes a linked ticket that copies the urgency and can have its own due date; both tickets show the link and open each other; rows show how many follow-ups are done; a deleted ticket's link is hidden (DB-26).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
 
