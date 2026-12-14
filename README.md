@@ -30,6 +30,7 @@ The step-by-step guide for every account and key is the Confluence page
 | `npm run typecheck`  | TypeScript only                                                           |
 | `npm run lint`       | ESLint only                                                               |
 | `npm test`           | Unit tests (Vitest)                                                       |
+| `npm run test:int`   | Integration tests on a real database (needs `DATABASE_URL`)               |
 | `npm run test:e2e`   | Browser tests (Playwright)                                                |
 | `npm run build`      | Production build                                                          |
 | `npm run db:migrate` | Apply database changes locally                                            |
