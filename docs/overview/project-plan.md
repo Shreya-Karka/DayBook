@@ -28,8 +28,8 @@ properly. Nothing is merged into the release without review.
 
 | Tool | What it is for | Status |
 |---|---|---|
-| **Jira** | Epics, stories, sprints, statuses (To Do, In Progress, In Review, Done) | Connected (Shreya's Atlassian site) |
-| **Confluence** | All documents: business case, plan, designs, sprint reviews | Connected (same site) |
+| **Jira** | Epics, stories, sprints, statuses (To Do, In Progress, In Review, Done) | In use: project "My Software Team" (KAN), epics KAN-4 to KAN-12 |
+| **Confluence** | All documents: business case, plan, designs, sprint reviews | Not switched on yet on the Atlassian site; docs live in the repo until it is |
 | **GitHub** (private repo `work-planner`) | Code, one branch and pull request per story, code review | Shreya to create the empty repo |
 | **GitHub Actions** | Runs lint, type checks and tests on every pull request | Comes with GitHub |
 | **Vercel** | Hosts the app; a preview link for every pull request | Shreya to sign up with GitHub |
