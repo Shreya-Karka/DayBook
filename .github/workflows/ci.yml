@@ -1,0 +1,75 @@
+# Automatic checks on every pull request and on main (DB-16).
+# No secret keys are used: the values below are throwaway test settings.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same pull request cancels the older, now pointless run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Type check, lint, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # A throwaway Postgres so we can prove every migration applies cleanly.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: daybook
+          POSTGRES_PASSWORD: daybook
+          POSTGRES_DB: daybook_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U daybook"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://daybook:daybook@localhost:5432/daybook_test
+      DIRECT_URL: postgresql://daybook:daybook@localhost:5432/daybook_test
+      AUTH_SECRET: ci-only-not-a-real-secret
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Database migrations apply on an empty database
+        run: npx prisma migrate deploy
+
+      - name: Migrations match the schema
+        run: npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url "postgresql://daybook:daybook@localhost:5432/postgres" --exit-code
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build

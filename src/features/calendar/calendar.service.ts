@@ -18,7 +18,8 @@ export async function getBusy(userId: string, query: BusyQuery): Promise<BusyRes
 
   try {
     let accessToken = account.access_token;
-    const expired = !account.expires_at || account.expires_at - REFRESH_MARGIN_SECONDS < Date.now() / 1000;
+    const expired =
+      !account.expires_at || account.expires_at - REFRESH_MARGIN_SECONDS < Date.now() / 1000;
     if (!accessToken || expired) {
       const fresh = await google.refreshAccessToken(account.refresh_token);
       await repo.updateAccessToken(account.providerAccountId, {

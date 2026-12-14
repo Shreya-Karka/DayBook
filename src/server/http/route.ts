@@ -60,7 +60,10 @@ function toErrorResponse(err: unknown) {
 }
 
 /** Reads and validates a JSON body. Bad JSON becomes a 400, not a 500. */
-export async function parseBody<S extends ZodTypeAny>(req: Request, schema: S): Promise<z.output<S>> {
+export async function parseBody<S extends ZodTypeAny>(
+  req: Request,
+  schema: S,
+): Promise<z.output<S>> {
   let raw: unknown;
   try {
     raw = await req.json();

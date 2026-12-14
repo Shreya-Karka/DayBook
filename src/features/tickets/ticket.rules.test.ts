@@ -47,18 +47,28 @@ describe("planTicketUpdate", () => {
   it("stamps completedAt when done and clears it when reopened", () => {
     const done = planTicketUpdate(base, { status: "DONE" }, now);
     expect(done.changes.completedAt).toEqual(now);
-    const reopened = planTicketUpdate({ ...base, status: "DONE", completedAt: now }, { status: "TODO" }, now);
+    const reopened = planTicketUpdate(
+      { ...base, status: "DONE", completedAt: now },
+      { status: "TODO" },
+      now,
+    );
     expect(reopened.changes.completedAt).toBeNull();
   });
 
   it("ignores fields that did not change", () => {
-    expect(planTicketUpdate(base, { title: "Write spec", priority: "MEDIUM" }, now).events).toEqual([]);
+    expect(planTicketUpdate(base, { title: "Write spec", priority: "MEDIUM" }, now).events).toEqual(
+      [],
+    );
   });
 });
 
 describe("isOverdue", () => {
   it("is true only for unfinished work whose time block has ended", () => {
-    const t = { status: "TODO" as const, scheduledStart: "2026-12-14T14:00:00Z", durationMinutes: 60 };
+    const t = {
+      status: "TODO" as const,
+      scheduledStart: "2026-12-14T14:00:00Z",
+      durationMinutes: 60,
+    };
     expect(isOverdue(t, now)).toBe(true);
     expect(isOverdue({ ...t, status: "DONE" }, now)).toBe(false);
     expect(isOverdue({ ...t, scheduledStart: "2026-12-14T15:30:00Z" }, now)).toBe(false);
