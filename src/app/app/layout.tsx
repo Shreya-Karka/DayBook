@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/server/auth/auth";
+import { AppProviders } from "./providers";
 
 /**
  * Every planner page sits under /app. This layout is the real gate: it checks
@@ -9,5 +10,5 @@ import { auth } from "@/server/auth/auth";
 export default async function PlannerLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/signin");
-  return <>{children}</>;
+  return <AppProviders>{children}</AppProviders>;
 }

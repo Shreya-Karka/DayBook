@@ -17,6 +17,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Workspaces: list and create, keys unique per person, one default workspace even under load; other people's workspaces and tickets answer 404; integration tests on a real database in CI (DB-19).
 - Code now lives on GitHub in the private repo Shreya-Karka/DayBook; CI runs on every pull request (DB-44).
 - Landing page with the day preview, "How it works" and "Free while in beta"; signed-in visitors see "Open Daybook"; signing out returns to the landing page (DB-20).
+- App shell on every signed-in screen: green top bar with logo, workspace switcher (switch or add a workspace), screen tabs, light/dark/device theme toggle and account menu with Sign out; /app opens your first workspace; someone else's workspace answers 404 (DB-29).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
 
