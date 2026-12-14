@@ -110,3 +110,38 @@ local `.env` file, never in the code.
 | Too many features for the first release | Keep "Later" epics out until the first release is live |
 | Google reviews apps that ask for calendar access | Ask only for free/busy; keep the app in "testing" mode for first users |
 | Work done but never reviewed | Nothing is Done until Shreya accepts it in the sprint review |
+
+## 8. Setting up each tool (Daybook home in every tool)
+
+What exists now, and what Shreya needs to create because Claude can't from here.
+
+| Tool | Status | What to do |
+|---|---|---|
+| Jira | Epics live in project "My Software Team" (KAN-4 to KAN-12), label `daybook` | Shreya creates a new project "Daybook" (steps below). Claude then moves the epics into it. |
+| Confluence | Not switched on in the Atlassian site | Shreya adds Confluence to the site (free plan). Claude then makes a "Daybook" space and copies these docs in. |
+| Figma | Claude can't create Figma files from here | Optional. The Claude design pages are the design home for now. |
+| GitHub | Repo not created (Claude gets "no permission") | Shreya creates an empty private repo `work-planner`. Claude then pushes the code. |
+| Vercel | Not set up | Shreya imports the GitHub repo once the code is pushed. |
+
+### Jira: create the Daybook project
+1. Open Jira, choose **Projects**, then **Create project**.
+2. Pick **Scrum** under Software development.
+3. Name it **Daybook**, and set the key to **DB**.
+4. Tell Claude. Claude moves the 9 epics there and tidies the old copies.
+
+### Confluence: switch it on
+1. Go to admin.atlassian.com, open your site, choose **Products**, then **Add product**.
+2. Pick **Confluence**, the Free plan.
+3. Tell Claude. Claude makes the "Daybook" space.
+
+### GitHub: create the empty repo
+1. On github.com, press **+** at the top right, then **New repository**.
+2. Name it **work-planner**, choose **Private**.
+3. Leave every box unticked (no README, no .gitignore, no license), then **Create repository**.
+4. Tell Claude. Claude pushes the code and opens the pull requests.
+
+### Vercel: put the app online (after the code is on GitHub)
+1. On vercel.com, sign up with GitHub.
+2. Choose **Add New**, then **Project**, and import **work-planner**.
+3. Add the values listed in `.env.example` (database link, Google sign-in keys, secret).
+4. Press **Deploy**.
