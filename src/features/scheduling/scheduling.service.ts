@@ -14,17 +14,24 @@ import { formatTicketKey, planTicketUpdate, toIsoDay } from "@/features/tickets/
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import type { Interval } from "./slots";
 import { DEFAULT_HORIZON_DAYS, suggestSlots, type SuggestHours } from "./suggest";
+import { dayLoads } from "./day-load";
 import { buildPlan, compareForPlanning, PLAN_HORIZON_DAYS, type PlanCandidate } from "./plan";
 import { MAX_PLAN_ITEMS, type PlanItemsInput } from "./scheduling.schemas";
-import type { PlanPreviewDto, PlanResultDto, SuggestionsDto } from "./scheduling.types";
+import type {
+  DayLoadsDto,
+  PlanPreviewDto,
+  PlanResultDto,
+  SuggestionsDto,
+} from "./scheduling.types";
 import * as repo from "./scheduling.repository";
 
 /**
- * Scheduling use cases: suggesting free times (DB-30) and "Plan it for me"
- * (DB-31). Each gathers what is busy (the person's planned tickets and, if
- * connected, their calendar), then lets the pure rules in suggest.ts and
- * plan.ts decide. A calendar problem never blocks either: the answer says
- * whether meetings were included.
+ * Scheduling use cases: suggesting free times (DB-30), "Plan it for me"
+ * (DB-31) and how full each coming day is (DB-32). Each gathers what is
+ * busy (the person's planned tickets and, if connected, their calendar),
+ * then lets the pure rules in suggest.ts, plan.ts and day-load.ts decide.
+ * A calendar problem never blocks any of them: the answer says whether
+ * meetings were included.
  */
 
 interface BusyContext {
@@ -76,6 +83,25 @@ async function busyContext(
     },
     busy,
     calendar: calendar.status,
+  };
+}
+
+/** Days shown in the "Needs attention" panel: today and the next six. */
+export const DAY_LOAD_DAYS = 7;
+
+/** How full each of the next seven days is, against the person's working day. */
+export async function getDayLoads(userId: string, now: Date = new Date()): Promise<DayLoadsDto> {
+  const ctx = await busyContext(userId, now, DAY_LOAD_DAYS);
+  return {
+    days: dayLoads({
+      now,
+      timeZone: ctx.settings.timeZone,
+      hours: ctx.hours,
+      busy: ctx.busy,
+      days: DAY_LOAD_DAYS,
+    }),
+    calendar: ctx.calendar,
+    timeZone: ctx.settings.timeZone,
   };
 }
 
