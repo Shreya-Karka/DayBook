@@ -35,9 +35,9 @@ hours. Anything above 8 gets split.
 | To Do       | Planned into a sprint, not started.                                   |
 | In Progress | A branch `wp-N-short-name` is open and being worked on.               |
 | In Review   | A pull request is open with its description in `docs/sprints/prs/WP-N.md`, checks pass, and it waits for review. |
-| Done        | Reviewed, merged into `main`, and accepted by the product owner (Manu) in the sprint review. |
+| Done        | Reviewed, merged into `main`, and accepted by the product owner (Shreya) in the sprint review. |
 
-Roles: **Manu is the product owner**: approves each sprint's scope before it
+Roles: **Shreya is the product owner**: approves each sprint's scope before it
 starts and accepts or sends back stories at the sprint review. Big features
 get a short design doc in `docs/design/` before any code.
 
