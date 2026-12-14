@@ -23,3 +23,22 @@ export function findPlannedWork(userId: string, from: Date, to: Date, exceptTick
     take: 1000,
   });
 }
+
+/** Open work in a workspace that has no time yet: what "Plan it for me" places. */
+export function findUnplannedTickets(workspaceId: string, take: number) {
+  return prisma.ticket.findMany({
+    where: { workspaceId, deletedAt: null, status: { not: "DONE" }, scheduledStart: null },
+    select: {
+      id: true,
+      number: true,
+      title: true,
+      priority: true,
+      dueDate: true,
+      durationMinutes: true,
+      createdAt: true,
+      workspace: { select: { key: true } },
+    },
+    orderBy: { createdAt: "asc" },
+    take,
+  });
+}
