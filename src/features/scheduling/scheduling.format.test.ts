@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatSlot, loadWord } from "./scheduling.format";
+import { formatSlot, groupByDay, loadWord } from "./scheduling.format";
 
 const CHI = "America/Chicago";
 const now = new Date("2027-01-04T14:00:00Z"); // Monday 8:00 AM in Chicago
@@ -23,5 +23,25 @@ describe("loadWord", () => {
     expect(loadWord(0)).toBe("Quiet day");
     expect(loadWord(0.4)).toBe("Some plans");
     expect(loadWord(0.9)).toBe("Busy day");
+  });
+});
+
+describe("groupByDay", () => {
+  it("keeps days in order and items within them", () => {
+    const groups = groupByDay([
+      { day: "2027-01-04", id: "a" },
+      { day: "2027-01-05", id: "b" },
+      { day: "2027-01-04", id: "c" },
+    ]);
+    expect(groups).toEqual([
+      {
+        day: "2027-01-04",
+        items: [
+          { day: "2027-01-04", id: "a" },
+          { day: "2027-01-04", id: "c" },
+        ],
+      },
+      { day: "2027-01-05", items: [{ day: "2027-01-05", id: "b" }] },
+    ]);
   });
 });

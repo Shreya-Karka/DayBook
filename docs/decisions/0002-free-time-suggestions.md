@@ -30,6 +30,17 @@ calls it; nothing else decides.
 deleted, plus calendar meetings when the calendar is connected. Tickets have
 no owner yet; when they do, "their own" should follow the owner.
 
+## Plan it for me (DB-31)
+
+The planner reuses the same rules. `buildPlan` in
+`src/features/scheduling/plan.ts` takes the unplanned work most urgent
+first, then soonest due, then oldest, asks `suggestSlots` for the single
+best time in the next 7 days, and treats each placed ticket as busy for the
+next one. The preview is saved only when the person accepts it, in one
+transaction. Saving skips any ticket that changed since the preview, and
+Undo clears only tickets still at the time the plan gave them, so neither
+can overwrite newer work.
+
 ## Options we didn't take
 
 - **A smarter optimiser** (weighting focus time, energy, deadlines): better

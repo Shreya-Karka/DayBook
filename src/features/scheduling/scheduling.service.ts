@@ -1,37 +1,53 @@
 import "server-only";
+import { prisma } from "@/server/db/prisma";
 import { DAY_MS, MINUTE } from "@/lib/dates";
+import { dayInZone } from "@/lib/zoned-time";
 import { NotFoundError } from "@/server/http/errors";
 import { getBusy } from "@/features/calendar/calendar.service";
+import type { CalendarStatus } from "@/features/calendar/calendar.types";
 import { getSettings } from "@/features/settings/settings.service";
-import { findTicketForUser } from "@/features/tickets/ticket.repository";
-import { toIsoDay } from "@/features/tickets/ticket.rules";
+import type { UserSettingsDto } from "@/features/settings/settings.types";
+import { assertMember } from "@/features/workspaces/workspace.service";
+import { toTicketDto } from "@/features/tickets/ticket.mapper";
+import * as ticketRepo from "@/features/tickets/ticket.repository";
+import { formatTicketKey, planTicketUpdate, toIsoDay } from "@/features/tickets/ticket.rules";
+import type { TicketDto } from "@/features/tickets/ticket.types";
 import type { Interval } from "./slots";
-import { DEFAULT_HORIZON_DAYS, suggestSlots } from "./suggest";
-import type { SuggestionsDto } from "./scheduling.types";
+import { DEFAULT_HORIZON_DAYS, suggestSlots, type SuggestHours } from "./suggest";
+import { buildPlan, compareForPlanning, PLAN_HORIZON_DAYS, type PlanCandidate } from "./plan";
+import { MAX_PLAN_ITEMS, type PlanItemsInput } from "./scheduling.schemas";
+import type { PlanPreviewDto, PlanResultDto, SuggestionsDto } from "./scheduling.types";
 import * as repo from "./scheduling.repository";
 
 /**
- * Good free times for one ticket (DB-30). Gathers what is busy (the
- * person's planned tickets and, if connected, their calendar), then lets the
- * pure rules in suggest.ts choose. A calendar problem never blocks this: the
- * answer says whether meetings were included.
+ * Scheduling use cases: suggesting free times (DB-30) and "Plan it for me"
+ * (DB-31). Each gathers what is busy (the person's planned tickets and, if
+ * connected, their calendar), then lets the pure rules in suggest.ts and
+ * plan.ts decide. A calendar problem never blocks either: the answer says
+ * whether meetings were included.
  */
-export async function suggestForTicket(
-  userId: string,
-  ticketId: string,
-  now: Date = new Date(),
-): Promise<SuggestionsDto> {
-  const ticket = await findTicketForUser(ticketId, userId);
-  if (!ticket) throw new NotFoundError("Ticket");
 
+interface BusyContext {
+  settings: UserSettingsDto;
+  hours: SuggestHours;
+  busy: Interval[];
+  calendar: CalendarStatus;
+}
+
+async function busyContext(
+  userId: string,
+  now: Date,
+  horizonDays: number,
+  exceptTicketId?: string,
+): Promise<BusyContext> {
   const settings = await getSettings(userId);
   // Look a day back too, so work that started yesterday evening and runs
   // into today still counts as busy.
   const from = new Date(now.getTime() - DAY_MS);
-  const to = new Date(now.getTime() + (DEFAULT_HORIZON_DAYS + 1) * DAY_MS);
+  const to = new Date(now.getTime() + (horizonDays + 1) * DAY_MS);
 
   const [planned, calendar] = await Promise.all([
-    repo.findPlannedWork(userId, from, to, ticket.id),
+    repo.findPlannedWork(userId, from, to, exceptTicketId),
     getBusy(userId, { from: now.toISOString(), to: to.toISOString() }),
   ]);
 
@@ -49,10 +65,8 @@ export async function suggestForTicket(
     ...calendar.busy.map((b) => ({ start: new Date(b.start), end: new Date(b.end) })),
   ];
 
-  const result = suggestSlots({
-    now,
-    durationMinutes: ticket.durationMinutes,
-    timeZone: settings.timeZone,
+  return {
+    settings,
     hours: {
       startMin: settings.workdayStartMin,
       endMin: settings.workdayEndMin,
@@ -61,6 +75,26 @@ export async function suggestForTicket(
       lunchEndMin: settings.lunchEndMin,
     },
     busy,
+    calendar: calendar.status,
+  };
+}
+
+/** The three best free times for one ticket. */
+export async function suggestForTicket(
+  userId: string,
+  ticketId: string,
+  now: Date = new Date(),
+): Promise<SuggestionsDto> {
+  const ticket = await ticketRepo.findTicketForUser(ticketId, userId);
+  if (!ticket) throw new NotFoundError("Ticket");
+
+  const ctx = await busyContext(userId, now, DEFAULT_HORIZON_DAYS, ticket.id);
+  const result = suggestSlots({
+    now,
+    durationMinutes: ticket.durationMinutes,
+    timeZone: ctx.settings.timeZone,
+    hours: ctx.hours,
+    busy: ctx.busy,
     dueDay: toIsoDay(ticket.dueDate),
   });
 
@@ -73,7 +107,132 @@ export async function suggestForTicket(
       afterDue: s.afterDue,
     })),
     reason: result.reason,
-    calendar: calendar.status,
-    timeZone: settings.timeZone,
+    calendar: ctx.calendar,
+    timeZone: ctx.settings.timeZone,
   };
+}
+
+/**
+ * "Plan it for me", as a preview: where each unplanned ticket in the
+ * workspace would go this week. Nothing is saved.
+ */
+export async function previewPlan(
+  userId: string,
+  workspaceId: string,
+  now: Date = new Date(),
+): Promise<PlanPreviewDto> {
+  await assertMember(userId, workspaceId);
+  const [rows, ctx] = await Promise.all([
+    repo.findUnplannedTickets(workspaceId, 500),
+    busyContext(userId, now, PLAN_HORIZON_DAYS),
+  ]);
+
+  const candidates: PlanCandidate[] = rows.map((r) => ({
+    id: r.id,
+    priority: r.priority,
+    dueDay: toIsoDay(r.dueDate),
+    durationMinutes: r.durationMinutes,
+    createdAt: r.createdAt,
+  }));
+  // A plan holds at most MAX_PLAN_ITEMS tickets: the most urgent ones.
+  const chosen = candidates.sort(compareForPlanning).slice(0, MAX_PLAN_ITEMS);
+
+  const plan = buildPlan(chosen, {
+    now,
+    timeZone: ctx.settings.timeZone,
+    hours: ctx.hours,
+    busy: ctx.busy,
+  });
+
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const about = (id: string) => {
+    const r = byId.get(id)!;
+    return { ticketId: r.id, key: formatTicketKey(r.workspace.key, r.number), title: r.title };
+  };
+
+  return {
+    placed: plan.placed.map((p) => {
+      const r = byId.get(p.id)!;
+      return {
+        ...about(p.id),
+        priority: r.priority,
+        dueDate: toIsoDay(r.dueDate),
+        start: p.start.toISOString(),
+        end: p.end.toISOString(),
+        day: dayInZone(p.start, ctx.settings.timeZone),
+        afterDue: p.afterDue,
+      };
+    }),
+    unplaced: plan.unplaced.map((u) => ({ ...about(u.id), reason: u.reason })),
+    calendar: ctx.calendar,
+    timeZone: ctx.settings.timeZone,
+  };
+}
+
+/**
+ * Saves an accepted plan in one go. A ticket that changed since the preview
+ * (now planned, done, deleted or moved to another workspace) is left alone
+ * and reported as skipped, so accepting an old preview can't undo newer work.
+ */
+export async function applyPlan(
+  userId: string,
+  workspaceId: string,
+  input: PlanItemsInput,
+): Promise<PlanResultDto> {
+  await assertMember(userId, workspaceId);
+  return setPlannedTimes(userId, workspaceId, input, "apply");
+}
+
+/**
+ * Takes an accepted plan back (the Undo). Only tickets still at the time the
+ * plan gave them lose it; one the person has moved since keeps its new time.
+ */
+export async function undoPlan(
+  userId: string,
+  workspaceId: string,
+  input: PlanItemsInput,
+): Promise<PlanResultDto> {
+  await assertMember(userId, workspaceId);
+  return setPlannedTimes(userId, workspaceId, input, "undo");
+}
+
+async function setPlannedTimes(
+  userId: string,
+  workspaceId: string,
+  input: PlanItemsInput,
+  mode: "apply" | "undo",
+): Promise<PlanResultDto> {
+  const now = new Date();
+  return prisma.$transaction(async (tx) => {
+    const timeZone = await ticketRepo.findUserTimeZone(userId, tx);
+    const tickets: TicketDto[] = [];
+    const skipped: string[] = [];
+
+    for (const item of input.items) {
+      const before = await ticketRepo.findTicketForUser(item.ticketId, userId, tx);
+      const planned = new Date(item.scheduledStart).getTime();
+      const usable =
+        before &&
+        before.workspaceId === workspaceId &&
+        before.status !== "DONE" &&
+        (mode === "apply"
+          ? before.scheduledStart === null
+          : before.scheduledStart?.getTime() === planned);
+      if (!usable) {
+        skipped.push(item.ticketId);
+        continue;
+      }
+
+      const plan = planTicketUpdate(
+        before,
+        { scheduledStart: mode === "apply" ? item.scheduledStart : null },
+        now,
+        timeZone,
+      );
+      const updated = await ticketRepo.updateTicketFields(before.id, plan.changes, tx);
+      await ticketRepo.insertEvents(before.id, userId, plan.events, tx);
+      tickets.push(toTicketDto(updated));
+    }
+    return { tickets, skipped };
+  });
 }

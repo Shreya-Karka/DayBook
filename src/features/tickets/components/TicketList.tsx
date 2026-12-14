@@ -12,6 +12,10 @@ import { groupByStatus } from "../ticket.format";
 import { applyPatch, inversePatch } from "../ticket.optimistic";
 import type { UpdateTicketInput } from "../ticket.schemas";
 import { STATUS_LABEL, TICKET_STATUSES, type TicketDto } from "../ticket.types";
+import { PlanDialog } from "@/features/scheduling/components/PlanDialog";
+import { planApi } from "@/features/scheduling/scheduling.api";
+import type { PlanItemsInput } from "@/features/scheduling/scheduling.schemas";
+import type { PlanResultDto } from "@/features/scheduling/scheduling.types";
 import { NewTicketDialog } from "./NewTicketDialog";
 import { QuickAdd } from "./QuickAdd";
 import { TicketPanel } from "./TicketPanel";
@@ -30,6 +34,7 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
   const { data, error, isLoading, mutate } = useSWR<TicketDto[]>(key, fetcher);
   const toast = useToast();
   const [creating, setCreating] = useState(false);
+  const [planning, setPlanning] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
@@ -42,6 +47,46 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
     (next: TicketDto) =>
       mutate((list = []) => list.map((t) => (t.id === next.id ? next : t)), { revalidate: false }),
     [mutate],
+  );
+
+  /** Puts changed tickets into the list in one go (a plan and its Undo). */
+  const replaceMany = useCallback(
+    (changed: TicketDto[]) => {
+      const byId = new Map(changed.map((t) => [t.id, t]));
+      return mutate((list = []) => list.map((t) => byId.get(t.id) ?? t), { revalidate: false });
+    },
+    [mutate],
+  );
+
+  const onPlanned = useCallback(
+    (result: PlanResultDto, plan: PlanItemsInput) => {
+      void replaceMany(result.tickets);
+      const n = result.tickets.length;
+      const skipped = result.skipped.length;
+      toast({
+        message:
+          `Planned ${n} ${n === 1 ? "ticket" : "tickets"}` +
+          (skipped
+            ? `. ${skipped} changed meanwhile and ${skipped === 1 ? "was" : "were"} left alone.`
+            : ""),
+        action:
+          n > 0
+            ? {
+                label: "Undo",
+                onClick: async () => {
+                  try {
+                    const back = await planApi.undo(workspaceId, plan);
+                    await replaceMany(back.tickets);
+                    toast({ message: "Plan taken back" });
+                  } catch (err) {
+                    toast({ message: errorText(err), tone: "error" });
+                  }
+                },
+              }
+            : undefined,
+      });
+    },
+    [replaceMany, toast, workspaceId],
   );
 
   const update = useCallback(
@@ -99,10 +144,16 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
     <section className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold tracking-tight">Tickets</h1>
-        <Button variant="primary" onClick={() => setCreating(true)}>
-          <Icon name="plus" size={18} />
-          New ticket
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => setPlanning(true)}>
+            <Icon name="sparkle" size={18} />
+            Plan it for me
+          </Button>
+          <Button variant="primary" onClick={() => setCreating(true)}>
+            <Icon name="plus" size={18} />
+            New ticket
+          </Button>
+        </div>
       </div>
 
       <QuickAdd
@@ -165,6 +216,13 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
           void mutate((list = []) => [t, ...list], { revalidate: false });
           toast({ message: `Added ${t.key}` });
         }}
+      />
+
+      <PlanDialog
+        workspaceId={workspaceId}
+        open={planning}
+        onClose={() => setPlanning(false)}
+        onPlanned={onPlanned}
       />
 
       <TicketPanel

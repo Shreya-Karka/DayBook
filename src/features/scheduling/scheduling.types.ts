@@ -1,4 +1,5 @@
 import type { CalendarStatus } from "@/features/calendar/calendar.types";
+import type { TicketDto, TicketPriority } from "@/features/tickets/ticket.types";
 import type { NoSlotReason } from "./suggest";
 
 export interface SuggestedSlotDto {
@@ -19,3 +20,39 @@ export interface SuggestionsDto {
 }
 
 export const suggestionsKey = (ticketId: string) => `/api/tickets/${ticketId}/suggestions`;
+
+export interface PlanItemDto {
+  ticketId: string;
+  key: string;
+  title: string;
+  priority: TicketPriority;
+  dueDate: string | null;
+  start: string; // ISO
+  end: string;
+  day: string; // YYYY-MM-DD in the person's time zone
+  afterDue: boolean;
+}
+
+export interface UnplannedItemDto {
+  ticketId: string;
+  key: string;
+  title: string;
+  reason: NoSlotReason;
+}
+
+/** "Plan it for me" before it is accepted: nothing has changed yet. */
+export interface PlanPreviewDto {
+  placed: PlanItemDto[];
+  unplaced: UnplannedItemDto[];
+  calendar: CalendarStatus;
+  timeZone: string;
+}
+
+/** What accepting (or taking back) a plan changed. */
+export interface PlanResultDto {
+  tickets: TicketDto[];
+  /** Tickets left alone because they changed since the preview. */
+  skipped: string[];
+}
+
+export const planKey = (workspaceId: string) => `/api/workspaces/${workspaceId}/plan`;
