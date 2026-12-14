@@ -6,8 +6,10 @@ import { Button, IconButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { UpdateTicketInput } from "../ticket.schemas";
 import type { TicketDto } from "../ticket.types";
+import { movedLabel } from "../ticket.format";
 import { DueChip } from "./DueChip";
 import { PriorityPill } from "./PriorityPill";
+import { TicketHistory } from "./TicketHistory";
 import {
   DueDateInput,
   EstimateSelect,
@@ -110,6 +112,14 @@ function PanelBody({
         <span className="text-faint font-mono text-xs">{ticket.key}</span>
         <PriorityPill priority={ticket.priority} />
         <DueChip ticket={ticket} />
+        {movedLabel(ticket) && (
+          <span
+            className="bg-high-soft text-high inline-flex h-6 items-center rounded-full px-2 text-xs font-medium"
+            title="Times this ticket was pushed to a later day"
+          >
+            {movedLabel(ticket)}
+          </span>
+        )}
         <span className="flex-1" />
         <IconButton aria-label="Close ticket" size="sm" onClick={onClose}>
           <Icon name="close" />
@@ -169,6 +179,9 @@ function PanelBody({
             onBlur={saveDescription}
             className={`${inputClass} h-auto py-2.5`}
           />
+        </Field>
+        <Field label="History">
+          <TicketHistory ticketId={ticket.id} version={ticket.updatedAt} />
         </Field>
       </div>
 
