@@ -1,0 +1,61 @@
+# Database design
+
+Jira: DB-15 · Confluence: "Database design" (space DayBook1)
+
+Daybook stores everything in one PostgreSQL database (Neon in production).
+The tables are defined in `prisma/schema.prisma`, and every change to them is a
+numbered migration in `prisma/migrations/`. One command builds the whole
+database on an empty server:
+
+```bash
+npm run db:deploy   # production and CI: apply every migration in order
+npm run db:migrate  # local development: apply, and create a new migration if the schema changed
+```
+
+## Tables
+
+| Table               | What it holds                                                         | Notes                                                                 |
+| ------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `User`              | One row per person; also their working hours, work days and time zone | Settings live here because each person has exactly one set            |
+| `Account`           | A sign-in method linked to a user (Google today)                      | Shape fixed by Auth.js; holds Google tokens for calendar access later |
+| `Session`           | A signed-in browser                                                   | Deleting the row signs that browser out immediately                   |
+| `VerificationToken` | One-time email sign-in links                                          | Stored hashed by Auth.js; removed when used or expired                |
+| `Workspace`         | A group of tickets, such as "Work" or "Personal"                      | `key` gives ticket ids like WRK-12                                    |
+| `WorkspaceMember`   | Who may use a workspace, and their role                               | Every permission check goes through this table                        |
+| `Ticket`            | One piece of work: title, status, urgency, planned time, length       | Always belongs to a workspace                                         |
+| `Note`              | Notes added to a ticket over time                                     | Newest first in the screens                                           |
+| `TicketEvent`       | History: who changed what and when                                    | Append-only; powers "moved 3 times"                                   |
+
+## Why it is shaped this way
+
+- **Every ticket belongs to a workspace, and access goes through
+  `WorkspaceMember`.** A query for tickets always joins through the member
+  table with the signed-in user's id, so one person can never read another
+  person's data by guessing an id. It also means teams (epic DB-10) can be added
+  later without changing how permissions are checked.
+- **Ticket numbers per workspace** (`WRK-12`) are easier to say out loud than
+  database ids. `nextNumber` is incremented in the same transaction as the
+  insert, so two tickets created at once never get the same number.
+- **Times are stored in UTC** and converted to the person's time zone on screen.
+  This avoids bugs when daylight saving changes or when someone travels.
+- **History is append-only.** Rows in `TicketEvent` are never edited, so the
+  record of what happened can be trusted.
+- **Sessions live in the database, not in a cookie-only token**, so signing out
+  or removing a session takes effect everywhere at once.
+
+## Indexes
+
+- `Ticket (workspaceId, status)`: the board view.
+- `Ticket (workspaceId, scheduledStart)`: the calendar and Today views.
+- `Ticket (parentId)`: follow-up tickets.
+- `Note (ticketId, createdAt)` and `TicketEvent (ticketId, createdAt)`: the
+  ticket panel.
+- `WorkspaceMember (userId)`: "which workspaces can I see".
+
+## Known limits (to revisit)
+
+- Deleting a person who wrote notes or tickets is blocked by the database, on
+  purpose, until "delete my account" is designed (it must decide what happens
+  to shared work).
+- Settings are columns on `User`. If settings grow a lot, they move to their
+  own table.

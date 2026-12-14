@@ -1,4 +1,4 @@
-// Database schema. Read docs/ARCHITECTURE.md ("Data model") for the why.
+// Database schema. Read docs/database.md for what each table is for and why.
 
 generator client {
   provider = "prisma-client-js"
