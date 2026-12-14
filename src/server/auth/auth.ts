@@ -6,11 +6,13 @@ import { prisma } from "@/server/db/prisma";
 import { saveGoogleTokens } from "@/features/calendar/calendar.repository";
 import { ensureDefaultWorkspace } from "@/features/workspaces/workspace.service";
 import { EMAIL_LINK_MAX_AGE, isEmailSignInEnabled, sendSignInEmail } from "./email-link";
+import { isGoogleSignInEnabled } from "./sign-in-options";
 
 /**
  * Auth.js configuration. Reads AUTH_SECRET, AUTH_GOOGLE_ID and
  * AUTH_GOOGLE_SECRET from the environment, plus AUTH_RESEND_KEY and
- * AUTH_EMAIL_FROM for email links (optional: without a key, only Google shows).
+ * AUTH_EMAIL_FROM for email links. Every provider is optional: one whose keys
+ * are missing is left out, so the app still builds and runs (DB-46).
  *
  * Sessions live in the database (not in a JWT) so a session can be revoked
  * server-side by deleting its row. See docs/decisions/0001-sign-in.md.
@@ -18,7 +20,7 @@ import { EMAIL_LINK_MAX_AGE, isEmailSignInEnabled, sendSignInEmail } from "./ema
 const providers = [
   // Google checks that people own their address, so a Google sign-in may join
   // an account first made with an email link for the same address.
-  Google({ allowDangerousEmailAccountLinking: true }),
+  ...(isGoogleSignInEnabled() ? [Google({ allowDangerousEmailAccountLinking: true })] : []),
   ...(isEmailSignInEnabled()
     ? [
         Resend({
