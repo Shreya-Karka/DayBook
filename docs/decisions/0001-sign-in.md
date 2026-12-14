@@ -55,6 +55,18 @@ Status: accepted (2026-12-14) · Jira: DB-17, DB-18
 Known limit: anyone can ask for a link to any address. Resend's own limits
 cap this today; a per-address rate limit is planned with hosting (DB-43).
 
+## Demo sign-in for the test env (DB-46)
+
+- "Try the demo" signs in as one shared demo person (`demo@daybook.invalid`)
+  with their own workspace and three sample tickets. It writes a normal
+  database session (one day) and the same cookie Auth.js uses, so the rest of
+  the app needs no special case.
+- It is on only when `DEMO_SIGNIN=true` **and** `VERCEL_ENV=preview`. Vercel
+  sets `VERCEL_ENV` itself, so the button can't appear in production even if
+  the setting is copied there by mistake. Tests cover both.
+- Every sign-in option is optional now: Google shows only with both Google
+  keys, email only with a Resend key. The app builds and runs with none.
+
 ## Alternatives we did not pick
 
 | Option                         | Why not                                                                                   |

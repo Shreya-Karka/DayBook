@@ -94,6 +94,12 @@ browser → API route (are you signed in? is the input valid?) → ticket servic
 The test env uses its own copy of the database (a Neon branch named
 `test-env`), so trying things there never touches real data.
 
+Until Google and email sign-in are set up, the test env has a **Try the demo**
+button on the sign-in screen (DB-46). It signs in as one shared demo person
+with sample tickets. It needs `DEMO_SIGNIN=true` and only works on a Vercel
+preview, so it can never appear in production. Each deploy runs the database
+migrations first (`vercel-build`), so tables are always up to date.
+
 Secrets (database password, Google keys) live only in Vercel settings and a
 local `.env` file, never in the code.
 
@@ -119,13 +125,14 @@ local `.env` file, never in the code.
 
 What exists now, and what Shreya needs to create because Claude can't from here.
 
-| Tool       | Status                                                                                                                  | What to do                                                                                                                                                         |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Jira       | Done: "Daybook" space (key DB) on shreyasworkspace-41364903.atlassian.net, created 2026-12-14. Epics are DB-4 to DB-12. | Nothing to do.                                                                                                                                                     |
-| Confluence | Done: "Daybook" space (key DayBook1) with the business case, plan, epics and design pages                               | Nothing to do.                                                                                                                                                     |
-| Figma      | Design file "Daybook" created in Shreya's team: https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL                     | This is the design home. Shreya's Figma seat is View only, so she may need an Editor seat to change designs. Claude design pages stay as quick clickable previews. |
-| GitHub     | Done: private repo Shreya-Karka/DayBook, code pushed 2026-12-14 (DB-44)                                                 | Nothing to do.                                                                                                                                                     |
-| Vercel     | Not set up                                                                                                              | Shreya imports the GitHub repo once the code is pushed.                                                                                                            |
+| Tool       | Status                                                                                                                          | What to do                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Jira       | Done: "Daybook" space (key DB) on shreyasworkspace-41364903.atlassian.net, created 2026-12-14. Epics are DB-4 to DB-12.         | Nothing to do.                                                                                                                                                     |
+| Confluence | Done: "Daybook" space (key DayBook1) with the business case, plan, epics and design pages                                       | Nothing to do.                                                                                                                                                     |
+| Figma      | Design file "Daybook" created in Shreya's team: https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL                             | This is the design home. Shreya's Figma seat is View only, so she may need an Editor seat to change designs. Claude design pages stay as quick clickable previews. |
+| GitHub     | Done: private repo Shreya-Karka/DayBook, code pushed 2026-12-14 (DB-44)                                                         | Nothing to do.                                                                                                                                                     |
+| Vercel     | Done 2026-12-14: project "daybook" linked to the GitHub repo, production branch `main`; every pull request gets a test env link | Nothing to do. Google and Resend keys come later.                                                                                                                  |
+| Neon       | Done 2026-12-14: project "daybook", database "daybook", branches `main` (prod) and `test-env` (test env)                        | Nothing to do.                                                                                                                                                     |
 
 ### Jira: create the Daybook project (done on 2026-12-14)
 
