@@ -1,5 +1,6 @@
 import type { TicketEventType, TicketPriority, TicketStatus } from "./ticket.types";
 import type { UpdateTicketInput } from "./ticket.schemas";
+import { dayInZone } from "@/lib/zoned-time";
 
 /**
  * Pure business rules for tickets. Nothing here touches the database, which
@@ -62,22 +63,7 @@ export function fromIsoDay(v: string | null): Date | null {
   return v ? new Date(`${v}T00:00:00.000Z`) : null;
 }
 
-/**
- * The calendar day an instant falls on for someone in `timeZone`, as
- * YYYY-MM-DD. Unknown zones fall back to UTC so a bad setting never breaks a save.
- */
-export function dayInZone(instant: Date, timeZone: string): string {
-  try {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(instant);
-  } catch {
-    return instant.toISOString().slice(0, 10);
-  }
-}
+export { dayInZone };
 
 export interface PlannedEvent {
   type: TicketEventType;
