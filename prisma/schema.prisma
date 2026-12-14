@@ -1,0 +1,204 @@
+// Database schema. Read docs/ARCHITECTURE.md ("Data model") for the why.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Auth.js tables. Their shape is fixed by @auth/prisma-adapter.
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Working hours the scheduler plans inside. Minutes after local midnight.
+  workdayStartMin Int    @default(540) // 09:00
+  workdayEndMin   Int    @default(1050) // 17:30
+  // Days of the week the user works: 0 = Sunday ... 6 = Saturday.
+  workDays        Int[]  @default([1, 2, 3, 4, 5])
+  timeZone        String @default("UTC")
+
+  accounts       Account[]
+  sessions       Session[]
+  memberships    WorkspaceMember[]
+  ticketsCreated Ticket[]          @relation("TicketCreator")
+  notes          Note[]
+  events         TicketEvent[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---------------------------------------------------------------------------
+// Product tables.
+// ---------------------------------------------------------------------------
+
+// A workspace groups tickets (for example "Client work" or "Job search").
+// Access always goes through WorkspaceMember, so teams can be added later
+// without changing how permissions are checked.
+model Workspace {
+  id         String   @id @default(cuid())
+  name       String
+  key        String // Short prefix shown on ticket ids, e.g. "WRK" in WRK-12.
+  nextNumber Int      @default(1) // Next ticket number; incremented atomically.
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  members WorkspaceMember[]
+  tickets Ticket[]
+}
+
+enum WorkspaceRole {
+  OWNER
+  MEMBER
+}
+
+model WorkspaceMember {
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(MEMBER)
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+
+enum TicketStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TicketPriority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model Ticket {
+  id          String         @id @default(cuid())
+  workspaceId String
+  number      Int // Human id within the workspace: WRK-12.
+  title       String
+  description String         @default("")
+  status      TicketStatus   @default(TODO)
+  priority    TicketPriority @default(MEDIUM)
+
+  // When the work is planned to happen. Stored in UTC; null = not scheduled.
+  scheduledStart  DateTime?
+  durationMinutes Int       @default(60)
+  // How many times a scheduled ticket was moved to another time.
+  rescheduleCount Int       @default(0)
+  completedAt     DateTime?
+
+  // A follow-up ticket points at the ticket it came from.
+  parentId String?
+
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent    Ticket?       @relation("FollowUps", fields: [parentId], references: [id], onDelete: SetNull)
+  followUps Ticket[]      @relation("FollowUps")
+  createdBy User          @relation("TicketCreator", fields: [createdById], references: [id])
+  notes     Note[]
+  events    TicketEvent[]
+
+  @@unique([workspaceId, number])
+  @@index([workspaceId, status])
+  @@index([workspaceId, scheduledStart])
+  @@index([parentId])
+}
+
+// Notes accumulate on a ticket, newest first in the UI.
+model Note {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId, createdAt])
+}
+
+enum TicketEventType {
+  CREATED
+  TITLE_CHANGED
+  STATUS_CHANGED
+  PRIORITY_CHANGED
+  SCHEDULED
+  RESCHEDULED
+  UNSCHEDULED
+  DURATION_CHANGED
+}
+
+// Append-only history: who changed what and when. This is how the app can
+// show "moved 3 times" and when something was completed.
+model TicketEvent {
+  id        String          @id @default(cuid())
+  ticketId  String
+  actorId   String
+  type      TicketEventType
+  fromValue String?
+  toValue   String?
+  createdAt DateTime        @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User   @relation(fields: [actorId], references: [id])
+
+  @@index([ticketId, createdAt])
+}
