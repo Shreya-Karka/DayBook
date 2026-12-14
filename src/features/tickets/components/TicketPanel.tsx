@@ -10,6 +10,7 @@ import { movedLabel } from "../ticket.format";
 import { DueChip } from "./DueChip";
 import { PriorityPill } from "./PriorityPill";
 import { TicketHistory } from "./TicketHistory";
+import { TicketNotes } from "./TicketNotes";
 import {
   DueDateInput,
   EstimateSelect,
@@ -28,11 +29,14 @@ export function TicketPanel({
   onClose,
   onChange,
   onDelete,
+  onNotesChanged,
 }: {
   ticket: TicketDto | null;
   onClose: () => void;
   onChange: (patch: UpdateTicketInput) => void;
   onDelete: () => void;
+  /** Called after a note is added or deleted, so the list's note count can refresh. */
+  onNotesChanged: () => void;
 }) {
   useEffect(() => {
     if (!ticket) return;
@@ -68,6 +72,7 @@ export function TicketPanel({
               onClose={onClose}
               onChange={onChange}
               onDelete={onDelete}
+              onNotesChanged={onNotesChanged}
             />
           </motion.aside>
         </>
@@ -81,11 +86,13 @@ function PanelBody({
   onClose,
   onChange,
   onDelete,
+  onNotesChanged,
 }: {
   ticket: TicketDto;
   onClose: () => void;
   onChange: (patch: UpdateTicketInput) => void;
   onDelete: () => void;
+  onNotesChanged: () => void;
 }) {
   const [title, setTitle] = useState(ticket.title);
   const [description, setDescription] = useState(ticket.description);
@@ -179,6 +186,9 @@ function PanelBody({
             onBlur={saveDescription}
             className={`${inputClass} h-auto py-2.5`}
           />
+        </Field>
+        <Field label="Notes">
+          <TicketNotes ticketId={ticket.id} onCountChange={onNotesChanged} />
         </Field>
         <Field label="History">
           <TicketHistory ticketId={ticket.id} version={ticket.updatedAt} />

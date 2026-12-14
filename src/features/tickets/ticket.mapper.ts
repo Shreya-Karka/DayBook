@@ -41,12 +41,17 @@ export function toTicketDto(row: TicketRow): TicketDto {
   };
 }
 
-function toNoteDto(n: TicketDetailRow["notes"][number]): NoteDto {
+export type NoteRow = TicketDetailRow["notes"][number];
+
+/** `viewerId` is the signed-in person, so the screen knows which notes they may change. */
+export function toNoteDto(n: NoteRow, viewerId: string): NoteDto {
   return {
     id: n.id,
     body: n.body,
     authorName: n.author.name,
+    mine: n.authorId === viewerId,
     createdAt: n.createdAt.toISOString(),
+    editedAt: n.editedAt?.toISOString() ?? null,
   };
 }
 
@@ -61,10 +66,10 @@ function toEventDto(e: TicketDetailRow["events"][number]): TicketEventDto {
   };
 }
 
-export function toTicketDetailDto(row: TicketDetailRow): TicketDetailDto {
+export function toTicketDetailDto(row: TicketDetailRow, viewerId: string): TicketDetailDto {
   return {
     ...toTicketDto(row),
-    notes: row.notes.map(toNoteDto),
+    notes: row.notes.map((n) => toNoteDto(n, viewerId)),
     events: row.events.map(toEventDto),
     followUps: row.followUpRows.map(toTicketDto),
     parent: row.parent
