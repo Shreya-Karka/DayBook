@@ -56,3 +56,20 @@ export interface PlanResultDto {
 }
 
 export const planKey = (workspaceId: string) => `/api/workspaces/${workspaceId}/plan`;
+
+/** How full one coming day is (DB-32). Minutes, in the person's time zone. */
+export interface DayLoadDto {
+  day: string; // YYYY-MM-DD
+  plannedMinutes: number;
+  capacityMinutes: number;
+  overMinutes: number;
+  workDay: boolean;
+}
+
+export interface DayLoadsDto {
+  days: DayLoadDto[];
+  calendar: CalendarStatus;
+  timeZone: string;
+}
+
+export const dayLoadsKey = "/api/me/day-loads";

@@ -16,6 +16,7 @@ import { PlanDialog } from "@/features/scheduling/components/PlanDialog";
 import { planApi } from "@/features/scheduling/scheduling.api";
 import type { PlanItemsInput } from "@/features/scheduling/scheduling.schemas";
 import type { PlanResultDto } from "@/features/scheduling/scheduling.types";
+import { AttentionPanel } from "@/features/warnings/components/AttentionPanel";
 import { NewTicketDialog } from "./NewTicketDialog";
 import { QuickAdd } from "./QuickAdd";
 import { TicketPanel } from "./TicketPanel";
@@ -167,6 +168,8 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
         }}
         onError={(message) => toast({ message, tone: "error" })}
       />
+
+      {!error && !isLoading && <AttentionPanel tickets={tickets} onOpen={setOpenId} />}
 
       {error ? (
         <div role="alert" className="bg-urgent-soft text-urgent rounded-2xl px-5 py-4 text-sm">
