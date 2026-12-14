@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
-import { estimateLabel, STATUS_DOT } from "../ticket.format";
+import { estimateLabel, movedLabel, STATUS_DOT } from "../ticket.format";
 import { STATUS_LABEL, type TicketDto, type TicketStatus } from "../ticket.types";
 import { DueChip } from "./DueChip";
 import { PriorityDot } from "./PriorityPill";
@@ -62,6 +62,11 @@ export function TicketRow({
         >
           {ticket.title}
         </span>
+        {movedLabel(ticket) && (
+          <span className="text-high hidden text-xs font-medium whitespace-nowrap sm:inline">
+            {movedLabel(ticket)}
+          </span>
+        )}
         <span className="hidden sm:inline-flex">
           <DueChip ticket={ticket} />
         </span>
