@@ -1,22 +1,65 @@
 # Daybook
 
-Daybook is a work planner that combines ticket tracking (urgency, status,
-notes, follow-up tickets) with calendar-style time planning (Today, board,
-week and day views, and open-time suggestions that avoid your meetings).
+Daybook is a work planner that puts ticket tracking (urgency, status, notes,
+follow-up tickets) and time planning (Today, board, week and day views, and
+suggested free time that avoids your meetings) in one place.
 
 Built with Next.js, TypeScript, PostgreSQL (Prisma), Auth.js and Tailwind CSS.
-Full setup and deployment guide: coming in WP-25.
+
+## Run it on your computer
+
+You need Node 22 (see `.nvmrc`) and a PostgreSQL database (a free Neon
+database works).
+
+```bash
+npm install                 # install packages (also generates the Prisma client)
+cp .env.example .env        # then fill in the values; each one says where to get it
+npm run db:migrate          # create the tables in your database
+npm run dev                 # open http://localhost:3000
+```
+
+The step-by-step guide for every account and key is the Confluence page
+"Setup guide" in the Daybook space.
+
+## Everyday commands
+
+| Command              | What it does                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`        | Start the app with live reload                                            |
+| `npm run check`      | Type check, lint and unit tests in one go (run before every pull request) |
+| `npm run typecheck`  | TypeScript only                                                           |
+| `npm run lint`       | ESLint only                                                               |
+| `npm test`           | Unit tests (Vitest)                                                       |
+| `npm run test:e2e`   | Browser tests (Playwright)                                                |
+| `npm run build`      | Production build                                                          |
+| `npm run db:migrate` | Apply database changes locally                                            |
+| `npm run db:studio`  | Browse the database                                                       |
+
+## How the code is organised
+
+```
+prisma/                  database tables and migrations
+src/app/                 pages, and API routes under src/app/api
+src/features/<feature>/  one folder per feature:
+    *.schemas.ts           input checks (zod)
+    *.service.ts           business steps (who may do what, what happens)
+    *.repository.ts        database queries, always scoped to the signed-in user
+    *.rules.ts             pure logic with unit tests
+src/server/              sign-in, database client, shared API route helpers
+src/components/ui/       shared buttons, dialogs and other building blocks
+docs/                    business case, plan, epics and decisions
+```
+
+A request flows route → service → repository. Routes stay thin; services hold
+the rules; repositories are the only place that talks to the database.
 
 ## How the team works
 
-- Work is planned in `docs/sprints/backlog.md` as epics and stories (WP-N),
-  grouped into sprints. Each sprint ends with a review and a retrospective.
-- Every story is built on a branch `wp-N-short-name` and merged through a pull
+- Work lives in Jira, project **DB** (Daybook). Documents live in Confluence,
+  space **DayBook1**. Designs live in the Figma file "Daybook".
+- Each story is built on a branch `db-N-short-name` and merged through a pull
   request that follows `.github/pull_request_template.md`.
-- Commits start with the story key: `WP-6: add ticket service`.
-- Big features get a design doc in `docs/design/` first.
-- **Preview deploys:** once the repository is connected to Vercel, every pull
-  request gets its own preview URL (Vercel posts it on the pull request), so a
-  reviewer can click through the change before it is merged. `main` deploys
-  to production.
-- Changes are listed in `CHANGELOG.md`; releases are tagged `v0.x.y`.
+- Commits start with the ticket key: `DB-17: add Google sign-in`.
+- GitHub Actions runs the checks on every pull request. Vercel posts a preview
+  link for every pull request; `main` deploys to production.
+- Changes are listed in `CHANGELOG.md`; releases are tagged `vX.Y.Z`.
