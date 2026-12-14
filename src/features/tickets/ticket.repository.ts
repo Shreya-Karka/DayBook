@@ -1,0 +1,113 @@
+import "server-only";
+import type { Prisma } from "@prisma/client";
+import { prisma, type Db } from "@/server/db/prisma";
+import type { PlannedEvent, TicketState } from "./ticket.rules";
+import type { TicketDetailRow, TicketRow } from "./ticket.mapper";
+
+/**
+ * Data access for tickets. Every read that starts from a ticket id also
+ * filters by "the user is a member of the ticket's workspace", so a guessed
+ * id from another account simply finds nothing.
+ */
+
+const listInclude = {
+  workspace: { select: { key: true } },
+  followUps: { select: { status: true } },
+  _count: { select: { notes: true } },
+} satisfies Prisma.TicketInclude;
+
+const MAX_LIST = 500;
+const RECENT_DONE_DAYS = 14;
+
+export function findActiveTickets(workspaceId: string, now: Date): Promise<TicketRow[]> {
+  const doneSince = new Date(now.getTime() - RECENT_DONE_DAYS * 86_400_000);
+  return prisma.ticket.findMany({
+    where: {
+      workspaceId,
+      OR: [{ status: { not: "DONE" } }, { completedAt: { gte: doneSince } }],
+    },
+    include: listInclude,
+    orderBy: { createdAt: "desc" },
+    take: MAX_LIST,
+  });
+}
+
+export function findTicketsScheduledBetween(
+  workspaceId: string,
+  from: Date,
+  to: Date,
+): Promise<TicketRow[]> {
+  return prisma.ticket.findMany({
+    where: { workspaceId, scheduledStart: { gte: from, lt: to } },
+    include: listInclude,
+    orderBy: { scheduledStart: "asc" },
+    take: MAX_LIST,
+  });
+}
+
+/** Finds a ticket only if `userId` may see it. */
+export function findTicketForUser(ticketId: string, userId: string, db: Db = prisma) {
+  return db.ticket.findFirst({
+    where: { id: ticketId, workspace: { members: { some: { userId } } } },
+    include: listInclude,
+  });
+}
+
+export async function findTicketDetailForUser(
+  ticketId: string,
+  userId: string,
+): Promise<TicketDetailRow | null> {
+  const row = await prisma.ticket.findFirst({
+    where: { id: ticketId, workspace: { members: { some: { userId } } } },
+    include: {
+      ...listInclude,
+      notes: { include: { author: { select: { name: true } } }, orderBy: { createdAt: "desc" } },
+      events: {
+        include: { actor: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+      },
+      parent: { include: { workspace: { select: { key: true } } } },
+    },
+  });
+  if (!row) return null;
+  const followUpRows = await prisma.ticket.findMany({
+    where: { parentId: row.id },
+    include: listInclude,
+    orderBy: { createdAt: "asc" },
+  });
+  return { ...row, followUpRows };
+}
+
+export function insertTicket(
+  data: Prisma.TicketUncheckedCreateInput,
+  db: Db,
+): Promise<TicketRow> {
+  return db.ticket.create({ data, include: listInclude });
+}
+
+export function updateTicketFields(
+  ticketId: string,
+  changes: Partial<TicketState>,
+  db: Db,
+): Promise<TicketRow> {
+  return db.ticket.update({ where: { id: ticketId }, data: changes, include: listInclude });
+}
+
+export function insertEvents(ticketId: string, actorId: string, events: PlannedEvent[], db: Db) {
+  if (events.length === 0) return Promise.resolve({ count: 0 });
+  return db.ticketEvent.createMany({
+    data: events.map((e) => ({ ...e, ticketId, actorId })),
+  });
+}
+
+export function deleteTicketById(ticketId: string) {
+  return prisma.ticket.delete({ where: { id: ticketId } });
+}
+
+export function insertNote(ticketId: string, authorId: string, body: string) {
+  return prisma.note.create({
+    data: { ticketId, authorId, body },
+    include: { author: { select: { name: true } } },
+  });
+}
