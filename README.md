@@ -63,6 +63,7 @@ the rules; repositories are the only place that talks to the database.
 - Commits start with the ticket key: `DB-17: add Google sign-in`.
 - GitHub Actions (`.github/workflows/ci.yml`) runs the checks on every pull
   request: migrations on an empty database, formatting, type check, lint, unit
-  tests and a production build. A red check blocks the merge. Vercel posts a preview
-  link for every pull request; `main` deploys to production.
+  tests and a production build. A red check blocks the merge. Every pull request also gets
+  its own link in the **test env** (Vercel preview, with its own test data);
+  `main` deploys to production.
 - Changes are listed in `CHANGELOG.md`; releases are tagged `vX.Y.Z`.
