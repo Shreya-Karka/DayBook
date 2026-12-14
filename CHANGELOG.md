@@ -15,6 +15,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Sign in with Google; first sign-in creates a personal workspace; signed-out visitors are sent to sign in and brought back (DB-17).
 - Sign in with a one-time email link (Resend), valid 10 minutes; "Check your email" and "link expired" screens; email option hides when Resend is not set up (DB-18).
 - Workspaces: list and create, keys unique per person, one default workspace even under load; other people's workspaces and tickets answer 404; integration tests on a real database in CI (DB-19).
+- Code now lives on GitHub in the private repo Shreya-Karka/DayBook; CI runs on every pull request (DB-44).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
 

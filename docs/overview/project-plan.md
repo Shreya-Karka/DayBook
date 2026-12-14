@@ -26,19 +26,19 @@ properly. Nothing is merged into the release without review.
 
 ## 2. Tools and why we use them
 
-| Tool                                         | What it is for                                                                    | Status                                                                                                                     |
-| -------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Jira**                                     | Epics, stories, sprints, statuses (To Do, In Progress, In Review, Done)           | In use: project "Daybook" (key DB) on shreyasworkspace-41364903.atlassian.net, epics DB-4 to DB-12, stories DB-14 to DB-43 |
-| **Confluence**                               | All documents: business case, plan, designs, sprint reviews                       | In use: space "Daybook" (key DayBook1). The repo keeps the same docs as the source copy.                                   |
-| **GitHub** (private repo `work-planner`)     | Code, one branch and pull request per story, code review                          | Shreya to create the empty repo                                                                                            |
-| **GitHub Actions**                           | Runs lint, type checks and tests on every pull request                            | Comes with GitHub                                                                                                          |
-| **Vercel**                                   | Hosts the app; a preview link for every pull request                              | Shreya to sign up with GitHub                                                                                              |
-| **Postgres database** (Neon, free tier)      | Stores users, workspaces and tickets                                              | Shreya to sign up (Setup guide)                                                                                            |
-| **Resend**                                   | Sends the one-time sign-in email                                                  | Shreya to sign up (Setup guide)                                                                                            |
-| **Google Cloud console**                     | Google sign-in and the Calendar free/busy permission                              | Shreya to create an OAuth client                                                                                           |
-| **Design pages** (clickable, made by Claude) | Screen designs to approve before building                                         | In use                                                                                                                     |
-| **Figma**                                    | Design home: file "Daybook" (https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL) | Shreya's seat is View only for now                                                                                         |
-| **Slack**                                    | Optional: sprint updates and alerts                                               | Not needed for the first release                                                                                           |
+| Tool                                             | What it is for                                                                    | Status                                                                                                                     |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Jira**                                         | Epics, stories, sprints, statuses (To Do, In Progress, In Review, Done)           | In use: project "Daybook" (key DB) on shreyasworkspace-41364903.atlassian.net, epics DB-4 to DB-12, stories DB-14 to DB-43 |
+| **Confluence**                                   | All documents: business case, plan, designs, sprint reviews                       | In use: space "Daybook" (key DayBook1). The repo keeps the same docs as the source copy.                                   |
+| **GitHub** (private repo `Shreya-Karka/DayBook`) | Code, one branch and pull request per story, code review                          | In use since 2026-12-14 (DB-44)                                                                                            |
+| **GitHub Actions**                               | Runs lint, type checks and tests on every pull request                            | Comes with GitHub                                                                                                          |
+| **Vercel**                                       | Hosts the app; a preview link for every pull request                              | Shreya to sign up with GitHub                                                                                              |
+| **Postgres database** (Neon, free tier)          | Stores users, workspaces and tickets                                              | Shreya to sign up (Setup guide)                                                                                            |
+| **Resend**                                       | Sends the one-time sign-in email                                                  | Shreya to sign up (Setup guide)                                                                                            |
+| **Google Cloud console**                         | Google sign-in and the Calendar free/busy permission                              | Shreya to create an OAuth client                                                                                           |
+| **Design pages** (clickable, made by Claude)     | Screen designs to approve before building                                         | In use                                                                                                                     |
+| **Figma**                                        | Design home: file "Daybook" (https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL) | Shreya's seat is View only for now                                                                                         |
+| **Slack**                                        | Optional: sprint updates and alerts                                               | Not needed for the first release                                                                                           |
 
 ## 3. Technology choices
 
@@ -121,7 +121,7 @@ What exists now, and what Shreya needs to create because Claude can't from here.
 | Jira       | Done: "Daybook" space (key DB) on shreyasworkspace-41364903.atlassian.net, created 2026-12-14. Epics are DB-4 to DB-12. | Nothing to do.                                                                                                                                                     |
 | Confluence | Done: "Daybook" space (key DayBook1) with the business case, plan, epics and design pages                               | Nothing to do.                                                                                                                                                     |
 | Figma      | Design file "Daybook" created in Shreya's team: https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL                     | This is the design home. Shreya's Figma seat is View only, so she may need an Editor seat to change designs. Claude design pages stay as quick clickable previews. |
-| GitHub     | Repo not created (Claude gets "no permission")                                                                          | Shreya creates an empty private repo `work-planner`. Claude then pushes the code.                                                                                  |
+| GitHub     | Done: private repo Shreya-Karka/DayBook, code pushed 2026-12-14 (DB-44)                                                 | Nothing to do.                                                                                                                                                     |
 | Vercel     | Not set up                                                                                                              | Shreya imports the GitHub repo once the code is pushed.                                                                                                            |
 
 ### Jira: create the Daybook project (done on 2026-12-14)
@@ -137,16 +137,16 @@ What exists now, and what Shreya needs to create because Claude can't from here.
 2. Pick **Confluence**, the Free plan.
 3. Tell Claude. Claude makes the "Daybook" space.
 
-### GitHub: create the empty repo
+### GitHub: create the empty repo (done on 2026-12-14)
 
 1. On github.com, press **+** at the top right, then **New repository**.
-2. Name it **work-planner**, choose **Private**.
+2. Name it **DayBook**, choose **Private**.
 3. Leave every box unticked (no README, no .gitignore, no license), then **Create repository**.
 4. Tell Claude. Claude pushes the code and opens the pull requests.
 
 ### Vercel: put the app online (after the code is on GitHub)
 
 1. On vercel.com, sign up with GitHub.
-2. Choose **Add New**, then **Project**, and import **work-planner**.
+2. Choose **Add New**, then **Project**, and import **DayBook**.
 3. Add the values listed in `.env.example` (database links, Google sign-in keys, Resend key, secret). Full steps: Confluence "Setup guide".
 4. Press **Deploy**.
