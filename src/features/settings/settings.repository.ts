@@ -5,7 +5,10 @@ const settingsSelect = {
   workdayStartMin: true,
   workdayEndMin: true,
   workDays: true,
+  lunchStartMin: true,
+  lunchEndMin: true,
   timeZone: true,
+  timeZoneSetByUser: true,
 } as const;
 
 export function findSettings(userId: string) {
@@ -18,7 +21,10 @@ export function saveSettings(
     workdayStartMin: number;
     workdayEndMin: number;
     workDays: number[];
+    lunchStartMin: number | null;
+    lunchEndMin: number | null;
     timeZone: string;
+    timeZoneSetByUser: boolean;
   }>,
 ) {
   return prisma.user.update({ where: { id: userId }, data, select: settingsSelect });
