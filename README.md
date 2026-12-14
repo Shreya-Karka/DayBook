@@ -60,6 +60,8 @@ the rules; repositories are the only place that talks to the database.
 - Each story is built on a branch `db-N-short-name` and merged through a pull
   request that follows `.github/pull_request_template.md`.
 - Commits start with the ticket key: `DB-17: add Google sign-in`.
-- GitHub Actions runs the checks on every pull request. Vercel posts a preview
+- GitHub Actions (`.github/workflows/ci.yml`) runs the checks on every pull
+  request: migrations on an empty database, formatting, type check, lint, unit
+  tests and a production build. A red check blocks the merge. Vercel posts a preview
   link for every pull request; `main` deploys to production.
 - Changes are listed in `CHANGELOG.md`; releases are tagged `vX.Y.Z`.

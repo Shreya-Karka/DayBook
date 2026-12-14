@@ -14,7 +14,11 @@ export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
 /** "Client work" -> "CW", "Job search" -> "JS", "Marketing" -> "MAR". */
 export function deriveWorkspaceKey(name: string): string {
   const words = name.toUpperCase().match(/[A-Z]+/g) ?? [];
-  if (words.length >= 2) return words.slice(0, 4).map((w) => w[0]).join("");
+  if (words.length >= 2)
+    return words
+      .slice(0, 4)
+      .map((w) => w[0])
+      .join("");
   const word = words[0] ?? "WRK";
   return word.length >= 2 ? word.slice(0, 3) : "WRK";
 }

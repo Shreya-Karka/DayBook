@@ -10,7 +10,11 @@ import { TICKET_PRIORITIES, TICKET_STATUSES } from "./ticket.types";
 const title = z.string().trim().min(1, "Give the ticket a title.").max(200);
 const description = z.string().max(10_000);
 const isoDateTime = z.string().datetime({ offset: true });
-const durationMinutes = z.number().int().min(5).max(12 * 60);
+const durationMinutes = z
+  .number()
+  .int()
+  .min(5)
+  .max(12 * 60);
 
 export const createTicketSchema = z.object({
   title,

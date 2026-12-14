@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { autoPlan, dayLoad, findSlots, freeIntervals, mergeIntervals, type WorkHours } from "./slots";
+import {
+  autoPlan,
+  dayLoad,
+  findSlots,
+  freeIntervals,
+  mergeIntervals,
+  type WorkHours,
+} from "./slots";
 
 // Monday 14 Dec 2026, local time (vitest pins TZ to America/Chicago).
 const at = (day: number, h: number, m = 0) => new Date(2026, 11, day, h, m);
@@ -54,7 +61,14 @@ describe("findSlots", () => {
   });
 
   it("spreads suggestions across days", () => {
-    const slots = findSlots({ from: at(14, 8), durationMinutes: 60, busy: [], hours, perDay: 1, limit: 3 });
+    const slots = findSlots({
+      from: at(14, 8),
+      durationMinutes: 60,
+      busy: [],
+      hours,
+      perDay: 1,
+      limit: 3,
+    });
     expect(slots.map((s) => s.start.getDate())).toEqual([14, 15, 16]);
   });
 
@@ -91,7 +105,11 @@ describe("autoPlan", () => {
   });
 
   it("reports what could not be placed", () => {
-    const result = autoPlan([{ id: "huge", durationMinutes: 600 }], { from: at(14, 9), busy: [], hours });
+    const result = autoPlan([{ id: "huge", durationMinutes: 600 }], {
+      from: at(14, 9),
+      busy: [],
+      hours,
+    });
     expect(result.unplaced).toEqual(["huge"]);
   });
 });

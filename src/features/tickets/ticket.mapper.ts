@@ -41,7 +41,12 @@ export function toTicketDto(row: TicketRow): TicketDto {
 }
 
 function toNoteDto(n: TicketDetailRow["notes"][number]): NoteDto {
-  return { id: n.id, body: n.body, authorName: n.author.name, createdAt: n.createdAt.toISOString() };
+  return {
+    id: n.id,
+    body: n.body,
+    authorName: n.author.name,
+    createdAt: n.createdAt.toISOString(),
+  };
 }
 
 function toEventDto(e: TicketDetailRow["events"][number]): TicketEventDto {

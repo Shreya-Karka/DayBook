@@ -9,15 +9,15 @@ finds open time and reads a one-line sentence.
 
 ## What was done
 
-| Story | Summary                                  | Points |
-| ----- | ---------------------------------------- | ------ |
-| WP-6  | Ticket create, read, update, delete      | 5      |
-| WP-7  | Ticket history and reschedule tracking   | 3      |
-| WP-8  | Notes on tickets                         | 2      |
-| WP-9  | Follow-up tickets                        | 2      |
-| WP-10 | Scheduling engine                        | 5      |
-| WP-11 | Natural-language quick add               | 3      |
-| WP-12 | Working hours settings                   | 2      |
+| Story | Summary                                | Points |
+| ----- | -------------------------------------- | ------ |
+| WP-6  | Ticket create, read, update, delete    | 5      |
+| WP-7  | Ticket history and reschedule tracking | 3      |
+| WP-8  | Notes on tickets                       | 2      |
+| WP-9  | Follow-up tickets                      | 2      |
+| WP-10 | Scheduling engine                      | 5      |
+| WP-11 | Natural-language quick add             | 3      |
+| WP-12 | Working hours settings                 | 2      |
 
 ## Demo notes
 

@@ -23,11 +23,11 @@ ticket panel), recurring tickets, multi-day blocks.
 
 ### Rendering the grid
 
-| Option | For | Against |
-| ------ | --- | ------- |
-| A. A calendar library (for example FullCalendar) | Lots of features at once | Heavy, hard to style to our design, its drag model fights ours, licence limits on some views |
-| **B. Our own grid with absolutely positioned blocks** | Small, matches the design, one drag system for board and calendar | We write the overlap layout and drop maths ourselves |
-| C. CSS grid with one row per 15 minutes | Simple placement | 96 rows a day, awkward overlaps, hard to animate |
+| Option                                                | For                                                               | Against                                                                                      |
+| ----------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A. A calendar library (for example FullCalendar)      | Lots of features at once                                          | Heavy, hard to style to our design, its drag model fights ours, licence limits on some views |
+| **B. Our own grid with absolutely positioned blocks** | Small, matches the design, one drag system for board and calendar | We write the overlap layout and drop maths ourselves                                         |
+| C. CSS grid with one row per 15 minutes               | Simple placement                                                  | 96 rows a day, awkward overlaps, hard to animate                                             |
 
 **Choice: B.** The grid is a column per day; a block's top is
 `(startMinute - gridStart) * pixelsPerMinute`. Overlaps use a small, tested
@@ -35,11 +35,11 @@ function (`layoutLanes`) that gives each block a lane and a lane count.
 
 ### Drag and drop
 
-| Option | For | Against |
-| ------ | --- | ------- |
-| HTML5 drag and drop | Built in | Doesn't work on touch screens, ugly drag image |
-| A library (dnd-kit) | Solid, accessible | Another dependency, sortable lists we don't need |
-| **Our pointer-event drag (already used by the board)** | Works with mouse and touch, one system, small | We own edge cases like scrolling on touch |
+| Option                                                 | For                                           | Against                                          |
+| ------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------ |
+| HTML5 drag and drop                                    | Built in                                      | Doesn't work on touch screens, ugly drag image   |
+| A library (dnd-kit)                                    | Solid, accessible                             | Another dependency, sortable lists we don't need |
+| **Our pointer-event drag (already used by the board)** | Works with mouse and touch, one system, small | We own edge cases like scrolling on touch        |
 
 **Choice:** reuse `DragProvider`. Drop zones are plain elements with
 `data-drop` attributes, so the calendar declares day columns as
