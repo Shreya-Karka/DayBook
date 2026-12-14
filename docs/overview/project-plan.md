@@ -36,7 +36,7 @@ properly. Nothing is merged into the release without review.
 | **Postgres database** (Neon recommended, free tier) | Stores users, workspaces and tickets | To decide and sign up |
 | **Google Cloud console** | Google sign-in and the Calendar free/busy permission | Shreya to create an OAuth client |
 | **Design pages** (clickable, made by Claude) | Screen designs to approve before building | In use |
-| **Figma** | Optional: can be used for designs if Shreya prefers | Can be connected; Claude can read Figma but not draw in it |
+| **Figma** | Design home: file "Daybook" (https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL) | Shreya's seat is View only for now |
 | **Slack** | Optional: sprint updates and alerts | Not needed for the first release |
 
 ## 3. Technology choices
