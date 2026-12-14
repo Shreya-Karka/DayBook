@@ -32,6 +32,10 @@ export const ticketApi = {
 
   remove: (ticketId: string) => apiFetch<void>(`/api/tickets/${ticketId}`, { method: "DELETE" }),
 
+  /** Brings back a ticket deleted in the last day (the Undo after a delete). */
+  restore: (ticketId: string) =>
+    apiFetch<TicketDto>(`/api/tickets/${ticketId}/restore`, { method: "POST" }),
+
   addNote: (ticketId: string, body: string) =>
     apiFetch<NoteDto>(`/api/tickets/${ticketId}/notes`, {
       method: "POST",
