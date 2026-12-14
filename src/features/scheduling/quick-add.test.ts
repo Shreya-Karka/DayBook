@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseQuickAdd, resolveStart } from "./quick-add";
+import { parseQuickAdd, resolveStart, toTicketInput } from "./quick-add";
 
 const now = new Date(2026, 11, 14, 10, 30); // Monday 14 Dec 2026, 10:30
 
@@ -61,3 +61,40 @@ describe("resolveStart", () => {
     expect(resolveStart(parseQuickAdd("C tomorrow", now), now)).toBeNull();
   });
 });
+
+describe("toTicketInput", () => {
+  it("turns the day into a due date and the time into a planned start", () => {
+    const r = parseQuickAdd("Prep interview tomorrow 4pm 90m p1", now);
+    expect(toTicketInput(r, now)).toEqual({
+      title: "Prep interview",
+      priority: "URGENT",
+      dueDate: "2026-12-15",
+      scheduledStart: new Date(2026, 11, 15, 16, 0).toISOString(),
+      durationMinutes: 90,
+    });
+  });
+
+  it("gives a due date only when there is a day and no time", () => {
+    expect(toTicketInput(parseQuickAdd("Send invoice friday", now), now)).toEqual({
+      title: "Send invoice",
+      dueDate: "2026-12-18",
+    });
+  });
+
+  it("takes the day from the time when only a time is given", () => {
+    const r = toTicketInput(parseQuickAdd("Call bank 9am", now), now);
+    // 9am has passed at 10:30, so resolveStart moves it to tomorrow.
+    expect(r.dueDate).toBe(toDay(r.scheduledStart));
+  });
+
+  it("leaves out everything the text did not say", () => {
+    expect(toTicketInput(parseQuickAdd("Just a title", now), now)).toEqual({
+      title: "Just a title",
+    });
+  });
+});
+
+function toDay(iso: string | undefined): string {
+  const d = new Date(iso ?? "");
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
