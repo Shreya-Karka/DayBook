@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { compareByUrgency, isOverdue, planTicketUpdate, type TicketState } from "./ticket.rules";
+
+const now = new Date("2026-12-14T16:00:00Z");
+const base: TicketState = {
+  title: "Write spec",
+  description: "",
+  status: "TODO",
+  priority: "MEDIUM",
+  scheduledStart: new Date("2026-12-15T15:00:00Z"),
+  durationMinutes: 60,
+  rescheduleCount: 0,
+  completedAt: null,
+};
+
+describe("planTicketUpdate", () => {
+  it("counts a move from one time to another as a reschedule", () => {
+    const plan = planTicketUpdate(base, { scheduledStart: "2026-12-16T15:00:00Z" }, now);
+    expect(plan.changes.rescheduleCount).toBe(1);
+    expect(plan.events).toEqual([
+      {
+        type: "RESCHEDULED",
+        fromValue: "2026-12-15T15:00:00.000Z",
+        toValue: "2026-12-16T15:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("does not count first scheduling or unscheduling as a reschedule", () => {
+    const scheduled = planTicketUpdate(
+      { ...base, scheduledStart: null },
+      { scheduledStart: "2026-12-16T15:00:00Z" },
+      now,
+    );
+    expect(scheduled.events[0]?.type).toBe("SCHEDULED");
+    expect(scheduled.changes.rescheduleCount).toBeUndefined();
+
+    const unscheduled = planTicketUpdate(base, { scheduledStart: null }, now);
+    expect(unscheduled.events[0]?.type).toBe("UNSCHEDULED");
+  });
+
+  it("treats the same instant in another format as no change", () => {
+    const plan = planTicketUpdate(base, { scheduledStart: "2026-12-15T09:00:00-06:00" }, now);
+    expect(plan).toEqual({ changes: {}, events: [] });
+  });
+
+  it("stamps completedAt when done and clears it when reopened", () => {
+    const done = planTicketUpdate(base, { status: "DONE" }, now);
+    expect(done.changes.completedAt).toEqual(now);
+    const reopened = planTicketUpdate({ ...base, status: "DONE", completedAt: now }, { status: "TODO" }, now);
+    expect(reopened.changes.completedAt).toBeNull();
+  });
+
+  it("ignores fields that did not change", () => {
+    expect(planTicketUpdate(base, { title: "Write spec", priority: "MEDIUM" }, now).events).toEqual([]);
+  });
+});
+
+describe("isOverdue", () => {
+  it("is true only for unfinished work whose time block has ended", () => {
+    const t = { status: "TODO" as const, scheduledStart: "2026-12-14T14:00:00Z", durationMinutes: 60 };
+    expect(isOverdue(t, now)).toBe(true);
+    expect(isOverdue({ ...t, status: "DONE" }, now)).toBe(false);
+    expect(isOverdue({ ...t, scheduledStart: "2026-12-14T15:30:00Z" }, now)).toBe(false);
+    expect(isOverdue({ ...t, scheduledStart: null }, now)).toBe(false);
+  });
+});
+
+describe("compareByUrgency", () => {
+  it("sorts by priority, then by scheduled time, then by age", () => {
+    const t = (priority: "URGENT" | "LOW", scheduledStart: string | null, createdAt: string) => ({
+      priority,
+      scheduledStart,
+      createdAt,
+    });
+    const sorted = [
+      t("LOW", null, "1"),
+      t("URGENT", null, "2"),
+      t("URGENT", "2026-12-15", "3"),
+      t("URGENT", "2026-12-14", "4"),
+    ].sort(compareByUrgency);
+    expect(sorted.map((x) => x.createdAt)).toEqual(["4", "3", "2", "1"]);
+  });
+});
