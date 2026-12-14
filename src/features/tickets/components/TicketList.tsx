@@ -159,6 +159,7 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
         onClose={() => setOpenId(null)}
         onChange={(patch) => open && void update(open, patch)}
         onDelete={() => open && setConfirmId(open.id)}
+        onNotesChanged={() => void mutate()}
       />
 
       <Dialog

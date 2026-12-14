@@ -129,9 +129,35 @@ export function purgeDeletedTickets(workspaceId: string, before: Date) {
   return prisma.ticket.deleteMany({ where: { workspaceId, deletedAt: { lt: before } } });
 }
 
+const noteInclude = { author: { select: { name: true } } } as const;
+
 export function insertNote(ticketId: string, authorId: string, body: string) {
-  return prisma.note.create({
-    data: { ticketId, authorId, body },
-    include: { author: { select: { name: true } } },
+  return prisma.note.create({ data: { ticketId, authorId, body }, include: noteInclude });
+}
+
+/**
+ * Finds a note that `userId` wrote, on a ticket they can still see. Anyone
+ * else, including other members of the workspace, gets nothing back.
+ */
+export function findOwnNote(noteId: string, userId: string) {
+  return prisma.note.findFirst({
+    where: {
+      id: noteId,
+      authorId: userId,
+      ticket: { deletedAt: null, workspace: { members: { some: { userId } } } },
+    },
+    include: noteInclude,
   });
+}
+
+export function updateNoteBody(noteId: string, body: string, editedAt: Date) {
+  return prisma.note.update({
+    where: { id: noteId },
+    data: { body, editedAt },
+    include: noteInclude,
+  });
+}
+
+export function deleteNoteById(noteId: string) {
+  return prisma.note.delete({ where: { id: noteId } });
 }

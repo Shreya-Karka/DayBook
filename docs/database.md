@@ -14,17 +14,17 @@ npm run db:migrate  # local development: apply, and create a new migration if th
 
 ## Tables
 
-| Table               | What it holds                                                         | Notes                                                                 |
-| ------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `User`              | One row per person; also their working hours, work days and time zone | Settings live here because each person has exactly one set            |
-| `Account`           | A sign-in method linked to a user (Google today)                      | Shape fixed by Auth.js; holds Google tokens for calendar access later |
-| `Session`           | A signed-in browser                                                   | Deleting the row signs that browser out immediately                   |
-| `VerificationToken` | One-time email sign-in links                                          | Stored hashed by Auth.js; removed when used or expired                |
-| `Workspace`         | A group of tickets, such as "Work" or "Personal"                      | `key` gives ticket ids like WRK-12                                    |
-| `WorkspaceMember`   | Who may use a workspace, and their role                               | Every permission check goes through this table                        |
-| `Ticket`            | One piece of work: title, status, urgency, planned time, length       | Always belongs to a workspace                                         |
-| `Note`              | Notes added to a ticket over time                                     | Newest first in the screens                                           |
-| `TicketEvent`       | History: who changed what and when                                    | Append-only; powers "moved 3 times"                                   |
+| Table               | What it holds                                                         | Notes                                                                   |
+| ------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `User`              | One row per person; also their working hours, work days and time zone | Settings live here because each person has exactly one set              |
+| `Account`           | A sign-in method linked to a user (Google today)                      | Shape fixed by Auth.js; holds Google tokens for calendar access later   |
+| `Session`           | A signed-in browser                                                   | Deleting the row signs that browser out immediately                     |
+| `VerificationToken` | One-time email sign-in links                                          | Stored hashed by Auth.js; removed when used or expired                  |
+| `Workspace`         | A group of tickets, such as "Work" or "Personal"                      | `key` gives ticket ids like WRK-12                                      |
+| `WorkspaceMember`   | Who may use a workspace, and their role                               | Every permission check goes through this table                          |
+| `Ticket`            | One piece of work: title, status, urgency, planned time, length       | Always belongs to a workspace                                           |
+| `Note`              | Notes added to a ticket over time                                     | Newest first; only the author edits or deletes; `editedAt` when changed |
+| `TicketEvent`       | History: who changed what and when                                    | Append-only; powers "moved 3 times"                                     |
 
 ## Why it is shaped this way
 

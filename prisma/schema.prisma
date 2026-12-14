@@ -172,7 +172,9 @@ model Note {
   ticketId  String
   authorId  String
   body      String
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  /// Set when the author changes the note after writing it.
+  editedAt  DateTime?
 
   ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   author User   @relation(fields: [authorId], references: [id])

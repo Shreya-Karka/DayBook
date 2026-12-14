@@ -3,10 +3,11 @@ import { prisma } from "@/server/db/prisma";
 import { NotFoundError, ValidationError } from "@/server/http/errors";
 import { assertMember } from "@/features/workspaces/workspace.service";
 import { allocateTicketNumber } from "@/features/workspaces/workspace.repository";
-import { toTicketDetailDto, toTicketDto } from "./ticket.mapper";
+import { toNoteDto, toTicketDetailDto, toTicketDto } from "./ticket.mapper";
 import { fromIsoDay, planTicketUpdate } from "./ticket.rules";
 import type {
   AddNoteInput,
+  UpdateNoteInput,
   CreateTicketInput,
   ListTicketsQuery,
   UpdateTicketInput,
@@ -40,7 +41,7 @@ export async function listTickets(
 export async function getTicket(userId: string, ticketId: string): Promise<TicketDetailDto> {
   const row = await repo.findTicketDetailForUser(ticketId, userId);
   if (!row) throw new NotFoundError("Ticket");
-  return toTicketDetailDto(row);
+  return toTicketDetailDto(row, userId);
 }
 
 export async function createTicket(
@@ -160,10 +161,24 @@ export async function addNote(
   const ticket = await repo.findTicketForUser(ticketId, userId);
   if (!ticket) throw new NotFoundError("Ticket");
   const note = await repo.insertNote(ticketId, userId, input.body);
-  return {
-    id: note.id,
-    body: note.body,
-    authorName: note.author.name,
-    createdAt: note.createdAt.toISOString(),
-  };
+  return toNoteDto(note, userId);
+}
+
+/** Changes a note. Only its author may; anyone else gets "not found". */
+export async function updateNote(
+  userId: string,
+  noteId: string,
+  input: UpdateNoteInput,
+): Promise<NoteDto> {
+  const note = await repo.findOwnNote(noteId, userId);
+  if (!note) throw new NotFoundError("Note");
+  if (note.body === input.body) return toNoteDto(note, userId);
+  return toNoteDto(await repo.updateNoteBody(noteId, input.body, new Date()), userId);
+}
+
+/** Deletes a note for good. Only its author may. */
+export async function deleteNote(userId: string, noteId: string): Promise<void> {
+  const note = await repo.findOwnNote(noteId, userId);
+  if (!note) throw new NotFoundError("Note");
+  await repo.deleteNoteById(noteId);
 }

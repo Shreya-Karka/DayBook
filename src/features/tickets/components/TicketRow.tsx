@@ -62,6 +62,15 @@ export function TicketRow({
         >
           {ticket.title}
         </span>
+        {ticket.noteCount > 0 && (
+          <span
+            className="text-faint hidden items-center gap-1 text-xs sm:inline-flex"
+            aria-label={`${ticket.noteCount} notes`}
+          >
+            <Icon name="note" size={13} />
+            {ticket.noteCount}
+          </span>
+        )}
         {movedLabel(ticket) && (
           <span className="text-high hidden text-xs font-medium whitespace-nowrap sm:inline">
             {movedLabel(ticket)}

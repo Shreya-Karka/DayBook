@@ -63,7 +63,10 @@ export interface NoteDto {
   id: string;
   body: string;
   authorName: string | null;
+  /** True when the signed-in person wrote it, so they may edit or delete it. */
+  mine: boolean;
   createdAt: string;
+  editedAt: string | null;
 }
 
 export interface TicketEventDto {
