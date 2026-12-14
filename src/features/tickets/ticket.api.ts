@@ -42,6 +42,11 @@ export const ticketApi = {
       body: jsonBody({ body }),
     }),
 
+  updateNote: (noteId: string, body: string) =>
+    apiFetch<NoteDto>(`/api/notes/${noteId}`, { method: "PATCH", body: jsonBody({ body }) }),
+
+  removeNote: (noteId: string) => apiFetch<void>(`/api/notes/${noteId}`, { method: "DELETE" }),
+
   addFollowUp: (ticketId: string, input: Omit<CreateTicketInput, "parentId">) =>
     apiFetch<TicketDto>(`/api/tickets/${ticketId}/follow-ups`, {
       method: "POST",

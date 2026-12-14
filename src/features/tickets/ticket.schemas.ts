@@ -51,10 +51,13 @@ export const updateTicketSchema = z
   .refine((v) => Object.keys(v).length > 0, "Send at least one field to change.");
 export type UpdateTicketInput = z.infer<typeof updateTicketSchema>;
 
-export const addNoteSchema = z.object({
-  body: z.string().trim().min(1, "A note can't be empty.").max(5_000),
-});
+const noteBody = z.string().trim().min(1, "A note can't be empty.").max(5_000);
+
+export const addNoteSchema = z.object({ body: noteBody });
 export type AddNoteInput = z.infer<typeof addNoteSchema>;
+
+export const updateNoteSchema = z.object({ body: noteBody }).strict();
+export type UpdateNoteInput = z.infer<typeof updateNoteSchema>;
 
 /**
  * List query. "active" = everything not done, plus work finished in the last
