@@ -10,6 +10,14 @@ import { TICKET_PRIORITIES, TICKET_STATUSES } from "./ticket.types";
 const title = z.string().trim().min(1, "Give the ticket a title.").max(200);
 const description = z.string().max(10_000);
 const isoDateTime = z.string().datetime({ offset: true });
+/** A calendar day, YYYY-MM-DD, that really exists (no 2026-02-30). */
+export const isoDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-31.")
+  .refine((v) => {
+    const d = new Date(`${v}T00:00:00.000Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  }, "That date doesn't exist.");
 const durationMinutes = z
   .number()
   .int()
@@ -23,6 +31,7 @@ export const createTicketSchema = z.object({
   priority: z.enum(TICKET_PRIORITIES).optional(),
   scheduledStart: isoDateTime.nullable().optional(),
   durationMinutes: durationMinutes.optional(),
+  dueDate: isoDay.nullable().optional(),
   parentId: z.string().min(1).optional(),
 });
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
@@ -35,6 +44,7 @@ export const updateTicketSchema = z
     priority: z.enum(TICKET_PRIORITIES),
     scheduledStart: isoDateTime.nullable(),
     durationMinutes,
+    dueDate: isoDay.nullable(),
   })
   .partial()
   .strict()

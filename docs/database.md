@@ -43,11 +43,20 @@ npm run db:migrate  # local development: apply, and create a new migration if th
 - **Sessions live in the database, not in a cookie-only token**, so signing out
   or removing a session takes effect everywhere at once.
 
+## Due dates and deleting (DB-23)
+
+- `Ticket.dueDate` is a plain calendar day (`DATE`, no time or time zone), because
+  "due Friday" means the same Friday wherever you are.
+- Deleting a ticket sets `Ticket.deletedAt` instead of removing the row, so Undo
+  can bring it back. Every read skips rows with `deletedAt` set. Rows deleted more
+  than a day ago are removed for good the next time anyone in the workspace deletes a ticket.
+
 ## Indexes
 
 - `Ticket (workspaceId, status)`: the board view.
 - `Ticket (workspaceId, scheduledStart)`: the calendar and Today views.
 - `Ticket (parentId)`: follow-up tickets.
+- `Ticket (workspaceId, dueDate)`: sorting and finding tickets by due date.
 - `Note (ticketId, createdAt)` and `TicketEvent (ticketId, createdAt)`: the
   ticket panel.
 - `WorkspaceMember (userId)`: "which workspaces can I see".

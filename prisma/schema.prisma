@@ -142,6 +142,8 @@ model Ticket {
   // How many times a scheduled ticket was moved to another time.
   rescheduleCount Int       @default(0)
   completedAt     DateTime?
+  dueDate         DateTime? @db.Date // The day it must be done by (no time).
+  deletedAt       DateTime? // Set when deleted; cleared by Undo. Purged after a day.
 
   // A follow-up ticket points at the ticket it came from.
   parentId String?
@@ -161,6 +163,7 @@ model Ticket {
   @@index([workspaceId, status])
   @@index([workspaceId, scheduledStart])
   @@index([parentId])
+  @@index([workspaceId, dueDate])
 }
 
 // Notes accumulate on a ticket, newest first in the UI.
@@ -186,6 +189,7 @@ enum TicketEventType {
   RESCHEDULED
   UNSCHEDULED
   DURATION_CHANGED
+  DUE_DATE_CHANGED
 }
 
 // Append-only history: who changed what and when. This is how the app can

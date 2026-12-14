@@ -11,7 +11,7 @@ export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 
 export const STATUS_LABEL: Record<TicketStatus, string> = {
   TODO: "To do",
-  IN_PROGRESS: "In progress",
+  IN_PROGRESS: "Doing",
   DONE: "Done",
 };
 
@@ -31,6 +31,7 @@ export const TICKET_EVENT_TYPES = [
   "RESCHEDULED",
   "UNSCHEDULED",
   "DURATION_CHANGED",
+  "DUE_DATE_CHANGED",
 ] as const;
 export type TicketEventType = (typeof TICKET_EVENT_TYPES)[number];
 
@@ -46,6 +47,8 @@ export interface TicketDto {
   priority: TicketPriority;
   scheduledStart: string | null;
   durationMinutes: number;
+  /** The day it must be done by, as YYYY-MM-DD, or null. */
+  dueDate: string | null;
   rescheduleCount: number;
   completedAt: string | null;
   parentId: string | null;
