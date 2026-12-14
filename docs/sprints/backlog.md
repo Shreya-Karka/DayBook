@@ -1,3 +1,7 @@
+> **Replaced on 2026-12-14.** The product owner reset the order of work: business case, plan and
+> epics come first (see `docs/overview/`). This backlog is kept for reference and will be
+> re-planned into stories under the new epics in Sprint 1 planning.
+
 # Daybook backlog
 
 Daybook is built the way a product team works: the work is split into
