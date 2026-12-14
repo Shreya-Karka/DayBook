@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { compareByUrgency, isOverdue, planTicketUpdate, type TicketState } from "./ticket.rules";
+import {
+  compareByUrgency,
+  dayInZone,
+  isOverdue,
+  planTicketUpdate,
+  type TicketState,
+} from "./ticket.rules";
 
 const now = new Date("2026-12-14T16:00:00Z");
 const base: TicketState = {
@@ -49,6 +55,26 @@ describe("planTicketUpdate", () => {
         toValue: "2026-12-16T15:00:00.000Z",
       },
     ]);
+  });
+
+  it("records but does not count a move within the same day or to an earlier day", () => {
+    const sameDay = planTicketUpdate(base, { scheduledStart: "2026-12-15T19:00:00Z" }, now);
+    expect(sameDay.events[0]?.type).toBe("RESCHEDULED");
+    expect(sameDay.changes.rescheduleCount).toBeUndefined();
+
+    const earlier = planTicketUpdate(base, { scheduledStart: "2026-12-14T19:00:00Z" }, now);
+    expect(earlier.events[0]?.type).toBe("RESCHEDULED");
+    expect(earlier.changes.rescheduleCount).toBeUndefined();
+  });
+
+  it("decides 'later day' in the person's own time zone", () => {
+    // 15:00Z Dec 15 -> 04:00Z Dec 16 is the next day in UTC, but both are
+    // Dec 15 in Chicago (09:00 and 22:00).
+    const input = { scheduledStart: "2026-12-16T04:00:00Z" };
+    expect(planTicketUpdate(base, input, now, "UTC").changes.rescheduleCount).toBe(1);
+    expect(
+      planTicketUpdate(base, input, now, "America/Chicago").changes.rescheduleCount,
+    ).toBeUndefined();
   });
 
   it("does not count first scheduling or unscheduling as a reschedule", () => {
@@ -115,5 +141,14 @@ describe("compareByUrgency", () => {
       t("URGENT", "2026-12-14", "4"),
     ].sort(compareByUrgency);
     expect(sorted.map((x) => x.createdAt)).toEqual(["4", "3", "2", "1"]);
+  });
+});
+
+describe("dayInZone", () => {
+  it("gives the local calendar day, and falls back to UTC for an unknown zone", () => {
+    const t = new Date("2026-12-16T03:00:00Z");
+    expect(dayInZone(t, "America/Chicago")).toBe("2026-12-15");
+    expect(dayInZone(t, "Australia/Sydney")).toBe("2026-12-16");
+    expect(dayInZone(t, "Not/AZone")).toBe("2026-12-16");
   });
 });

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { compareTickets, dueLabel, groupByStatus } from "./ticket.format";
+import {
+  compareTickets,
+  describeEvent,
+  dueLabel,
+  groupByStatus,
+  movedLabel,
+  timeAgo,
+} from "./ticket.format";
 import { applyPatch, inversePatch } from "./ticket.optimistic";
-import type { TicketDto } from "./ticket.types";
+import type { TicketDto, TicketEventDto } from "./ticket.types";
 
 const now = new Date(2026, 11, 15, 10, 0); // Tue Dec 15, 10:00 local
 
@@ -80,5 +87,62 @@ describe("optimistic edits", () => {
       priority: "LOW",
       dueDate: null,
     });
+  });
+});
+
+function event(over: Partial<TicketEventDto>): TicketEventDto {
+  return {
+    id: "e",
+    type: "CREATED",
+    fromValue: null,
+    toValue: null,
+    actorName: "Asha",
+    createdAt: now.toISOString(),
+    ...over,
+  };
+}
+
+describe("history lines", () => {
+  it("describes every kind of change in plain words", () => {
+    expect(describeEvent(event({}), now)).toBe("Created the ticket");
+    expect(
+      describeEvent(
+        event({ type: "STATUS_CHANGED", fromValue: "TODO", toValue: "IN_PROGRESS" }),
+        now,
+      ),
+    ).toBe("Moved it to Doing");
+    expect(
+      describeEvent(event({ type: "PRIORITY_CHANGED", fromValue: "LOW", toValue: "URGENT" }), now),
+    ).toBe("Changed urgency from Low to Urgent");
+    expect(
+      describeEvent(event({ type: "DURATION_CHANGED", fromValue: "60", toValue: "90" }), now),
+    ).toBe("Changed the estimate from 1h to 1h 30m");
+    expect(describeEvent(event({ type: "DUE_DATE_CHANGED", toValue: "2026-12-18" }), now)).toMatch(
+      /^Set the due date to /,
+    );
+    expect(
+      describeEvent(event({ type: "DUE_DATE_CHANGED", fromValue: "2026-12-18" }), now),
+    ).toMatch(/^Removed the due date/);
+    const moved = describeEvent(
+      event({
+        type: "RESCHEDULED",
+        fromValue: new Date(2026, 11, 15, 9, 0).toISOString(),
+        toValue: new Date(2026, 11, 16, 14, 0).toISOString(),
+      }),
+      now,
+    );
+    expect(moved.startsWith("Moved it from Today")).toBe(true);
+    expect(moved).toContain("to Tomorrow");
+  });
+
+  it("says how long ago, then the date", () => {
+    expect(timeAgo(new Date(now.getTime() - 20_000).toISOString(), now)).toBe("just now");
+    expect(timeAgo(new Date(now.getTime() - 5 * 60_000).toISOString(), now)).toBe("5m ago");
+    expect(timeAgo(new Date(now.getTime() - 3 * 3_600_000).toISOString(), now)).toBe("3h ago");
+  });
+
+  it("shows the moved count only once a ticket has been pushed back", () => {
+    expect(movedLabel(ticket())).toBeNull();
+    expect(movedLabel(ticket({ rescheduleCount: 3 }))).toBe("Moved 3×");
   });
 });

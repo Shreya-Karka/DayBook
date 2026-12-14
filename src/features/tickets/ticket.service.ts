@@ -116,7 +116,10 @@ export async function updateTicket(
     const before = await repo.findTicketForUser(ticketId, userId, tx);
     if (!before) throw new NotFoundError("Ticket");
 
-    const plan = planTicketUpdate(before, input, new Date());
+    // Only a move to a later day counts as "moved", and "day" is the person's own day.
+    const timeZone =
+      input.scheduledStart !== undefined ? await repo.findUserTimeZone(userId, tx) : "UTC";
+    const plan = planTicketUpdate(before, input, new Date(), timeZone);
     if (Object.keys(plan.changes).length === 0) return before;
 
     const updated = await repo.updateTicketFields(ticketId, plan.changes, tx);

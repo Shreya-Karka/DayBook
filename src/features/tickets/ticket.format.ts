@@ -1,5 +1,20 @@
-import { formatDay, formatDuration, fromDayKey, startOfDay, DAY_MS } from "@/lib/dates";
-import type { TicketDto, TicketPriority, TicketStatus } from "./ticket.types";
+import {
+  DAY_MS,
+  formatDay,
+  formatDuration,
+  formatRelativeDay,
+  formatTime,
+  fromDayKey,
+  startOfDay,
+} from "@/lib/dates";
+import {
+  PRIORITY_LABEL,
+  STATUS_LABEL,
+  type TicketDto,
+  type TicketEventDto,
+  type TicketPriority,
+  type TicketStatus,
+} from "./ticket.types";
 
 /** Display helpers for tickets. Pure functions, no React, so they are easy to test. */
 
@@ -64,4 +79,53 @@ export function groupByStatus(tickets: TicketDto[]): Record<TicketStatus, Ticket
   for (const t of tickets) groups[t.status].push(t);
   for (const list of Object.values(groups)) list.sort(compareTickets);
   return groups;
+}
+
+function when(iso: string | null, now: Date): string {
+  if (!iso) return "no time";
+  const d = new Date(iso);
+  return `${formatRelativeDay(d, now)} ${formatTime(d)}`;
+}
+
+const dayText = (key: string | null) => (key ? formatDay(fromDayKey(key)) : "none");
+
+/** One line of a ticket's history, in plain words. */
+export function describeEvent(e: TicketEventDto, now: Date = new Date()): string {
+  switch (e.type) {
+    case "CREATED":
+      return "Created the ticket";
+    case "TITLE_CHANGED":
+      return `Renamed it from “${e.fromValue ?? ""}”`;
+    case "STATUS_CHANGED":
+      return `Moved it to ${STATUS_LABEL[e.toValue as TicketStatus] ?? e.toValue}`;
+    case "PRIORITY_CHANGED":
+      return `Changed urgency from ${PRIORITY_LABEL[e.fromValue as TicketPriority] ?? e.fromValue} to ${PRIORITY_LABEL[e.toValue as TicketPriority] ?? e.toValue}`;
+    case "SCHEDULED":
+      return `Planned it for ${when(e.toValue, now)}`;
+    case "RESCHEDULED":
+      return `Moved it from ${when(e.fromValue, now)} to ${when(e.toValue, now)}`;
+    case "UNSCHEDULED":
+      return `Took it off the plan (was ${when(e.fromValue, now)})`;
+    case "DURATION_CHANGED":
+      return `Changed the estimate from ${formatDuration(Number(e.fromValue))} to ${formatDuration(Number(e.toValue))}`;
+    case "DUE_DATE_CHANGED":
+      if (!e.toValue) return `Removed the due date (was ${dayText(e.fromValue)})`;
+      if (!e.fromValue) return `Set the due date to ${dayText(e.toValue)}`;
+      return `Changed the due date from ${dayText(e.fromValue)} to ${dayText(e.toValue)}`;
+  }
+}
+
+/** "just now", "3m ago", "2h ago", then the date: "Dec 12". */
+export function timeAgo(iso: string, now: Date = new Date()): string {
+  const mins = Math.round((now.getTime() - new Date(iso).getTime()) / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+/** "Moved 3×" for tickets pushed to a later day at least once. */
+export function movedLabel(t: Pick<TicketDto, "rescheduleCount">): string | null {
+  return t.rescheduleCount > 0 ? `Moved ${t.rescheduleCount}×` : null;
 }

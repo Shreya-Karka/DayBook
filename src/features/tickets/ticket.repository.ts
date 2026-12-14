@@ -87,6 +87,12 @@ export async function findTicketDetailForUser(
   return { ...row, followUpRows };
 }
 
+/** The person's time zone setting, used to decide what "a later day" means. */
+export async function findUserTimeZone(userId: string, db: Db = prisma): Promise<string> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { timeZone: true } });
+  return user?.timeZone ?? "UTC";
+}
+
 export function insertTicket(data: Prisma.TicketUncheckedCreateInput, db: Db): Promise<TicketRow> {
   return db.ticket.create({ data, include: listInclude });
 }

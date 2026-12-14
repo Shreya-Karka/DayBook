@@ -19,6 +19,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Landing page with the day preview, "How it works" and "Free while in beta"; signed-in visitors see "Open Daybook"; signing out returns to the landing page (DB-20).
 - App shell on every signed-in screen: green top bar with logo, workspace switcher (switch or add a workspace), screen tabs, light/dark/device theme toggle and account menu with Sign out; /app opens your first workspace; someone else's workspace answers 404 (DB-29).
 - Tickets screen: tickets grouped by To do, Doing and Done; "New ticket" with title, status, urgency, due date and estimate; a side panel where every change saves at once with Undo; delete asks once and can be undone (deleted tickets are kept for a day, then removed for good); new `POST /api/tickets/:id/restore` (DB-23).
+- Ticket history in the side panel, newest first, in plain words with who and when; "Moved N×" now counts only moves to a later day in your own time zone (moves within a day are recorded but not counted) (DB-24).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
 

@@ -62,6 +62,23 @@ export function fromIsoDay(v: string | null): Date | null {
   return v ? new Date(`${v}T00:00:00.000Z`) : null;
 }
 
+/**
+ * The calendar day an instant falls on for someone in `timeZone`, as
+ * YYYY-MM-DD. Unknown zones fall back to UTC so a bad setting never breaks a save.
+ */
+export function dayInZone(instant: Date, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(instant);
+  } catch {
+    return instant.toISOString().slice(0, 10);
+  }
+}
+
 export interface PlannedEvent {
   type: TicketEventType;
   fromValue: string | null;
@@ -82,6 +99,8 @@ export function planTicketUpdate(
   before: TicketState,
   input: UpdateTicketInput,
   now: Date,
+  /** The person's time zone, used to tell whether a move lands on a later day. */
+  timeZone = "UTC",
 ): UpdatePlan {
   const changes: Partial<TicketState> = {};
   const events: PlannedEvent[] = [];
@@ -135,8 +154,12 @@ export function planTicketUpdate(
       const fromValue = prev?.toISOString() ?? null;
       const toValue = next?.toISOString() ?? null;
       if (prev && next) {
-        // Moving planned work is the signal the product tracks: "moved 3×".
-        changes.rescheduleCount = before.rescheduleCount + 1;
+        // Pushing work to a later day is the signal the product tracks:
+        // "moved 3×". Moving it within the same day, or earlier, is planning,
+        // so it is recorded in the history but not counted.
+        if (dayInZone(next, timeZone) > dayInZone(prev, timeZone)) {
+          changes.rescheduleCount = before.rescheduleCount + 1;
+        }
         events.push({ type: "RESCHEDULED", fromValue, toValue });
       } else if (next) {
         events.push({ type: "SCHEDULED", fromValue, toValue });
