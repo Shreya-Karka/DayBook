@@ -28,7 +28,7 @@ properly. Nothing is merged into the release without review.
 
 | Tool | What it is for | Status |
 |---|---|---|
-| **Jira** | Epics, stories, sprints, statuses (To Do, In Progress, In Review, Done) | In use: project "My Software Team" (KAN), epics KAN-4 to KAN-12 |
+| **Jira** | Epics, stories, sprints, statuses (To Do, In Progress, In Review, Done) | In use: space "Daybook" (key DB), epics DB-1 to DB-9 |
 | **Confluence** | All documents: business case, plan, designs, sprint reviews | Not switched on yet on the Atlassian site; docs live in the repo until it is |
 | **GitHub** (private repo `work-planner`) | Code, one branch and pull request per story, code review | Shreya to create the empty repo |
 | **GitHub Actions** | Runs lint, type checks and tests on every pull request | Comes with GitHub |
@@ -117,13 +117,13 @@ What exists now, and what Shreya needs to create because Claude can't from here.
 
 | Tool | Status | What to do |
 |---|---|---|
-| Jira | Epics live in project "My Software Team" (KAN-4 to KAN-12), label `daybook` | Shreya creates a new project "Daybook" (steps below). Claude then moves the epics into it. |
+| Jira | Done: Shreya created the "Daybook" space (key DB) on 2026-12-14. Epics are DB-1 to DB-9. | Nothing to do. |
 | Confluence | Not switched on in the Atlassian site | Shreya adds Confluence to the site (free plan). Claude then makes a "Daybook" space and copies these docs in. |
 | Figma | Design file "Daybook" created in Shreya's team: https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL | This is the design home. Shreya's Figma seat is View only, so she may need an Editor seat to change designs. Claude design pages stay as quick clickable previews. |
 | GitHub | Repo not created (Claude gets "no permission") | Shreya creates an empty private repo `work-planner`. Claude then pushes the code. |
 | Vercel | Not set up | Shreya imports the GitHub repo once the code is pushed. |
 
-### Jira: create the Daybook project
+### Jira: create the Daybook project (done on 2026-12-14)
 1. Open Jira, choose **Projects**, then **Create project**.
 2. Pick **Scrum** under Software development.
 3. Name it **Daybook**, and set the key to **DB**.
