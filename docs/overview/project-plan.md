@@ -119,7 +119,7 @@ What exists now, and what Shreya needs to create because Claude can't from here.
 |---|---|---|
 | Jira | Epics live in project "My Software Team" (KAN-4 to KAN-12), label `daybook` | Shreya creates a new project "Daybook" (steps below). Claude then moves the epics into it. |
 | Confluence | Not switched on in the Atlassian site | Shreya adds Confluence to the site (free plan). Claude then makes a "Daybook" space and copies these docs in. |
-| Figma | Claude can't create Figma files from here | Optional. The Claude design pages are the design home for now. |
+| Figma | Design file "Daybook" created in Shreya's team: https://www.figma.com/design/IViE6dQ2Jk5NGJK83SxXVL | This is the design home. Shreya's Figma seat is View only, so she may need an Editor seat to change designs. Claude design pages stay as quick clickable previews. |
 | GitHub | Repo not created (Claude gets "no permission") | Shreya creates an empty private repo `work-planner`. Claude then pushes the code. |
 | Vercel | Not set up | Shreya imports the GitHub repo once the code is pushed. |
 
