@@ -1,0 +1,81 @@
+/**
+ * Ticket types shared by the browser and the server. This file must not
+ * import Prisma or anything server-only, because client components use it.
+ */
+
+export const TICKET_STATUSES = ["TODO", "IN_PROGRESS", "DONE"] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+export const TICKET_PRIORITIES = ["URGENT", "HIGH", "MEDIUM", "LOW"] as const;
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
+
+export const STATUS_LABEL: Record<TicketStatus, string> = {
+  TODO: "To do",
+  IN_PROGRESS: "In progress",
+  DONE: "Done",
+};
+
+export const PRIORITY_LABEL: Record<TicketPriority, string> = {
+  URGENT: "Urgent",
+  HIGH: "High",
+  MEDIUM: "Medium",
+  LOW: "Low",
+};
+
+export const TICKET_EVENT_TYPES = [
+  "CREATED",
+  "TITLE_CHANGED",
+  "STATUS_CHANGED",
+  "PRIORITY_CHANGED",
+  "SCHEDULED",
+  "RESCHEDULED",
+  "UNSCHEDULED",
+  "DURATION_CHANGED",
+] as const;
+export type TicketEventType = (typeof TICKET_EVENT_TYPES)[number];
+
+/** What the API returns for a ticket in a list. Dates are ISO strings. */
+export interface TicketDto {
+  id: string;
+  key: string; // e.g. "WRK-12"
+  number: number;
+  workspaceId: string;
+  title: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  scheduledStart: string | null;
+  durationMinutes: number;
+  rescheduleCount: number;
+  completedAt: string | null;
+  parentId: string | null;
+  noteCount: number;
+  followUpCount: number;
+  followUpDoneCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoteDto {
+  id: string;
+  body: string;
+  authorName: string | null;
+  createdAt: string;
+}
+
+export interface TicketEventDto {
+  id: string;
+  type: TicketEventType;
+  fromValue: string | null;
+  toValue: string | null;
+  actorName: string | null;
+  createdAt: string;
+}
+
+/** Everything the ticket panel shows. */
+export interface TicketDetailDto extends TicketDto {
+  notes: NoteDto[];
+  events: TicketEventDto[];
+  followUps: TicketDto[];
+  parent: { id: string; key: string; title: string } | null;
+}
