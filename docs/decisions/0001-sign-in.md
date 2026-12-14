@@ -35,6 +35,26 @@ Status: accepted (2026-12-14) · Jira: DB-17, DB-18
 3. Every API route calls `requireUserId()` and every query is scoped to that
    user through workspace membership.
 
+## Email links (DB-18)
+
+- The link works **once** and stops working after **10 minutes**. Auth.js
+  stores only a hash of the token, so a copy of the database can't be used
+  to sign in.
+- Email sign-in shows only when `AUTH_RESEND_KEY` is set. Without it the
+  page offers Google alone, so a missing key never breaks sign-in.
+- **Same address, same account.** Google confirms people own their address,
+  so a Google sign-in may join an account first made with an email link
+  (`allowDangerousEmailAccountLinking` on the Google provider). The other way
+  round already works, because the email link proves the address too.
+- If the email can't be sent, people see "We couldn't send the email just
+  now" instead of a generic error, and Google still works.
+- The "Check your email" page shows the address from a short-lived,
+  http-only cookie (10 minutes), never from the page address, so it can't be
+  used to show someone else's text.
+
+Known limit: anyone can ask for a link to any address. Resend's own limits
+cap this today; a per-address rate limit is planned with hosting (DB-43).
+
 ## Alternatives we did not pick
 
 | Option                         | Why not                                                                                   |
