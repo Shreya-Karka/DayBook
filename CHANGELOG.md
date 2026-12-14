@@ -7,14 +7,14 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
-Planned as **v0.1.0**, the first usable release, at the end of Sprint 3.
+Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 
 ### Added
-- Google sign-in with revocable sessions (WP-3).
-- Workspaces with per-workspace ticket keys such as WRK-12 (WP-4, WP-6).
-- Tickets with status, priority, time block, length, history, notes and follow-ups (WP-6 to WP-9).
-- Scheduling engine that finds open time inside working hours (WP-10).
-- One-line quick add: "Prep interview tomorrow 4pm 90m p1" (WP-11).
-- Working hours settings (WP-12).
-- Light and dark themes and shared UI components (WP-13).
-- Server side of reading busy times from Google Calendar (WP-21, partial).
+
+- App skeleton: root layout, error and not-found pages, `npm run check` (DB-14).
+- Setup values for Neon, Google and Resend in `.env.example` (DB-22).
+
+### Changed
+
+- The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
+  Its code is reused under the new Jira tickets DB-14 to DB-43.
