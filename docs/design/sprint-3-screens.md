@@ -1,6 +1,6 @@
 # Sprint 3 screen designs (WP-13 to WP-20)
 
-Status: **Waiting for product owner approval (Manu)**
+Status: **Approved by the product owner (Shreya) on 2026-12-14**
 Clickable designs: https://claude.ai/artifact/AXh6cYfT87jUMwdavz7bxo (private to the owner)
 
 ## Why a design first

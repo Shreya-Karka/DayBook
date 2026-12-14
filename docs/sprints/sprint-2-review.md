@@ -3,7 +3,7 @@
 **Goal:** tickets with history, notes and follow-ups, plus the logic that
 finds open time and reads a one-line sentence.
 **Result:** code complete. 7 of 7 stories, 22 of 22 points.
-**Product owner acceptance:** waiting for Manu.
+**Product owner acceptance:** waiting for Shreya.
 
 > Recorded after the fact, like Sprint 1.
 
