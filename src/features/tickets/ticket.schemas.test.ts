@@ -15,8 +15,12 @@ describe("ticket schemas", () => {
   });
 
   it("requires a time zone offset on dates so the server never guesses", () => {
-    expect(updateTicketSchema.safeParse({ scheduledStart: "2026-12-15T09:00:00" }).success).toBe(false);
-    expect(updateTicketSchema.safeParse({ scheduledStart: "2026-12-15T09:00:00Z" }).success).toBe(true);
+    expect(updateTicketSchema.safeParse({ scheduledStart: "2026-12-15T09:00:00" }).success).toBe(
+      false,
+    );
+    expect(updateTicketSchema.safeParse({ scheduledStart: "2026-12-15T09:00:00Z" }).success).toBe(
+      true,
+    );
   });
 });
 

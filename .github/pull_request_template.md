@@ -8,11 +8,11 @@ What this pull request changes, and the problem it solves for the user.
 
 ## Changes
 
-- 
+-
 
 ## How to test
 
-1. 
+1.
 
 ## Screenshots
 

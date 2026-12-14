@@ -79,10 +79,7 @@ export async function findTicketDetailForUser(
   return { ...row, followUpRows };
 }
 
-export function insertTicket(
-  data: Prisma.TicketUncheckedCreateInput,
-  db: Db,
-): Promise<TicketRow> {
+export function insertTicket(data: Prisma.TicketUncheckedCreateInput, db: Db): Promise<TicketRow> {
   return db.ticket.create({ data, include: listInclude });
 }
 

@@ -10,13 +10,13 @@ consistent way to write API routes.
 
 ## What was done
 
-| Story | Summary                              | Points |
-| ----- | ------------------------------------ | ------ |
-| WP-1  | Project scaffold and tooling         | 3      |
-| WP-2  | Database schema and migrations       | 5      |
-| WP-3  | Google sign-in with revocable sessions | 5    |
-| WP-4  | Workspaces and access rules          | 3      |
-| WP-5  | API conventions                      | 3      |
+| Story | Summary                                | Points |
+| ----- | -------------------------------------- | ------ |
+| WP-1  | Project scaffold and tooling           | 3      |
+| WP-2  | Database schema and migrations         | 5      |
+| WP-3  | Google sign-in with revocable sessions | 5      |
+| WP-4  | Workspaces and access rules            | 3      |
+| WP-5  | API conventions                        | 3      |
 
 ## Demo notes
 

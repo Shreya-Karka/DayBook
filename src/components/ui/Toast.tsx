@@ -29,7 +29,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
 
-  const dismiss = useCallback((id: number) => setItems((all) => all.filter((t) => t.id !== id)), []);
+  const dismiss = useCallback(
+    (id: number) => setItems((all) => all.filter((t) => t.id !== id)),
+    [],
+  );
 
   const show = useCallback(
     (t: ToastInput) => {
