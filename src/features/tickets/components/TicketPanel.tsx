@@ -12,6 +12,7 @@ import { PriorityPill } from "./PriorityPill";
 import { TicketFollowUps } from "./TicketFollowUps";
 import { TicketHistory } from "./TicketHistory";
 import { TicketNotes } from "./TicketNotes";
+import { TicketSuggestions } from "@/features/scheduling/components/TicketSuggestions";
 import {
   DueDateInput,
   EstimateSelect,
@@ -187,6 +188,12 @@ function PanelBody({
             />
           </Field>
         </div>
+        <Field label="When to do it">
+          <TicketSuggestions
+            ticket={ticket}
+            onPlan={(scheduledStart) => onChange({ scheduledStart })}
+          />
+        </Field>
         <Field label="Details" htmlFor="panel-description">
           <textarea
             id="panel-description"
