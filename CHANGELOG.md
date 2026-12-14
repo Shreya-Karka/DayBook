@@ -12,6 +12,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 ### Added
 
 - App skeleton: root layout, error and not-found pages, `npm run check` (DB-14).
+- Sign in with Google; first sign-in creates a personal workspace; signed-out visitors are sent to sign in and brought back (DB-17).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
 
