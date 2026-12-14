@@ -139,6 +139,32 @@ describe("editing tickets", () => {
   });
 });
 
+describe("moved count and history (DB-24)", () => {
+  it("counts only moves to a later day, in the person's time zone, and lists history newest first", async () => {
+    const { user, workspace } = await signedIn("Asha");
+    await prisma.user.update({ where: { id: user.id }, data: { timeZone: "America/Chicago" } });
+    const { ticket } = await create(workspace.id, {
+      title: "Plan launch",
+      scheduledStart: "2026-12-15T15:00:00Z", // 9:00 in Chicago
+    });
+
+    const later = async (scheduledStart: string) =>
+      ((await (await patch(ticket.id, { scheduledStart })).json()) as TicketDto).rescheduleCount;
+
+    expect(await later("2026-12-16T04:00:00Z")).toBe(0); // 22:00 the same Chicago day
+    expect(await later("2026-12-16T15:00:00Z")).toBe(1); // next day
+    expect(await later("2026-12-14T15:00:00Z")).toBe(1); // earlier day: not counted
+
+    const detail = (await (
+      await ticketRoute.GET(jsonRequest("GET"), params({ ticketId: ticket.id }))
+    ).json()) as TicketDetailDto;
+    expect(detail.events.filter((e) => e.type === "RESCHEDULED")).toHaveLength(3);
+    const times = detail.events.map((e) => e.createdAt);
+    expect([...times].sort().reverse()).toEqual(times);
+    expect(detail.events.at(-1)?.type).toBe("CREATED");
+  });
+});
+
 describe("deleting tickets", () => {
   it("hides a deleted ticket and brings it back with undo", async () => {
     const { workspace } = await signedIn("Asha");

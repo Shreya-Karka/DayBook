@@ -51,6 +51,14 @@ npm run db:migrate  # local development: apply, and create a new migration if th
   can bring it back. Every read skips rows with `deletedAt` set. Rows deleted more
   than a day ago are removed for good the next time anyone in the workspace deletes a ticket.
 
+## The moved count (DB-24)
+
+`Ticket.rescheduleCount` goes up by one only when planned work is pushed to a
+**later day**, judged in the person's own time zone (`User.timeZone`). Moving it
+to another time on the same day, or to an earlier day, is still written to
+`TicketEvent` as `RESCHEDULED`, but is not counted, because that is planning,
+not putting work off.
+
 ## Indexes
 
 - `Ticket (workspaceId, status)`: the board view.
