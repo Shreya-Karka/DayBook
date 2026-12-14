@@ -160,6 +160,11 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
         onChange={(patch) => open && void update(open, patch)}
         onDelete={() => open && setConfirmId(open.id)}
         onNotesChanged={() => void mutate()}
+        onOpen={setOpenId}
+        onFollowUpCreated={(f) => {
+          // Add the new ticket and refresh the parent's follow-up count.
+          void mutate((list = []) => [f, ...list], { revalidate: true });
+        }}
       />
 
       <Dialog

@@ -62,6 +62,15 @@ export function TicketRow({
         >
           {ticket.title}
         </span>
+        {ticket.followUpCount > 0 && (
+          <span
+            className="text-faint hidden items-center gap-1 text-xs sm:inline-flex"
+            aria-label={`${ticket.followUpDoneCount} of ${ticket.followUpCount} follow-ups done`}
+          >
+            <Icon name="branch" size={13} />
+            {ticket.followUpDoneCount}/{ticket.followUpCount}
+          </span>
+        )}
         {ticket.noteCount > 0 && (
           <span
             className="text-faint hidden items-center gap-1 text-xs sm:inline-flex"

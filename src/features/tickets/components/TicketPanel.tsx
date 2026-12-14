@@ -9,6 +9,7 @@ import type { TicketDto } from "../ticket.types";
 import { movedLabel } from "../ticket.format";
 import { DueChip } from "./DueChip";
 import { PriorityPill } from "./PriorityPill";
+import { TicketFollowUps } from "./TicketFollowUps";
 import { TicketHistory } from "./TicketHistory";
 import { TicketNotes } from "./TicketNotes";
 import {
@@ -30,6 +31,8 @@ export function TicketPanel({
   onChange,
   onDelete,
   onNotesChanged,
+  onOpen,
+  onFollowUpCreated,
 }: {
   ticket: TicketDto | null;
   onClose: () => void;
@@ -37,6 +40,9 @@ export function TicketPanel({
   onDelete: () => void;
   /** Called after a note is added or deleted, so the list's note count can refresh. */
   onNotesChanged: () => void;
+  /** Opens another ticket in the panel (a linked one). */
+  onOpen: (ticketId: string) => void;
+  onFollowUpCreated: (followUp: TicketDto) => void;
 }) {
   useEffect(() => {
     if (!ticket) return;
@@ -73,6 +79,8 @@ export function TicketPanel({
               onChange={onChange}
               onDelete={onDelete}
               onNotesChanged={onNotesChanged}
+              onOpen={onOpen}
+              onFollowUpCreated={onFollowUpCreated}
             />
           </motion.aside>
         </>
@@ -87,12 +95,16 @@ function PanelBody({
   onChange,
   onDelete,
   onNotesChanged,
+  onOpen,
+  onFollowUpCreated,
 }: {
   ticket: TicketDto;
   onClose: () => void;
   onChange: (patch: UpdateTicketInput) => void;
   onDelete: () => void;
   onNotesChanged: () => void;
+  onOpen: (ticketId: string) => void;
+  onFollowUpCreated: (followUp: TicketDto) => void;
 }) {
   const [title, setTitle] = useState(ticket.title);
   const [description, setDescription] = useState(ticket.description);
@@ -186,6 +198,9 @@ function PanelBody({
             onBlur={saveDescription}
             className={`${inputClass} h-auto py-2.5`}
           />
+        </Field>
+        <Field label="Linked work">
+          <TicketFollowUps ticket={ticket} onOpen={onOpen} onCreated={onFollowUpCreated} />
         </Field>
         <Field label="Notes">
           <TicketNotes ticketId={ticket.id} onCountChange={onNotesChanged} />
