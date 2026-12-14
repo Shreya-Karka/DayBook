@@ -54,8 +54,8 @@ export function Field({
   );
 }
 
-export const inputClass =
-  "h-11 w-full rounded-xl border border-line bg-surface px-3 text-[15px] outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30";
+export { inputClass } from "@/components/ui/input";
+import { inputClass } from "@/components/ui/input";
 
 export function StatusPicker({
   value,

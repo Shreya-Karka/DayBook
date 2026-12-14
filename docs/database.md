@@ -99,3 +99,17 @@ or follow-up is hidden from both sides, like every other deleted ticket.
   load at the same moment can't create two.
 - `test/integration/workspaces.int.test.ts` proves all of this against a real
   Postgres, locally with `npm run test:int` and in CI on every change.
+
+## Working hours and time zone (DB-28)
+
+Settings belong to the person (`User`), not the workspace, so they apply in every workspace.
+
+| Column                             | Meaning                                                                                                                                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workdayStartMin`, `workdayEndMin` | Minutes after local midnight. New people get 540 to 1020 (9 to 5). The day must be at least 30 minutes long.                                                                                                           |
+| `workDays`                         | 0 = Sunday ... 6 = Saturday, stored in order. At least one day.                                                                                                                                                        |
+| `lunchStartMin`, `lunchEndMin`     | Optional lunch break. Both set or both empty, at least 15 minutes, inside the workday.                                                                                                                                 |
+| `timeZone`                         | IANA name, for example `America/Chicago`.                                                                                                                                                                              |
+| `timeZoneSetByUser`                | False until the person picks a zone in Settings. Until then the app sends the browser's zone as `detectedTimeZone` and the server uses it. Once true, the browser's zone is ignored, so a trip doesn't move their day. |
+
+The same checks (`checkWorkingHours` in `settings.rules.ts`) run in the form and on the server.

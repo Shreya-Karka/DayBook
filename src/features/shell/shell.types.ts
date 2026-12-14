@@ -18,7 +18,10 @@ export interface NavItem {
  * The screens in the top menu. Sprint 3 adds Today, Board and Calendar here;
  * every screen lives under /app/[workspaceId] so the menu needs no other state.
  */
-export const NAV_ITEMS: NavItem[] = [{ segment: "", label: "Tickets", icon: "board" }];
+export const NAV_ITEMS: NavItem[] = [
+  { segment: "", label: "Tickets", icon: "board" },
+  { segment: "settings", label: "Settings", icon: "settings" },
+];
 
 /** Builds a link to a screen inside a workspace. */
 export function workspaceHref(workspaceId: string, segment: string): string {
