@@ -1,4 +1,4 @@
-import { addDays, atMinutes, startOfDay } from "@/lib/dates";
+import { addDays, atMinutes, startOfDay, toDayKey } from "@/lib/dates";
 import type { TicketPriority } from "@/features/tickets/ticket.types";
 
 /**
@@ -205,4 +205,32 @@ export function resolveStart(r: QuickAddResult, now: Date): Date | null {
   const start = atMinutes(day, r.timeMin);
   if (!r.day && start < now) return atMinutes(addDays(day, 1), r.timeMin);
   return start;
+}
+
+/** What a quick-add line creates on the Tickets screen (DB-27). */
+export interface QuickAddTicketInput {
+  title: string;
+  priority?: TicketPriority;
+  /** The day from the text, as a due date (YYYY-MM-DD). */
+  dueDate?: string;
+  /** Only when the text gave a time. */
+  scheduledStart?: string;
+  durationMinutes?: number;
+}
+
+/**
+ * Turns a parsed line into the fields of a new ticket. A day becomes the due
+ * date; a time also plans the ticket at that moment. A time with no day takes
+ * its day from resolveStart, so the due date and the planned time agree.
+ */
+export function toTicketInput(r: QuickAddResult, now: Date): QuickAddTicketInput {
+  const start = resolveStart(r, now);
+  const day = r.day ?? (start ? startOfDay(start) : undefined);
+  return {
+    title: r.title,
+    ...(r.priority && { priority: r.priority }),
+    ...(day && { dueDate: toDayKey(day) }),
+    ...(start && { scheduledStart: start.toISOString() }),
+    ...(r.durationMinutes !== undefined && { durationMinutes: r.durationMinutes }),
+  };
 }
