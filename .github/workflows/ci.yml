@@ -71,5 +71,10 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Real code against the real database above: proves each person sees
+      # only their own workspaces and tickets (DB-19).
+      - name: Integration tests
+        run: npm run test:int
+
       - name: Production build
         run: npm run build
