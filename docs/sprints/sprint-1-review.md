@@ -2,7 +2,8 @@
 
 **Goal:** a project that runs, a database, Google sign-in, workspaces, and one
 consistent way to write API routes.
-**Result:** done. 5 of 5 stories, 19 of 19 points.
+**Result:** code complete. 5 of 5 stories, 19 of 19 points.
+**Product owner acceptance:** waiting for Manu.
 
 > Recorded after the fact: this sprint was built before the team switched to
 > sprints. The stories and commits describe the code as it exists.
