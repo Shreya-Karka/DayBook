@@ -29,7 +29,9 @@ export function startOfWeek(d: Date): Date {
 
 export function isSameDay(a: Date, b: Date): boolean {
   return (
-    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
   );
 }
 
@@ -61,7 +63,11 @@ export function roundUpToStep(d: Date, step: number): Date {
 }
 
 const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+const dayFmt = new Intl.DateTimeFormat(undefined, {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
 const weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: "short" });
 const monthFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 

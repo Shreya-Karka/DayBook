@@ -14,7 +14,12 @@ export function findSettings(userId: string) {
 
 export function saveSettings(
   userId: string,
-  data: Partial<{ workdayStartMin: number; workdayEndMin: number; workDays: number[]; timeZone: string }>,
+  data: Partial<{
+    workdayStartMin: number;
+    workdayEndMin: number;
+    workDays: number[];
+    timeZone: string;
+  }>,
 ) {
   return prisma.user.update({ where: { id: userId }, data, select: settingsSelect });
 }

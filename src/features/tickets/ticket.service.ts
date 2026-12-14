@@ -28,7 +28,11 @@ export async function listTickets(
   await assertMember(userId, workspaceId);
   const rows =
     query.scope === "range" && query.from && query.to
-      ? await repo.findTicketsScheduledBetween(workspaceId, new Date(query.from), new Date(query.to))
+      ? await repo.findTicketsScheduledBetween(
+          workspaceId,
+          new Date(query.from),
+          new Date(query.to),
+        )
       : await repo.findActiveTickets(workspaceId, new Date());
   return rows.map(toTicketDto);
 }
@@ -76,7 +80,12 @@ export async function createTicket(
       },
       tx,
     );
-    await repo.insertEvents(ticket.id, userId, [{ type: "CREATED", fromValue: null, toValue: null }], tx);
+    await repo.insertEvents(
+      ticket.id,
+      userId,
+      [{ type: "CREATED", fromValue: null, toValue: null }],
+      tx,
+    );
     return ticket;
   });
 

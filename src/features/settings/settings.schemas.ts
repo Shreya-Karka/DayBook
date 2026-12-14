@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-const minuteOfDay = z.number().int().min(0).max(24 * 60);
+const minuteOfDay = z
+  .number()
+  .int()
+  .min(0)
+  .max(24 * 60);
 
 export const updateSettingsSchema = z
   .object({

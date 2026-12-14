@@ -22,7 +22,10 @@ export const ticketKeys = {
 
 export const ticketApi = {
   create: (workspaceId: string, input: CreateTicketInput) =>
-    apiFetch<TicketDto>(`/api/workspaces/${workspaceId}/tickets`, { method: "POST", body: jsonBody(input) }),
+    apiFetch<TicketDto>(`/api/workspaces/${workspaceId}/tickets`, {
+      method: "POST",
+      body: jsonBody(input),
+    }),
 
   update: (ticketId: string, input: UpdateTicketInput) =>
     apiFetch<TicketDto>(`/api/tickets/${ticketId}`, { method: "PATCH", body: jsonBody(input) }),
@@ -30,8 +33,14 @@ export const ticketApi = {
   remove: (ticketId: string) => apiFetch<void>(`/api/tickets/${ticketId}`, { method: "DELETE" }),
 
   addNote: (ticketId: string, body: string) =>
-    apiFetch<NoteDto>(`/api/tickets/${ticketId}/notes`, { method: "POST", body: jsonBody({ body }) }),
+    apiFetch<NoteDto>(`/api/tickets/${ticketId}/notes`, {
+      method: "POST",
+      body: jsonBody({ body }),
+    }),
 
   addFollowUp: (ticketId: string, input: Omit<CreateTicketInput, "parentId">) =>
-    apiFetch<TicketDto>(`/api/tickets/${ticketId}/follow-ups`, { method: "POST", body: jsonBody(input) }),
+    apiFetch<TicketDto>(`/api/tickets/${ticketId}/follow-ups`, {
+      method: "POST",
+      body: jsonBody(input),
+    }),
 };
