@@ -32,7 +32,7 @@ properly. Nothing is merged into the release without review.
 | **Confluence**                                   | All documents: business case, plan, designs, sprint reviews                       | In use: space "Daybook" (key DayBook1). The repo keeps the same docs as the source copy.                                   |
 | **GitHub** (private repo `Shreya-Karka/DayBook`) | Code, one branch and pull request per story, code review                          | In use since 2026-12-14 (DB-44)                                                                                            |
 | **GitHub Actions**                               | Runs lint, type checks and tests on every pull request                            | Comes with GitHub                                                                                                          |
-| **Vercel**                                       | Hosts the app; a preview link for every pull request                              | Shreya to sign up with GitHub                                                                                              |
+| **Vercel**                                       | Hosts the app; a test env link for every pull request                             | Shreya to sign up with GitHub                                                                                              |
 | **Postgres database** (Neon, free tier)          | Stores users, workspaces and tickets                                              | Shreya to sign up (Setup guide)                                                                                            |
 | **Resend**                                       | Sends the one-time sign-in email                                                  | Shreya to sign up (Setup guide)                                                                                            |
 | **Google Cloud console**                         | Google sign-in and the Calendar free/busy permission                              | Shreya to create an OAuth client                                                                                           |
@@ -88,8 +88,11 @@ browser → API route (are you signed in? is the input valid?) → ticket servic
 | Environment | Where                          | Used for                                 |
 | ----------- | ------------------------------ | ---------------------------------------- |
 | Local       | A developer's computer         | Building and testing                     |
-| Preview     | Vercel, one per pull request   | Shreya tries a story before it is merged |
+| Test env    | Vercel, one per pull request   | Shreya tries a story before it is merged |
 | Production  | Vercel, from the `main` branch | The real app                             |
+
+The test env uses its own copy of the database (a Neon branch named
+`test-env`), so trying things there never touches real data.
 
 Secrets (database password, Google keys) live only in Vercel settings and a
 local `.env` file, never in the code.
@@ -100,7 +103,7 @@ local `.env` file, never in the code.
 - **Workflow:** To Do → In Progress (branch `db-N-short-name`) → In Review (pull request) → Done (merged and accepted).
 - **Definition of Ready:** a story has acceptance criteria, an estimate and, for screens, an approved design.
 - **Definition of Done:** acceptance criteria met, tests pass, code reviewed, docs and changelog updated, works on phone and in dark mode, accepted by Shreya.
-- **Ceremonies:** sprint planning, short written standups, sprint review (demo on the preview link), retrospective.
+- **Ceremonies:** sprint planning, short written standups, sprint review (demo in the test env), retrospective.
 - **Releases:** version numbers like 1.2.0, a `CHANGELOG.md` entry for each release.
 
 ## 7. Risks
