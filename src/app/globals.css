@@ -17,6 +17,7 @@
   --faint: #8a9a93;
   --brand: #00463c;
   --brand-ink: #e6f5c8;
+  --brand-text: #00463c;
   --accent: #b6e04a;
   --accent-ink: #13300f;
   --urgent: #e8533f;
@@ -43,6 +44,7 @@
   --faint: #6b8078;
   --brand: #0f4d42;
   --brand-ink: #e6f5c8;
+  --brand-text: #c3ec63;
   --accent: #c3ec63;
   --accent-ink: #10260b;
   --urgent: #ff7a66;
@@ -70,6 +72,7 @@
     --faint: #6b8078;
     --brand: #0f4d42;
     --brand-ink: #e6f5c8;
+    --brand-text: #c3ec63;
     --accent: #c3ec63;
     --accent-ink: #10260b;
     --urgent: #ff7a66;
@@ -98,6 +101,7 @@
   --color-faint: var(--faint);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-brand-text: var(--brand-text);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-urgent: var(--urgent);
