@@ -72,12 +72,14 @@ export function toTicketDetailDto(row: TicketDetailRow, viewerId: string): Ticke
     notes: row.notes.map((n) => toNoteDto(n, viewerId)),
     events: row.events.map(toEventDto),
     followUps: row.followUpRows.map(toTicketDto),
-    parent: row.parent
-      ? {
-          id: row.parent.id,
-          key: formatTicketKey(row.parent.workspace.key, row.parent.number),
-          title: row.parent.title,
-        }
-      : null,
+    // A deleted parent is hidden, like every other deleted ticket.
+    parent:
+      row.parent && !row.parent.deletedAt
+        ? {
+            id: row.parent.id,
+            key: formatTicketKey(row.parent.workspace.key, row.parent.number),
+            title: row.parent.title,
+          }
+        : null,
   };
 }

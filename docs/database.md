@@ -59,6 +59,13 @@ to another time on the same day, or to an earlier day, is still written to
 `TicketEvent` as `RESCHEDULED`, but is not counted, because that is planning,
 not putting work off.
 
+## Follow-ups (DB-26)
+
+A follow-up is an ordinary ticket with `parentId` set to the ticket it came
+from, always in the same workspace. `POST /api/tickets/:id/follow-ups` makes
+one; it copies the parent's urgency unless another is given. A deleted parent
+or follow-up is hidden from both sides, like every other deleted ticket.
+
 ## Indexes
 
 - `Ticket (workspaceId, status)`: the board view.
