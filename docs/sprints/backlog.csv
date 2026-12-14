@@ -1,33 +1,33 @@
 Issue Type,Summary,Epic Link,Sprint,Status,Priority,Story Points
-Epic,WP-E1 Platform foundation,,,,,
-Epic,WP-E2 Tickets and scheduling logic,,,,,
-Epic,WP-E3 Planner experience,,,,,
-Epic,WP-E4 Calendar awareness,,,,,
-Epic,WP-E5 Quality and delivery,,,,,
-Story,WP-1 Project scaffold and tooling,WP-E1 Platform foundation,Sprint 1,Done,Highest,3
-Story,WP-2 Database schema and migrations,WP-E1 Platform foundation,Sprint 1,Done,Highest,5
-Story,WP-3 Google sign-in with revocable sessions,WP-E1 Platform foundation,Sprint 1,Done,Highest,5
-Story,WP-4 Workspaces and access rules,WP-E1 Platform foundation,Sprint 1,Done,Highest,3
-Story,WP-5 API conventions,WP-E1 Platform foundation,Sprint 1,Done,High,3
-Story,"WP-6 Ticket create, read, update, delete",WP-E2 Tickets and scheduling logic,Sprint 2,Done,Highest,5
-Story,WP-7 Ticket history and reschedule tracking,WP-E2 Tickets and scheduling logic,Sprint 2,Done,High,3
-Story,WP-8 Notes on tickets,WP-E2 Tickets and scheduling logic,Sprint 2,Done,High,2
-Story,WP-9 Follow-up tickets,WP-E2 Tickets and scheduling logic,Sprint 2,Done,High,2
-Story,WP-10 Scheduling engine,WP-E2 Tickets and scheduling logic,Sprint 2,Done,High,5
-Story,WP-11 Natural-language quick add,WP-E2 Tickets and scheduling logic,Sprint 2,Done,Medium,3
-Story,WP-12 Working hours settings,WP-E2 Tickets and scheduling logic,Sprint 2,Done,Medium,2
-Story,WP-13 Design system and themes,WP-E3 Planner experience,Sprint 3,Done,High,3
-Story,WP-14 Ticket panel with inline editing,WP-E3 Planner experience,Sprint 3,In progress,Highest,5
-Story,WP-15 Board view,WP-E3 Planner experience,Sprint 3,In progress,High,3
-Story,WP-16 Today home screen,WP-E3 Planner experience,Sprint 3,In progress,Highest,5
-Story,WP-17 Week and day calendar,WP-E3 Planner experience,Sprint 3,To do,Highest,8
-Story,WP-18 Quick add bar,WP-E3 Planner experience,Sprint 3,In progress,High,2
-Story,WP-19 Keyboard shortcuts and mobile navigation,WP-E3 Planner experience,Sprint 3,To do,Medium,3
-Story,WP-20 App shell and public pages,WP-E3 Planner experience,Sprint 3,To do,High,5
-Story,WP-21 Read busy times from Google Calendar,WP-E4 Calendar awareness,Sprint 4,In progress,High,5
-Story,WP-22 Plan around meetings,WP-E4 Calendar awareness,Sprint 4,To do,High,3
-Story,WP-23 Continuous integration,WP-E5 Quality and delivery,Sprint 5,To do,High,3
-Story,WP-24 End-to-end smoke test,WP-E5 Quality and delivery,Sprint 5,To do,Medium,2
-Story,WP-25 Documentation,WP-E5 Quality and delivery,Sprint 5,To do,High,5
-Story,WP-26 Vercel deployment,WP-E5 Quality and delivery,Sprint 5,To do,High,2
-Story,WP-27 Sprint reviews and release notes,WP-E5 Quality and delivery,Sprint 5,To do,Low,1
+Epic,WP-E1 Platform foundation,,,To Do,,
+Epic,WP-E2 Tickets and scheduling logic,,,To Do,,
+Epic,WP-E3 Planner experience,,,To Do,,
+Epic,WP-E4 Calendar awareness,,,To Do,,
+Epic,WP-E5 Quality and delivery,,,To Do,,
+Story,WP-1 Project scaffold and tooling,WP-E1 Platform foundation,Sprint 1,In Review,Highest,3
+Story,WP-2 Database schema and migrations,WP-E1 Platform foundation,Sprint 1,In Review,Highest,5
+Story,WP-3 Google sign-in with revocable sessions,WP-E1 Platform foundation,Sprint 1,In Review,Highest,5
+Story,WP-4 Workspaces and access rules,WP-E1 Platform foundation,Sprint 1,In Review,Highest,3
+Story,WP-5 API conventions,WP-E1 Platform foundation,Sprint 1,In Review,High,3
+Story,"WP-6 Ticket create, read, update, delete",WP-E2 Tickets and scheduling logic,Sprint 2,In Review,Highest,5
+Story,WP-7 Ticket history and reschedule tracking,WP-E2 Tickets and scheduling logic,Sprint 2,In Review,High,3
+Story,WP-8 Notes on tickets,WP-E2 Tickets and scheduling logic,Sprint 2,In Review,High,2
+Story,WP-9 Follow-up tickets,WP-E2 Tickets and scheduling logic,Sprint 2,In Review,High,2
+Story,WP-10 Scheduling engine,WP-E2 Tickets and scheduling logic,Sprint 2,In Review,High,5
+Story,WP-11 Natural-language quick add,WP-E2 Tickets and scheduling logic,Sprint 2,In Review,Medium,3
+Story,WP-12 Working hours settings,WP-E2 Tickets and scheduling logic,Sprint 2,In Review,Medium,2
+Story,WP-13 Design system and themes,WP-E3 Planner experience,Sprint 3,In Review,High,3
+Story,WP-14 Ticket panel with inline editing,WP-E3 Planner experience,Sprint 3,In Progress,Highest,5
+Story,WP-15 Board view,WP-E3 Planner experience,Sprint 3,In Progress,High,3
+Story,WP-16 Today home screen,WP-E3 Planner experience,Sprint 3,In Progress,Highest,5
+Story,WP-17 Week and day calendar,WP-E3 Planner experience,Sprint 3,To Do,Highest,8
+Story,WP-18 Quick add bar,WP-E3 Planner experience,Sprint 3,In Progress,High,2
+Story,WP-19 Keyboard shortcuts and mobile navigation,WP-E3 Planner experience,Sprint 3,To Do,Medium,3
+Story,WP-20 App shell and public pages,WP-E3 Planner experience,Sprint 3,To Do,High,5
+Story,WP-21 Read busy times from Google Calendar,WP-E4 Calendar awareness,Sprint 4,In Progress,High,5
+Story,WP-22 Plan around meetings,WP-E4 Calendar awareness,Sprint 4,To Do,High,3
+Story,WP-23 Continuous integration,WP-E5 Quality and delivery,Sprint 5,To Do,High,3
+Story,WP-24 End-to-end smoke test,WP-E5 Quality and delivery,Sprint 5,To Do,Medium,2
+Story,WP-25 Documentation,WP-E5 Quality and delivery,Sprint 5,To Do,High,5
+Story,WP-26 Vercel deployment,WP-E5 Quality and delivery,Sprint 5,To Do,High,2
+Story,WP-27 Releases and preview deploys,WP-E5 Quality and delivery,Sprint 5,To Do,Medium,1
