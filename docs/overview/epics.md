@@ -6,8 +6,8 @@ An **epic** is one big piece of value. Each one breaks into stories later, in
 sprint planning. These epics come from the business case
 (`docs/overview/business-case.md`); each says which goal it serves.
 
-Jira: the epics are in the Daybook space (key DB), as DB-1 to DB-9, labelled `daybook`.
-They were first made in an older project (KAN-4 to KAN-12), which is no longer on the site.
+Jira: the epics are in the Daybook space (key DB) on Shreya's Atlassian site
+(https://shreyasworkspace-41364903.atlassian.net), as DB-1 to DB-9, labelled `daybook`.
 
 ## First release (6 epics)
 
