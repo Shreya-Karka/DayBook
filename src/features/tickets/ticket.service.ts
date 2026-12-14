@@ -4,7 +4,7 @@ import { NotFoundError, ValidationError } from "@/server/http/errors";
 import { assertMember } from "@/features/workspaces/workspace.service";
 import { allocateTicketNumber } from "@/features/workspaces/workspace.repository";
 import { toTicketDetailDto, toTicketDto } from "./ticket.mapper";
-import { planTicketUpdate } from "./ticket.rules";
+import { fromIsoDay, planTicketUpdate } from "./ticket.rules";
 import type {
   AddNoteInput,
   CreateTicketInput,
@@ -74,6 +74,7 @@ export async function createTicket(
         priority: input.priority ?? "MEDIUM",
         scheduledStart: input.scheduledStart ? new Date(input.scheduledStart) : null,
         durationMinutes: input.durationMinutes ?? 60,
+        dueDate: fromIsoDay(input.dueDate ?? null),
         completedAt: status === "DONE" ? now : null,
         parentId: input.parentId ?? null,
         createdById: userId,
@@ -125,11 +126,27 @@ export async function updateTicket(
   return toTicketDto(row);
 }
 
+/** How long a deleted ticket can still be brought back with Undo. */
+export const RESTORE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Deletes a ticket so it can still be undone: it is hidden at once and
+ * removed for good a day later. Follow-ups are kept; when the ticket is
+ * finally removed, their parent link is cleared by the database (SetNull).
+ */
 export async function deleteTicket(userId: string, ticketId: string): Promise<void> {
   const ticket = await repo.findTicketForUser(ticketId, userId);
   if (!ticket) throw new NotFoundError("Ticket");
-  // Follow-ups are kept; their parent link is cleared by the database (SetNull).
-  await repo.deleteTicketById(ticketId);
+  const now = new Date();
+  await repo.markTicketDeleted(ticketId, now);
+  await repo.purgeDeletedTickets(ticket.workspaceId, new Date(now.getTime() - RESTORE_WINDOW_MS));
+}
+
+/** Undo for a delete. Only works while the ticket has not been removed for good. */
+export async function restoreTicket(userId: string, ticketId: string): Promise<TicketDto> {
+  const ticket = await repo.findDeletedTicketForUser(ticketId, userId);
+  if (!ticket) throw new NotFoundError("Ticket");
+  return toTicketDto(await repo.restoreTicketById(ticketId));
 }
 
 export async function addNote(

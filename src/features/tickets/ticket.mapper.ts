@@ -1,5 +1,5 @@
 import type { Note, Ticket, TicketEvent, User } from "@prisma/client";
-import { formatTicketKey } from "./ticket.rules";
+import { formatTicketKey, toIsoDay } from "./ticket.rules";
 import type { NoteDto, TicketDetailDto, TicketDto, TicketEventDto } from "./ticket.types";
 
 /** The row shape that ticket.repository's list queries return. */
@@ -29,6 +29,7 @@ export function toTicketDto(row: TicketRow): TicketDto {
     priority: row.priority,
     scheduledStart: row.scheduledStart?.toISOString() ?? null,
     durationMinutes: row.durationMinutes,
+    dueDate: toIsoDay(row.dueDate),
     rescheduleCount: row.rescheduleCount,
     completedAt: row.completedAt?.toISOString() ?? null,
     parentId: row.parentId,

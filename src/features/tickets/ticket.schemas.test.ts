@@ -24,6 +24,16 @@ describe("ticket schemas", () => {
   });
 });
 
+describe("due dates", () => {
+  it("accepts a real day and null, and rejects impossible or timed values", () => {
+    expect(createTicketSchema.safeParse({ title: "a", dueDate: "2026-12-31" }).success).toBe(true);
+    expect(updateTicketSchema.safeParse({ dueDate: null }).success).toBe(true);
+    expect(updateTicketSchema.safeParse({ dueDate: "2026-02-30" }).success).toBe(false);
+    expect(updateTicketSchema.safeParse({ dueDate: "2026-12-31T00:00:00Z" }).success).toBe(false);
+    expect(updateTicketSchema.safeParse({ dueDate: "31/12/2026" }).success).toBe(false);
+  });
+});
+
 describe("deriveWorkspaceKey", () => {
   it("makes a short prefix from the name", () => {
     expect(deriveWorkspaceKey("Client work")).toBe("CW");
