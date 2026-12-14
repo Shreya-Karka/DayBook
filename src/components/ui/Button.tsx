@@ -1,13 +1,17 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "brand" | "primary" | "secondary" | "ghost" | "link" | "danger";
 type Size = "sm" | "md";
 
 const variants: Record<Variant, string> = {
+  /** The one main action on a screen (sign-in screens, landing). */
+  brand: "bg-brand text-white hover:brightness-110 shadow-sm",
   primary: "bg-accent text-accent-ink hover:brightness-105 shadow-sm",
   secondary: "bg-surface-2 text-ink hover:bg-surface-3 border border-line",
   ghost: "text-muted hover:text-ink hover:bg-surface-2",
+  /** Quiet text action, e.g. "Use a different email". */
+  link: "text-brand-text hover:bg-surface-2 font-semibold",
   danger: "bg-urgent text-white hover:brightness-110",
 };
 
