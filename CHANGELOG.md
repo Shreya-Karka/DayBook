@@ -23,6 +23,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Notes in the ticket panel: add, edit and delete your own notes; line breaks kept and web addresses shown as safe links; "edited" shown after a change; new `PATCH`/`DELETE /api/notes/:id` (author only; others get 404) (DB-25).
 - Follow-up tickets: "Add follow-up" in the ticket panel makes a linked ticket that copies the urgency and can have its own due date; both tickets show the link and open each other; rows show how many follow-ups are done; a deleted ticket's link is hidden (DB-26).
 - Test env demo sign-in: "Try the demo" signs in as a shared demo person with sample tickets; only on a Vercel preview with `DEMO_SIGNIN=true`, never in production. Google sign-in now hides when its keys are missing, so the app runs with no sign-in keys at all (DB-46).
+- Quick add at the top of Tickets: type one line like "Prep interview tomorrow 4pm 90m p1"; chips show the urgency, day, time and length before you press Enter; a day sets the due date and a time also plans the ticket then; press N to jump to it; words it doesn't understand stay in the title (DB-27).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
 

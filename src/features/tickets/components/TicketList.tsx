@@ -13,6 +13,7 @@ import { applyPatch, inversePatch } from "../ticket.optimistic";
 import type { UpdateTicketInput } from "../ticket.schemas";
 import { STATUS_LABEL, TICKET_STATUSES, type TicketDto } from "../ticket.types";
 import { NewTicketDialog } from "./NewTicketDialog";
+import { QuickAdd } from "./QuickAdd";
 import { TicketPanel } from "./TicketPanel";
 import { TicketRow } from "./TicketRow";
 
@@ -103,6 +104,18 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
           New ticket
         </Button>
       </div>
+
+      <QuickAdd
+        workspaceId={workspaceId}
+        onCreated={(t) => {
+          void mutate((list = []) => [t, ...list], { revalidate: false });
+          toast({
+            message: `Added ${t.key}`,
+            action: { label: "Open", onClick: () => setOpenId(t.id) },
+          });
+        }}
+        onError={(message) => toast({ message, tone: "error" })}
+      />
 
       {error ? (
         <div role="alert" className="bg-urgent-soft text-urgent rounded-2xl px-5 py-4 text-sm">
