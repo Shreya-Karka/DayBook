@@ -59,3 +59,19 @@ npm run db:migrate  # local development: apply, and create a new migration if th
   to shared work).
 - Settings are columns on `User`. If settings grow a lot, they move to their
   own table.
+
+## Keeping people's data apart (DB-19)
+
+- Every read and write of a workspace or ticket checks membership first
+  (`assertMember`, or a query filtered by `members: { some: { userId } }`).
+- Someone else's workspace or ticket answers **404, not 403**, so nobody can
+  even learn that it exists.
+- Workspace keys (like `WRK`) only need to be unique **per person**. If a
+  made-up key is taken, a letter is added (`WRK` → `WRKA`); a key the person
+  typed that they already use is refused with 409.
+- One person can own up to 20 workspaces.
+- The first workspace ("My work") is created under a per-person database
+  lock (`pg_advisory_xact_lock`), so the sign-up event and the first page
+  load at the same moment can't create two.
+- `test/integration/workspaces.int.test.ts` proves all of this against a real
+  Postgres, locally with `npm run test:int` and in CI on every change.

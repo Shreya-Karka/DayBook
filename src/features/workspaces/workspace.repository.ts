@@ -18,6 +18,18 @@ export function findMembership(workspaceId: string, userId: string, db: Db = pri
   });
 }
 
+/**
+ * Runs work for one person inside a transaction that holds a lock on that
+ * person. Two requests at the same moment (for example the sign-up event and
+ * the first page load) then run one after the other, never side by side.
+ */
+export function withUserLock<T>(userId: string, work: (tx: Db) => Promise<T>): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+    return work(tx);
+  });
+}
+
 export function createWorkspaceWithOwner(
   data: { name: string; key: string; ownerId: string },
   db: Db = prisma,

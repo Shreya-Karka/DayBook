@@ -22,3 +22,22 @@ export function deriveWorkspaceKey(name: string): string {
   const word = words[0] ?? "WRK";
   return word.length >= 2 ? word.slice(0, 3) : "WRK";
 }
+
+/** The most workspaces one person can own. Keeps the sidebar usable and stops abuse. */
+export const MAX_WORKSPACES_PER_USER = 20;
+
+/**
+ * Picks a key the person isn't using yet, so ticket ids like WRK-12 stay
+ * clear. "WRK" taken -> "WRKA", then "WRKB", and so on.
+ */
+export function pickFreeKey(base: string, taken: Iterable<string>): string {
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  const stem = base.slice(0, 4);
+  for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    const candidate = stem + letter;
+    if (!used.has(candidate)) return candidate;
+  }
+  // 27 clashes cannot happen while MAX_WORKSPACES_PER_USER is 20.
+  throw new Error("No free workspace key left.");
+}
