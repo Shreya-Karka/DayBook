@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
   // Neon: pooled URL for the app, direct URL for migrations.
   directUrl = env("DIRECT_URL")
@@ -25,11 +25,17 @@ model User {
   updatedAt     DateTime  @updatedAt
 
   // Working hours the scheduler plans inside. Minutes after local midnight.
-  workdayStartMin Int    @default(540) // 09:00
-  workdayEndMin   Int    @default(1050) // 17:30
+  workdayStartMin   Int     @default(540) // 09:00
+  workdayEndMin     Int     @default(1020) // 17:00
   // Days of the week the user works: 0 = Sunday ... 6 = Saturday.
-  workDays        Int[]  @default([1, 2, 3, 4, 5])
-  timeZone        String @default("UTC")
+  workDays          Int[]   @default([1, 2, 3, 4, 5])
+  // Optional lunch break, in minutes after local midnight. Both set or both empty.
+  lunchStartMin     Int?
+  lunchEndMin       Int?
+  timeZone          String  @default("UTC")
+  // False until the person picks a time zone in Settings. Until then the app
+  // follows the browser's time zone.
+  timeZoneSetByUser Boolean @default(false)
 
   accounts       Account[]
   sessions       Session[]
@@ -168,7 +174,7 @@ model Ticket {
 
 // Notes accumulate on a ticket, newest first in the UI.
 model Note {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   ticketId  String
   authorId  String
   body      String
