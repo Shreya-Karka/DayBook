@@ -1,0 +1,208 @@
+import { addDays, atMinutes, startOfDay } from "@/lib/dates";
+import type { TicketPriority } from "@/features/tickets/ticket.types";
+
+/**
+ * Turns one line of text into a ticket draft, so creating work feels like
+ * typing a sentence rather than filling a form:
+ *
+ *   "Prep system design interview tomorrow 4pm 90m p1"
+ *   -> title "Prep system design interview", URGENT, tomorrow 16:00, 90 minutes
+ *
+ * Recognised words are removed from the title. Anything not recognised stays
+ * in the title, so the parser never loses what the user typed.
+ */
+
+export interface QuickAddResult {
+  title: string;
+  priority?: TicketPriority;
+  day?: Date; // local midnight of the chosen day
+  timeMin?: number; // minutes after midnight
+  durationMinutes?: number;
+}
+
+const PRIORITY_WORDS: Record<string, TicketPriority> = {
+  p1: "URGENT",
+  p2: "HIGH",
+  p3: "MEDIUM",
+  p4: "LOW",
+  "!urgent": "URGENT",
+  "!u": "URGENT",
+  "!high": "HIGH",
+  "!h": "HIGH",
+  "!medium": "MEDIUM",
+  "!med": "MEDIUM",
+  "!m": "MEDIUM",
+  "!low": "LOW",
+  "!l": "LOW",
+};
+
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+const CONNECTORS = new Set(["at", "for", "on", "by"]);
+
+/** "mon", "tues", "thursday" -> weekday number; anything else -> -1. */
+function weekdayIndex(word: string): number {
+  const w = word.toLowerCase();
+  return w.length < 3 ? -1 : WEEKDAYS.findIndex((name) => name.startsWith(w));
+}
+
+/** "dec", "sept", "march" -> month number; anything else -> -1. */
+function monthIndex(word: string): number {
+  const w = word.toLowerCase();
+  return w.length < 3 ? -1 : MONTHS.findIndex((name) => name.startsWith(w));
+}
+
+function parseTime(word: string): number | undefined {
+  const w = word.toLowerCase();
+  if (w === "noon") return 12 * 60;
+  const ampm = /^(\d{1,2})(?::(\d{2}))?(am|pm|a|p)$/.exec(w);
+  if (ampm) {
+    let h = Number(ampm[1]);
+    const m = Number(ampm[2] ?? 0);
+    if (h < 1 || h > 12 || m > 59) return undefined;
+    const pm = ampm[3]!.startsWith("p");
+    if (h === 12) h = 0;
+    return (pm ? h + 12 : h) * 60 + m;
+  }
+  const h24 = /^(\d{1,2}):(\d{2})$/.exec(w);
+  if (h24) {
+    const h = Number(h24[1]);
+    const m = Number(h24[2]);
+    if (h > 23 || m > 59) return undefined;
+    return h * 60 + m;
+  }
+  return undefined;
+}
+
+function parseDuration(word: string): number | undefined {
+  const match = /^(\d+(?:\.\d+)?)(m|min|mins|minutes|h|hr|hrs|hour|hours)$/i.exec(word);
+  if (!match) return undefined;
+  const value = Number(match[1]);
+  const minutes = match[2]!.toLowerCase().startsWith("h") ? value * 60 : value;
+  const rounded = Math.round(minutes / 5) * 5;
+  return rounded >= 5 && rounded <= 12 * 60 ? rounded : undefined;
+}
+
+/** Next date with this weekday, counting today. */
+function upcomingWeekday(today: Date, weekday: number, strictlyAfter: boolean): Date {
+  let diff = (weekday - today.getDay() + 7) % 7;
+  if (strictlyAfter && diff === 0) diff = 7;
+  return addDays(today, diff);
+}
+
+function monthDay(today: Date, month: number, day: number): Date | undefined {
+  if (day < 1 || day > 31) return undefined;
+  let d = new Date(today.getFullYear(), month, day);
+  if (d.getMonth() !== month) return undefined; // e.g. Feb 31
+  if (d < today) d = new Date(today.getFullYear() + 1, month, day);
+  return d;
+}
+
+export function parseQuickAdd(input: string, now: Date): QuickAddResult {
+  const today = startOfDay(now);
+  const words = input.trim().split(/\s+/).filter(Boolean);
+  const keep: string[] = [];
+  const result: QuickAddResult = { title: "" };
+
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i]!;
+    const lower = word.toLowerCase();
+    const next = words[i + 1]?.toLowerCase();
+
+    // A connector like "at" or "for" is dropped only if the next word is understood.
+    if (CONNECTORS.has(lower) && next && recognises(next, words[i + 2])) continue;
+
+    if (PRIORITY_WORDS[lower] && !result.priority) {
+      result.priority = PRIORITY_WORDS[lower];
+      continue;
+    }
+    if (!result.day && (lower === "today" || lower === "tod")) {
+      result.day = today;
+      continue;
+    }
+    if (!result.day && ["tomorrow", "tmrw", "tmr", "tom"].includes(lower)) {
+      result.day = addDays(today, 1);
+      continue;
+    }
+    if (!result.day && lower === "next" && next && weekdayIndex(next) >= 0) {
+      result.day = upcomingWeekday(today, weekdayIndex(next), true);
+      i++;
+      continue;
+    }
+    if (!result.day && weekdayIndex(lower) >= 0) {
+      result.day = upcomingWeekday(today, weekdayIndex(lower), false);
+      continue;
+    }
+    if (!result.day && monthIndex(lower) >= 0 && next && /^\d{1,2}$/.test(next)) {
+      const d = monthDay(today, monthIndex(lower), Number(next));
+      if (d) {
+        result.day = d;
+        i++;
+        continue;
+      }
+    }
+    const slash = /^(\d{1,2})\/(\d{1,2})$/.exec(lower);
+    if (!result.day && slash) {
+      const d = monthDay(today, Number(slash[1]) - 1, Number(slash[2]));
+      if (d) {
+        result.day = d;
+        continue;
+      }
+    }
+    if (result.timeMin === undefined) {
+      const t = parseTime(lower);
+      if (t !== undefined) {
+        result.timeMin = t;
+        continue;
+      }
+    }
+    if (result.durationMinutes === undefined) {
+      const dur = parseDuration(lower);
+      if (dur !== undefined) {
+        result.durationMinutes = dur;
+        continue;
+      }
+    }
+    keep.push(word);
+  }
+
+  result.title = keep.join(" ").trim() || input.trim();
+  return result;
+}
+
+function recognises(word: string, after?: string): boolean {
+  const w = word.toLowerCase();
+  return (
+    parseTime(w) !== undefined ||
+    parseDuration(w) !== undefined ||
+    weekdayIndex(w) >= 0 ||
+    ["today", "tomorrow", "tmrw", "noon", "next"].includes(w) ||
+    (monthIndex(w) >= 0 && !!after && /^\d{1,2}$/.test(after))
+  );
+}
+
+/**
+ * The exact start time, when the text gave a time. A time with no day means
+ * today, or tomorrow if that time has already passed. A day without a time
+ * returns null: the planner then looks for open time on that day.
+ */
+export function resolveStart(r: QuickAddResult, now: Date): Date | null {
+  if (r.timeMin === undefined) return null;
+  const day = r.day ?? startOfDay(now);
+  const start = atMinutes(day, r.timeMin);
+  if (!r.day && start < now) return atMinutes(addDays(day, 1), r.timeMin);
+  return start;
+}
