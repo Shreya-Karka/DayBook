@@ -9,6 +9,8 @@ const MESSAGES: Record<string, string> = {
   AccessDenied: "Sign-in was cancelled or not allowed. Please try again.",
   Configuration: "Sign-in isn't set up correctly yet. Please try again later.",
   Verification: "That sign-in link has expired or was already used.",
+  EmailInvalid: "Please enter a valid email address.",
+  EmailSignin: "We couldn't send the email just now. Please try again, or use Google.",
 };
 
 export function signInErrorMessage(code: unknown): string | null {
