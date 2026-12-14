@@ -4,8 +4,13 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { estimateLabel, movedLabel, STATUS_DOT } from "../ticket.format";
 import { STATUS_LABEL, type TicketDto, type TicketStatus } from "../ticket.types";
+import { isMovedOften, isPlannedTimePassed, needsTime } from "@/features/warnings/warnings";
+import { movedTimes } from "@/features/warnings/warnings.format";
 import { DueChip } from "./DueChip";
 import { PriorityDot } from "./PriorityPill";
+
+const WARNING_CHIP =
+  "bg-urgent-soft text-urgent h-6 shrink-0 items-center rounded-full px-2 text-xs font-medium whitespace-nowrap";
 
 const NEXT_STATUS: Record<TicketStatus, TicketStatus> = {
   TODO: "IN_PROGRESS",
@@ -30,6 +35,7 @@ export function TicketRow({
 }) {
   const next = NEXT_STATUS[ticket.status];
   const done = ticket.status === "DONE";
+  const now = new Date();
   return (
     <li
       className={cn(
@@ -80,11 +86,24 @@ export function TicketRow({
             {ticket.noteCount}
           </span>
         )}
-        {movedLabel(ticket) && (
-          <span className="text-high hidden text-xs font-medium whitespace-nowrap sm:inline">
-            {movedLabel(ticket)}
+        {isMovedOften(ticket) ? (
+          <span
+            title={movedTimes(ticket.rescheduleCount)}
+            className={cn(WARNING_CHIP, "hidden sm:inline-flex")}
+          >
+            Moved often
           </span>
+        ) : (
+          movedLabel(ticket) && (
+            <span className="text-faint hidden text-xs whitespace-nowrap sm:inline">
+              {movedLabel(ticket)}
+            </span>
+          )
         )}
+        {isPlannedTimePassed(ticket, now) && (
+          <span className={cn(WARNING_CHIP, "hidden sm:inline-flex")}>Planned time passed</span>
+        )}
+        {needsTime(ticket) && <span className={cn(WARNING_CHIP, "inline-flex")}>Needs a time</span>}
         <span className="hidden sm:inline-flex">
           <DueChip ticket={ticket} />
         </span>
