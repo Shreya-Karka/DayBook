@@ -516,7 +516,6 @@
     "showDay": "Mostrar este día",
     "busy": "Ocupado",
     "busyAt": "Ocupado, {time}",
-    "blockLabel": "{key}: {title}, {time}",
     "resize": "Arrastra para cambiar la duración",
     "toPlan": "Por planificar",
     "toPlanHint": "Arrastra un ticket a una hora. O ábrelo y elige una de las horas sugeridas.",

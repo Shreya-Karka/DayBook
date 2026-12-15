@@ -353,11 +353,6 @@ export function CalendarGrid({
                           focusAfter.current = t.id;
                           onChange(t, change, "keys");
                         }}
-                        aria-label={tr("calendar.blockLabel", {
-                          key: t.key,
-                          title: t.title,
-                          time: range,
-                        })}
                         aria-describedby="calendar-help"
                         className={cn(
                           "shadow-card flex h-full w-full cursor-grab flex-col overflow-hidden border-l-4 px-2 py-1 text-left text-xs active:cursor-grabbing",
@@ -372,8 +367,11 @@ export function CalendarGrid({
                           openId === t.id && "ring-accent ring-2",
                         )}
                       >
+                        {/* The name is the text itself, "KEY: title time", so the
+                            visible words are always part of it (WCAG 2.5.3). */}
+                        <span className="sr-only">{t.key}:</span>
                         <span className="text-ink truncate font-semibold">{t.title}</span>
-                        {tall && <span className="truncate">{range}</span>}
+                        <span className={tall ? "truncate" : "sr-only"}>{range}</span>
                       </button>
                       {!b.seg.goesOn && t.status !== "DONE" && (
                         <span

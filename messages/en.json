@@ -516,7 +516,6 @@
     "showDay": "Show this day",
     "busy": "Busy",
     "busyAt": "Busy, {time}",
-    "blockLabel": "{key}: {title}, {time}",
     "resize": "Drag to change the length",
     "toPlan": "To plan",
     "toPlanHint": "Drag a ticket onto a time. Or open it and pick one of the suggested times.",
