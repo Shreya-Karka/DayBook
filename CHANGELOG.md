@@ -57,6 +57,19 @@ Jira.
   (DB-231), and the line shows on every sign-in screen.
 - The sample day on the home page shows today's date in the visitor's
   language, not a fixed "Tue 15" (DB-232).
+- A 15-minute ticket on the calendar was a thin sliver, too small to tap on
+  a phone. Planned blocks are now at least 28px tall (DB-262).
+- With Reduce Motion on, the ticket panel no longer slides in on Safari; it
+  appears in place (DB-263).
+
+### Tests
+
+- Every browser test now also runs in Firefox, Safari, on an iPhone and on
+  an Android phone, every night and on every pull request (DB-258).
+- New checks for security headers, signed-out access to the API and page
+  speed, run on the fresh build and on each environment (DB-258).
+- New integration tests for the Jira import and Insights on a real database
+  (DB-258).
 
 ## [1.1.1] - 2026-12-15
 
