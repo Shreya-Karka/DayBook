@@ -7,6 +7,11 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
+Release 2: a new look, Insights, installing on a phone, and importing from
+Jira.
+
 ### Added
 
 - A privacy policy at /privacy and terms of service at /terms (DB-220), open
@@ -155,7 +160,8 @@ Neon branches (DB-184).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
 
-[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Shreya-Karka/DayBook/releases/tag/v1.0.0
