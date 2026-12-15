@@ -56,6 +56,30 @@ Nightly tests > Run workflow**.
   repository secret `VERCEL_AUTOMATION_BYPASS_SECRET`. Until then that job is
   skipped.
 
+## Run browser tests in your editor
+
+The browser tests are plain Playwright tests, so any editor can run them. You
+need the app built once (`npm run build`) and the browser installed once
+(`npx playwright install chromium`).
+
+- **VS Code (recommended):** install the official **Playwright Test for VS Code**
+  extension from Microsoft. VS Code suggests it when you open this folder. Open
+  the **Testing** panel (flask icon): each test has a play button, and you can
+  tick **Show browser** to watch it or **Pick locator** to find selectors.
+- **IntelliJ IDEA Ultimate or WebStorm:** Playwright support is built in. Open a
+  file in `e2e/` and press the green arrow next to a test. Right-click for
+  **Debug**. The free Community edition of IntelliJ has no Playwright support,
+  so use VS Code or the command line there.
+- **Command line:** `npm run test:e2e` runs them all. Add `-- --ui` for
+  Playwright's own window, `-- --headed` to see the browser, or
+  `-- e2e/public-pages.spec.ts` for one file.
+
+The demo tests need demo sign-in. Run them with
+`DEMO_SIGNIN=true VERCEL_ENV=preview E2E_DEMO=true npm run test:e2e` and a local
+database (see "Run it on your computer"). To test a deployed site instead, set
+`E2E_BASE_URL` to its address. After a run, `npx playwright show-report` opens
+the report, and `npx playwright show-trace <trace.zip>` replays a failure.
+
 ## How the code is organised
 
 ```
