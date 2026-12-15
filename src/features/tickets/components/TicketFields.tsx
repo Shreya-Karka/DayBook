@@ -19,10 +19,10 @@ const statusOptions: SegmentOption<TicketStatus>[] = TICKET_STATUSES.map((s) => 
 }));
 
 const PRIORITY_ACTIVE: Record<TicketPriority, string> = {
-  URGENT: "bg-urgent text-white shadow-sm",
-  HIGH: "bg-high text-white shadow-sm",
-  MEDIUM: "bg-medium text-white shadow-sm",
-  LOW: "bg-low text-white shadow-sm",
+  URGENT: "bg-urgent text-canvas shadow-sm",
+  HIGH: "bg-high text-canvas shadow-sm",
+  MEDIUM: "bg-medium text-canvas shadow-sm",
+  LOW: "bg-low text-canvas shadow-sm",
 };
 const priorityOptions: SegmentOption<TicketPriority>[] = [...TICKET_PRIORITIES]
   .reverse()
