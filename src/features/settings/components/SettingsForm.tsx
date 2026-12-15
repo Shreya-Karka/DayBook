@@ -1,6 +1,16 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
+import {
+  CLOCKS,
+  isClock,
+  isWeekStart,
+  regionWeekStart,
+  resolveFormats,
+  type WeekStart,
+} from "@/i18n/formats";
+import { useRegion } from "@/i18n/RegionProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
@@ -15,8 +25,18 @@ import { writeLocaleCookie } from "@/i18n/locale-cookie";
 import { checkWorkingHours, workMinutesPerDay } from "../settings.rules";
 import { settingsKey, type UserSettingsDto } from "../settings.types";
 
-// Monday first, the way most work weeks are read. Values are 0 = Sunday.
-const DAY_VALUES = [1, 2, 3, 4, 5, 6, 0];
+// Values are 0 = Sunday ... 6 = Saturday; daysFrom() orders them from the week start.
+const DAY_VALUES = [0, 1, 2, 3, 4, 5, 6];
+
+/** The weekdays in the person's order: from Monday, or from Sunday (DB-162). */
+const daysFrom = (first: WeekStart) => DAY_VALUES.map((_, i) => (first + i) % 7);
+
+/** A sample time, 2:30 PM, written with a given locale. */
+const SAMPLE = new Date(Date.UTC(2023, 0, 2, 14, 30));
+const sampleTime = (locale: string) =>
+  new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(
+    SAMPLE,
+  );
 
 /** The weekday's name in the person's language. January 1, 2023 was a Sunday. */
 const dayName = (value: number, locale: string, width: "short" | "long") =>
@@ -39,7 +59,8 @@ function allTimeZones(current: string): string[] {
 export function SettingsForm() {
   const t = useTranslations("settings");
   const tAll = useTranslations();
-  const locale = useLocale();
+  const { locale, weekStart } = useFormats();
+  const region = useRegion() ?? locale;
   const router = useRouter();
   const { data, error, mutate } = useSWR<UserSettingsDto>(settingsKey, fetcher);
   const toast = useToast();
@@ -93,6 +114,8 @@ export function SettingsForm() {
       if (draft.timeZone !== data.timeZone) patch.timeZone = draft.timeZone;
       const languageChanged = draft.locale !== data.locale;
       if (languageChanged) patch.locale = draft.locale;
+      if (draft.clock !== data.clock) patch.clock = draft.clock;
+      if (draft.weekStart !== data.weekStart) patch.weekStart = draft.weekStart;
       const saved = await apiFetch<UserSettingsDto>(settingsKey, {
         method: "PATCH",
         body: jsonBody(patch),
@@ -128,7 +151,7 @@ export function SettingsForm() {
     >
       <Section title={t("days.title")} hint={t("days.hint")}>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t("days.title")}>
-          {DAY_VALUES.map((value) => {
+          {daysFrom(draft.weekStart ?? weekStart).map((value) => {
             const on = draft.workDays.includes(value);
             return (
               <button
@@ -204,8 +227,8 @@ export function SettingsForm() {
           {problem
             ? tAll(`errors.hours.${problem}`)
             : t("hours.summary", {
-                perDay: formatDuration(perDay),
-                perWeek: formatDuration(perDay * days),
+                perDay: formatDuration(perDay, locale),
+                perWeek: formatDuration(perDay * days, locale),
               })}
         </p>
       </Section>
@@ -249,6 +272,50 @@ export function SettingsForm() {
             </option>
           ))}
         </select>
+      </Section>
+
+      <Section title={t("format.title")} hint={t("format.hint")}>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-muted">{t("format.clock")}</span>
+            <select
+              className={inputClass}
+              value={draft.clock ?? ""}
+              onChange={(e) => set({ clock: isClock(e.target.value) ? e.target.value : null })}
+            >
+              <option value="">{t("format.clockRegion", { example: sampleTime(region) })}</option>
+              {CLOCKS.map((c) => (
+                <option key={c} value={c}>
+                  {t(`format.clock${c}`, {
+                    example: sampleTime(resolveFormats(region, { clock: c }).locale),
+                  })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-muted">{t("format.weekStart")}</span>
+            <select
+              className={inputClass}
+              value={draft.weekStart ?? ""}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                set({ weekStart: e.target.value !== "" && isWeekStart(n) ? n : null });
+              }}
+            >
+              <option value="">
+                {t("format.weekStartRegion", {
+                  day: dayName(regionWeekStart(region), locale, "long"),
+                })}
+              </option>
+              {[1, 0].map((d) => (
+                <option key={d} value={d}>
+                  {dayName(d, locale, "long")}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </Section>
 
       <div className="flex items-center gap-3">

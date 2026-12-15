@@ -38,6 +38,10 @@ model User {
   timeZoneSetByUser Boolean @default(false)
   // The language picked in Settings, like "en". Empty means follow the browser.
   locale            String?
+  // "12" or "24" for the clock. Empty means the person's region decides.
+  clock             String?
+  // First day of the week: 0 = Sunday, 1 = Monday. Empty means the region decides.
+  weekStart         Int?
 
   accounts       Account[]
   sessions       Session[]

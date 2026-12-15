@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/dates";
 import type { DayLoadDto } from "@/features/scheduling/scheduling.types";
@@ -7,13 +8,14 @@ import { loadPercent } from "../today";
 /** Today's planned time against the working day, as one bar (DB-33). */
 export function DayLoadBar({ load }: { load: DayLoadDto }) {
   const t = useTranslations("today.load");
+  const { locale } = useFormats();
   const pct = loadPercent(load);
   if (pct === null) {
     return (
       <p className="text-muted text-sm">
         {t("aDayOff")}
         {load.plannedMinutes > 0 &&
-          t("plannedAnyway", { duration: formatDuration(load.plannedMinutes) })}
+          t("plannedAnyway", { duration: formatDuration(load.plannedMinutes, locale) })}
       </p>
     );
   }
@@ -23,8 +25,8 @@ export function DayLoadBar({ load }: { load: DayLoadDto }) {
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-medium">
           {t("ofPlanned", {
-            planned: formatDuration(load.plannedMinutes),
-            capacity: formatDuration(load.capacityMinutes),
+            planned: formatDuration(load.plannedMinutes, locale),
+            capacity: formatDuration(load.capacityMinutes, locale),
           })}
         </span>
         <span
@@ -34,9 +36,9 @@ export function DayLoadBar({ load }: { load: DayLoadDto }) {
           )}
         >
           {load.overMinutes > 0
-            ? t("over", { duration: formatDuration(load.overMinutes) })
+            ? t("over", { duration: formatDuration(load.overMinutes, locale) })
             : free > 0
-              ? t("free", { duration: formatDuration(free) })
+              ? t("free", { duration: formatDuration(free, locale) })
               : t("full")}
         </span>
       </div>

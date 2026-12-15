@@ -62,27 +62,32 @@ export function roundUpToStep(d: Date, step: number): Date {
   return new Date(Math.ceil(d.getTime() / ms) * ms);
 }
 
-const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const dayFmt = new Intl.DateTimeFormat(undefined, {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-});
-const weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-const monthFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
-
-export const formatTime = (d: Date) => timeFmt.format(d);
-export const formatDay = (d: Date) => dayFmt.format(d);
-export const formatWeekday = (d: Date) => weekdayFmt.format(d);
-export const formatMonth = (d: Date) => monthFmt.format(d);
-
-/** 90 -> "1h 30m", 45 -> "45m", 120 -> "2h". */
-export function formatDuration(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+/*
+ * Formatters take the person's format locale (DB-162), from useFormats() in
+ * components. Without one they fall back to the browser's own locale.
+ * Intl formatters are cached per locale, because building one is slow.
+ */
+const cache = new Map<string, Intl.DateTimeFormat>();
+function fmt(locale: string | undefined, options: Intl.DateTimeFormatOptions) {
+  const key = `${locale ?? ""}|${JSON.stringify(options)}`;
+  let f = cache.get(key);
+  if (!f) cache.set(key, (f = new Intl.DateTimeFormat(locale, options)));
+  return f;
 }
+
+/** "2:30 PM", or "14:30" with a 24-hour clock. */
+export const formatTime = (d: Date, locale?: string) =>
+  fmt(locale, { hour: "numeric", minute: "2-digit" }).format(d);
+/** "Tue, Dec 15" in the US, "Tue 15 Dec" in the UK. */
+export const formatDay = (d: Date, locale?: string) =>
+  fmt(locale, { weekday: "short", month: "short", day: "numeric" }).format(d);
+export const formatWeekday = (d: Date, locale?: string) =>
+  fmt(locale, { weekday: "short" }).format(d);
+export const formatMonth = (d: Date, locale?: string) =>
+  fmt(locale, { month: "long", year: "numeric" }).format(d);
+
+/** 90 -> "1h 30m", 45 -> "45m", 120 -> "2h", in the person's language. */
+export { formatDuration } from "@/i18n/formats";
 
 /** "09:30" <-> 570, for <input type="time">. */
 export function minutesToHHMM(min: number): string {

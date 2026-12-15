@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useState } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
@@ -117,6 +118,7 @@ function NoteItem({
   onDeleted: () => void;
 }) {
   const t = useTranslations();
+  const { locale } = useFormats();
   const toast = useToast();
   const [mode, setMode] = useState<"view" | "edit" | "confirm">("view");
   const [text, setText] = useState(note.body);
@@ -153,11 +155,13 @@ function NoteItem({
     <li className="bg-surface-2 rounded-xl px-3 py-2.5">
       <div className="text-faint mb-1 flex items-center gap-2 text-xs">
         <span className="text-muted font-medium">{note.authorName ?? t("tickets.someone")}</span>
-        <time dateTime={note.createdAt} title={new Date(note.createdAt).toLocaleString()}>
-          {timeAgo(note.createdAt, t, now)}
+        <time dateTime={note.createdAt} title={new Date(note.createdAt).toLocaleString(locale)}>
+          {timeAgo(note.createdAt, t, now, locale)}
         </time>
         {note.editedAt && (
-          <span title={new Date(note.editedAt).toLocaleString()}>{t("tickets.notes.edited")}</span>
+          <span title={new Date(note.editedAt).toLocaleString(locale)}>
+            {t("tickets.notes.edited")}
+          </span>
         )}
         <span className="flex-1" />
         {note.mine && mode === "view" && (

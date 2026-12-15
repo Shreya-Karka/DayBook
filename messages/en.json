@@ -550,6 +550,16 @@
       "browser": "Same as my browser"
     },
     "saving": "Saving…",
-    "undo": "Undo changes"
+    "undo": "Undo changes",
+    "format": {
+      "title": "Date and time",
+      "hint": "How times and weeks look on every screen. Dates follow your browser's region.",
+      "clock": "Clock",
+      "clockRegion": "Same as my region ({example})",
+      "clock12": "12-hour ({example})",
+      "clock24": "24-hour ({example})",
+      "weekStart": "Week starts on",
+      "weekStartRegion": "Same as my region ({day})"
+    }
   }
 }

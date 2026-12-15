@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
@@ -47,7 +48,7 @@ const isNoted = (s: BusyResponseDto["status"]): s is NotedStatus =>
  */
 export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
   const tr = useTranslations();
-  const locale = useLocale();
+  const { locale, weekStart } = useFormats();
   const data = useWorkspaceTickets(workspaceId);
   const { tickets, error, isLoading, update } = data;
   const { data: settings } = useSWR<UserSettingsDto>(settingsKey, fetcher);
@@ -79,7 +80,10 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
   const timeZone = settings?.timeZone ?? null;
   const today = timeZone ? dayInZone(new Date(), timeZone) : null;
   const day = focus ?? today;
-  const days = useMemo(() => (day ? visibleDays(day, mode) : []), [day, mode]);
+  const days = useMemo(
+    () => (day ? visibleDays(day, mode, weekStart) : []),
+    [day, mode, weekStart],
+  );
 
   const { data: busy } = useSWR<BusyResponseDto>(
     timeZone && days.length ? busyKey(days, timeZone) : null,

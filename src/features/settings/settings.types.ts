@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { Clock, WeekStart } from "@/i18n/formats";
 
 export interface UserSettingsDto {
   workdayStartMin: number; // minutes after local midnight
@@ -12,6 +13,10 @@ export interface UserSettingsDto {
   timeZoneSetByUser: boolean;
   /** The language picked in Settings, or null to follow the browser. */
   locale: Locale | null;
+  /** "12" or "24" hour clock, or null to follow the region (DB-162). */
+  clock: Clock | null;
+  /** First day of the week, 0 = Sunday or 1 = Monday, or null to follow the region. */
+  weekStart: WeekStart | null;
 }
 
 export const DEFAULT_SETTINGS: UserSettingsDto = {
@@ -23,6 +28,8 @@ export const DEFAULT_SETTINGS: UserSettingsDto = {
   timeZone: "UTC",
   timeZoneSetByUser: false,
   locale: null,
+  clock: null,
+  weekStart: null,
 };
 
 export const settingsKey = "/api/me/settings";

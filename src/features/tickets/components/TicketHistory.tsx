@@ -7,6 +7,7 @@ import { ticketKeys } from "../ticket.api";
 import { describeEvent, timeAgo } from "../ticket.format";
 import type { TicketDetailDto } from "../ticket.types";
 import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
 /**
  * Everything that happened to a ticket, newest first. It reloads whenever the
@@ -15,6 +16,7 @@ import { useTranslations } from "next-intl";
  */
 export function TicketHistory({ ticketId, version }: { ticketId: string; version: string }) {
   const t = useTranslations();
+  const { locale } = useFormats();
   const { data, error, mutate } = useSWR<TicketDetailDto>(ticketKeys.detail(ticketId), fetcher);
 
   useEffect(() => {
@@ -41,11 +43,11 @@ export function TicketHistory({ ticketId, version }: { ticketId: string; version
             className="bg-faint absolute top-1.5 -left-[21px] size-2 rounded-full"
             aria-hidden="true"
           />
-          <p>{describeEvent(e, t, now)}</p>
+          <p>{describeEvent(e, t, now, locale)}</p>
           <p className="text-faint text-xs">
             {e.actorName ?? t("tickets.someone")} ·{" "}
-            <time dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString()}>
-              {timeAgo(e.createdAt, t, now)}
+            <time dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString(locale)}>
+              {timeAgo(e.createdAt, t, now, locale)}
             </time>
           </p>
         </li>

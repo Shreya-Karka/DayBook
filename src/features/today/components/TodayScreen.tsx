@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
@@ -50,6 +51,7 @@ export function TodayScreen({
   userName: string | null;
 }) {
   const tr = useTranslations();
+  const { locale } = useFormats();
   const data = useWorkspaceTickets(workspaceId);
   const { tickets, error, isLoading, add, update, onPlanned } = data;
   const toast = useToast();
@@ -170,7 +172,9 @@ export function TodayScreen({
                   key={t.id}
                   ticket={t}
                   note={
-                    t.dueDate ? tr("today.due", { day: dueWords(t.dueDate) }) : tr("today.noTime")
+                    t.dueDate
+                      ? tr("today.due", { day: dueWords(t.dueDate, locale) })
+                      : tr("today.noTime")
                   }
                   onOpen={setOpenId}
                 />
@@ -193,7 +197,7 @@ export function TodayScreen({
                 <Line
                   key={t.id}
                   ticket={t}
-                  note={overdueReason(t, tr, now)}
+                  note={overdueReason(t, tr, now, locale)}
                   tone="urgent"
                   onOpen={setOpenId}
                 />
@@ -231,11 +235,11 @@ export function TodayScreen({
 }
 
 /** "Dec 18" for a due day. */
-const dueWords = (day: string) => formatDay(fromDayKey(day));
+const dueWords = (day: string, locale: string) => formatDay(fromDayKey(day), locale);
 
 function MeetingRow({ row, timeZone }: { row: TodayRow; timeZone: string }) {
   const tr = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   return (
     <li className="busy-hatch text-muted flex items-center gap-4 rounded-2xl px-4 py-3 text-sm">
       <Icon name="calendar" size={16} className="shrink-0" />
@@ -258,7 +262,7 @@ function PlannedRow({
   onStatus: (status: TicketDto["status"]) => void;
 }) {
   const tr = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const t = row.ticket;
   const done = t.status === "DONE";
   const live = isHappeningNow(row, now);
@@ -276,7 +280,9 @@ function PlannedRow({
     >
       <span className="text-muted w-16 shrink-0 text-sm tabular-nums">
         {time}
-        <span className="text-faint block text-xs">{formatDuration(t.durationMinutes)}</span>
+        <span className="text-faint block text-xs">
+          {formatDuration(t.durationMinutes, locale)}
+        </span>
       </span>
       <button type="button" onClick={onOpen} className="min-h-11 min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">

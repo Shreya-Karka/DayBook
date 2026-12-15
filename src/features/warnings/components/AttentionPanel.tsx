@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo } from "react";
 import useSWR from "swr";
 import { Icon } from "@/components/ui/Icon";
@@ -28,7 +29,7 @@ export function AttentionPanel({
   onOpen: (ticketId: string) => void;
 }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const now = new Date();
   const { overdue, needsTime } = attentionList(tickets, now);
 
@@ -60,7 +61,12 @@ export function AttentionPanel({
       </h2>
       <ul className="mt-2 flex flex-col gap-0.5">
         {overdue.slice(0, SHOW).map((x) => (
-          <TicketLine key={x.id} ticket={x} note={overdueReason(x, t, now)} onOpen={onOpen} />
+          <TicketLine
+            key={x.id}
+            ticket={x}
+            note={overdueReason(x, t, now, locale)}
+            onOpen={onOpen}
+          />
         ))}
         <More
           text={t("warnings.moreOverdue", { count: overdue.length - SHOW })}

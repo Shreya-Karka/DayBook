@@ -1,5 +1,6 @@
 import "server-only";
 import { isLocale } from "@/i18n/config";
+import { isClock, isWeekStart } from "@/i18n/formats";
 import { NotFoundError, ValidationError } from "@/server/http/errors";
 import { checkWorkingHours, isValidTimeZone } from "./settings.rules";
 import type { UpdateSettingsInput } from "./settings.schemas";
@@ -12,9 +13,14 @@ export async function getSettings(userId: string): Promise<UserSettingsDto> {
   return toDto(s);
 }
 
-/** A language the app no longer has reads as "follow the browser". */
+/** A language, clock or week start the app doesn't know reads as "follow the browser". */
 function toDto(s: NonNullable<Awaited<ReturnType<typeof repo.findSettings>>>): UserSettingsDto {
-  return { ...s, locale: isLocale(s.locale) ? s.locale : null };
+  return {
+    ...s,
+    locale: isLocale(s.locale) ? s.locale : null,
+    clock: isClock(s.clock) ? s.clock : null,
+    weekStart: isWeekStart(s.weekStart) ? s.weekStart : null,
+  };
 }
 
 export async function updateSettings(

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
+import { formatLocale } from "@/i18n/formats";
+import { RegionProvider } from "@/i18n/RegionProvider";
 import { Inter, Inter_Tight } from "next/font/google";
 import { MotionProvider } from "@/components/ui/MotionProvider";
 import "./globals.css";
@@ -41,6 +44,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The page's language follows the person's choice (DB-161), so screen
   // readers read it with the right voice.
   const locale = await getLocale();
+  // Dates and times follow the browser's region in that language (DB-162).
+  const region = formatLocale(locale, (await headers()).get("accept-language"));
   return (
     <html
       lang={locale}
@@ -52,7 +57,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <NextIntlClientProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <RegionProvider region={region}>
+            <MotionProvider>{children}</MotionProvider>
+          </RegionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

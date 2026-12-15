@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
@@ -24,7 +25,7 @@ export function TicketSuggestions({
   onPlan: (scheduledStart: string | null) => void;
 }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const { data, error, mutate } = useSWR<SuggestionsDto>(suggestionsKey(ticket.id), fetcher);
 
   useEffect(() => {
