@@ -84,7 +84,8 @@
     "footer": "© {year} Daybook",
     "preview": {
       "label": "Example of a planned day in Daybook",
-      "day": "Today · Tue 15",
+      "day": "Today · {date}",
+      "today": "Today",
       "load": "5h 30m of 8h",
       "standup": "Standup",
       "meeting": "Meeting",
@@ -107,7 +108,7 @@
       "demo": "Sign-in with Google and email isn't set up here yet. You can try the demo.",
       "none": "Sign-in isn't set up on this server yet."
     },
-    "terms": "By continuing you agree to Daybook's Terms and Privacy Policy.",
+    "terms": "By continuing you agree to Daybook's <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     "errors": {
       "OAuthAccountNotLinked": "This email already signs in another way. Use the same method you used before.",
       "AccessDenied": "Sign-in was cancelled or not allowed. Please try again.",

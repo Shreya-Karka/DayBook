@@ -11,3 +11,6 @@ test-results
 coverage
 .vercel
 .DS_Store
+
+# Screenshots of every screen (DB-225)
+screenshots-out
