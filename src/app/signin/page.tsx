@@ -7,6 +7,7 @@ import { isDemoSignInEnabled, isGoogleSignInEnabled } from "@/server/auth/sign-i
 import { Icon } from "@/components/ui/Icon";
 import { AuthBadge, AuthShell, AuthText, AuthTitle } from "@/features/auth/components/AuthShell";
 import { DemoButton } from "@/features/auth/components/DemoButton";
+import { LanguagePicker } from "@/features/auth/components/LanguagePicker";
 import { GoogleButton } from "@/features/auth/components/GoogleButton";
 import { EmailLinkForm, OrDivider } from "@/features/auth/components/EmailLinkForm";
 import { isExpiredLinkError, signInErrorKey } from "@/features/auth/auth-errors";
@@ -78,6 +79,7 @@ export default async function SignInPage({ searchParams }: Props) {
       {(emailEnabled || googleEnabled) && (
         <p className="text-muted text-xs leading-relaxed">{t("terms")}</p>
       )}
+      <LanguagePicker />
     </AuthShell>
   );
 }

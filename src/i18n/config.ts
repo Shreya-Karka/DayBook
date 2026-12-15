@@ -2,7 +2,7 @@
  * Languages the app can show (DB-161). Add a language here and add its
  * messages/<code>.json file; the key check test makes sure nothing is missing.
  */
-export const LOCALES = ["en"] as const;
+export const LOCALES = ["en", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
@@ -12,6 +12,7 @@ export const LOCALE_COOKIE = "daybook-locale";
 /** Each language's name in that language, for the Language picker. */
 export const LOCALE_NAMES: Record<Locale, string> = {
   en: "English",
+  es: "Español",
 };
 
 export function isLocale(value: unknown): value is Locale {
