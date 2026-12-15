@@ -26,6 +26,9 @@ test("sign in, add, plan, move on the board and finish a ticket", async ({ page 
   const box = page.getByRole("textbox", { name: "Add work" });
   await box.fill(title);
   await box.press("Enter");
+  // The box clears only once the ticket is saved. Until then the preview
+  // under the box shows the same title, and a click there opens nothing.
+  await expect(box).toHaveValue("");
   await expect(page.getByText(title).first()).toBeVisible();
 
   // 3. Plan it at the best suggested free time.
