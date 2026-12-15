@@ -80,6 +80,7 @@ for (const size of sizes) {
           { tab: "Tickets", heading: "Tickets" },
           { tab: "Board", heading: "Board" },
           { tab: "Calendar", heading: "Calendar" },
+          { tab: "Review", heading: "Weekly review" },
           { tab: "Settings", heading: "Settings" },
         ]) {
           test(screen.tab, async ({ page }) => {

@@ -180,12 +180,17 @@ export async function previewPlan(
   userId: string,
   workspaceId: string,
   now: Date = new Date(),
+  options: { missed?: boolean } = {},
 ): Promise<PlanPreviewDto> {
   await assertMember(userId, workspaceId);
-  const [rows, ctx] = await Promise.all([
-    repo.findUnplannedTickets(workspaceId, 500),
-    busyContext(userId, now, PLAN_HORIZON_DAYS),
-  ]);
+  const ctx = await busyContext(userId, now, PLAN_HORIZON_DAYS);
+  // Missed work: planned on an earlier day than today and still open.
+  const startOfToday = zonedTime(dayInZone(now, ctx.settings.timeZone), 0, ctx.settings.timeZone);
+  const rows = await repo.findUnplannedTickets(
+    workspaceId,
+    500,
+    options.missed ? startOfToday : undefined,
+  );
 
   const candidates: PlanCandidate[] = rows.map((r) => ({
     id: r.id,
@@ -221,6 +226,7 @@ export async function previewPlan(
         end: p.end.toISOString(),
         day: dayInZone(p.start, ctx.settings.timeZone),
         afterDue: p.afterDue,
+        from: r.scheduledStart?.toISOString() ?? null,
       };
     }),
     unplaced: plan.unplaced.map((u) => ({ ...about(u.id), reason: u.reason })),
@@ -271,12 +277,15 @@ async function setPlannedTimes(
     for (const item of input.items) {
       const before = await ticketRepo.findTicketForUser(item.ticketId, userId, tx);
       const planned = new Date(item.scheduledStart).getTime();
+      const earlier = item.from ? new Date(item.from).getTime() : null;
+      // Apply only to work still where the preview saw it: unplanned, or at
+      // its missed time. Undo only to work still at the time the plan gave.
       const usable =
         before &&
         before.workspaceId === workspaceId &&
         before.status !== "DONE" &&
         (mode === "apply"
-          ? before.scheduledStart === null
+          ? (before.scheduledStart?.getTime() ?? null) === earlier
           : before.scheduledStart?.getTime() === planned);
       if (!usable) {
         skipped.push(item.ticketId);
@@ -285,7 +294,7 @@ async function setPlannedTimes(
 
       const plan = planTicketUpdate(
         before,
-        { scheduledStart: mode === "apply" ? item.scheduledStart : null },
+        { scheduledStart: mode === "apply" ? item.scheduledStart : (item.from ?? null) },
         now,
         timeZone,
       );

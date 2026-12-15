@@ -5,7 +5,8 @@
       "workspace": "No se encontró el espacio de trabajo.",
       "ticket": "No se encontró el ticket.",
       "note": "No se encontró la nota.",
-      "user": "No se encontró el usuario."
+      "user": "No se encontró el usuario.",
+      "checklistItem": "No se encontró el elemento de la lista."
     },
     "badJson": "El cuerpo de la solicitud debe ser JSON válido.",
     "invalidFields": "Algunos campos no son válidos.",
@@ -21,7 +22,9 @@
       "lunchOutsideDay": "La pausa para comer debe caer dentro de la jornada."
     },
     "didntSave": "No se guardó. Vuelve a intentarlo.",
-    "missingTicket": "No se pudo abrir {key}. Puede que se haya eliminado, que se terminara hace más de dos semanas o que esté en otro espacio de trabajo."
+    "missingTicket": "No se pudo abrir {key}. Puede que se haya eliminado, que se terminara hace más de dos semanas o que esté en otro espacio de trabajo.",
+    "checklistFull": "Una lista puede tener hasta {max} elementos.",
+    "checklistChanged": "La lista cambió mientras tanto. Actualiza e inténtalo de nuevo."
   },
   "meta": {
     "description": "Tus tickets y tu tiempo en un solo lugar: un tablero para lo importante y un calendario para cuándo ocurre.",
@@ -32,7 +35,8 @@
       "board": "Tablero",
       "settings": "Ajustes",
       "signIn": "Iniciar sesión",
-      "checkEmail": "Revisa tu correo"
+      "checkEmail": "Revisa tu correo",
+      "review": "Resumen semanal"
     }
   },
   "common": {
@@ -178,7 +182,10 @@
       "DURATION_CHANGED": "Cambió la estimación de {from} a {to}",
       "DUE_REMOVED": "Quitó la fecha límite (era {from})",
       "DUE_SET": "Puso la fecha límite en {to}",
-      "DUE_CHANGED": "Cambió la fecha límite de {from} a {to}"
+      "DUE_CHANGED": "Cambió la fecha límite de {from} a {to}",
+      "REPEAT_SET": "Lo puso a repetirse: {to}",
+      "REPEAT_CHANGED": "Cambió cómo se repite: {to}",
+      "REPEAT_STOPPED": "Dejó de repetirse"
     },
     "ago": {
       "now": "ahora mismo",
@@ -215,7 +222,9 @@
       "details": "Detalles",
       "linked": "Trabajo vinculado",
       "notes": "Notas",
-      "history": "Historial"
+      "history": "Historial",
+      "repeat": "Se repite",
+      "checklist": "Lista de pasos"
     },
     "list": {
       "title": "Tickets",
@@ -279,6 +288,19 @@
       "adding": "Añadiendo…",
       "add": "Añadir seguimiento",
       "added": "Seguimiento {key} añadido"
+    },
+    "repeat": {
+      "none": "No se repite",
+      "chip": "Se repite",
+      "DAILY": "Cada día",
+      "WEEKDAYS": "Cada día laborable",
+      "WEEKLY": "Cada {days}",
+      "MONTHLY": "Cada mes el día {day}",
+      "monthEndNote": "En los meses más cortos llega el último día.",
+      "nextNote": "Cuando la marques como Hecha, se añade la siguiente.",
+      "stop": "Dejar de repetir",
+      "stopped": "Ya no se repetirá.",
+      "nextAdded": "Hecho. La siguiente ya está en tu lista."
     }
   },
   "dates": {
@@ -429,7 +451,8 @@
     "calendar": "Calendario",
     "settings": "Ajustes",
     "screens": "Pantallas",
-    "skip": "Saltar al contenido"
+    "skip": "Saltar al contenido",
+    "review": "Resumen"
   },
   "shortcuts": {
     "title": "Atajos de teclado",
@@ -580,6 +603,54 @@
       "clock24": "24 horas ({example})",
       "weekStart": "La semana empieza el",
       "weekStartRegion": "Como en mi región ({day})"
+    }
+  },
+  "checklist": {
+    "add": "Añadir",
+    "addLabel": "Añadir un elemento a la lista",
+    "placeholder": "Añade un paso…",
+    "progressLabel": "Progreso de la lista",
+    "progress": "{done} de {total} elementos de la lista hechos",
+    "editLabel": "Texto del elemento",
+    "rename": "Renombrar \"{text}\"",
+    "moveUp": "Subir \"{text}\"",
+    "moveDown": "Bajar \"{text}\"",
+    "toFollowUp": "Convertir \"{text}\" en un ticket de seguimiento",
+    "remove": "Quitar \"{text}\"",
+    "removed": "Elemento quitado.",
+    "followUpMade": "Se creó {key} a partir del elemento.",
+    "full": "Esta lista tiene {max} elementos, el máximo posible.",
+    "openOnDone": "{count, plural, one {# elemento de la lista sigue} other {# elementos de la lista siguen}} sin hacer."
+  },
+  "review": {
+    "title": "Resumen semanal",
+    "thisWeek": "Esta semana, {week}",
+    "previous": "Semana anterior",
+    "next": "Semana siguiente",
+    "backToThisWeek": "Esta semana",
+    "copy": "Copiar resumen",
+    "copied": "Resumen copiado. Pégalo en tu reunión diaria o informe de estado.",
+    "copyFailed": "No se pudo copiar. Tu navegador bloqueó el portapapeles.",
+    "planOpen": "Planificar lo pendiente",
+    "finished": "Terminado",
+    "moved": "Movido",
+    "open": "Sigue abierto",
+    "overdue": "Vencido",
+    "missed": "Se pasó su hora",
+    "noneFinished": "Aún no hay nada terminado.",
+    "noneMoved": "Nada se movió. Bien constante.",
+    "noneOpen": "No queda nada abierto.",
+    "empty": "Una semana tranquila. No se terminó, movió ni quedó abierto nada.",
+    "emptyThisWeek": "Aún no hay nada esta semana. Lo terminado, movido y abierto aparecerá aquí a lo largo de la semana.",
+    "hours": "Horas",
+    "plannedHours": "Trabajo planificado",
+    "meetingHours": "Reuniones",
+    "noCalendar": "Conecta Google Calendar en Ajustes para ver las horas de reuniones.",
+    "failed": "No se pudo cargar esta semana. Inténtalo de nuevo en un momento.",
+    "loading": "Cargando la semana",
+    "summary": {
+      "heading": "Semana del {week}",
+      "hours": "Trabajo planificado: {planned}. Reuniones: {meetings}."
     }
   }
 }

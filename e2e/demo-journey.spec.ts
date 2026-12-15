@@ -133,4 +133,77 @@ test.describe("demo journey", () => {
     await box.press("Enter");
     await expect(page.getByText(title).first()).toBeVisible();
   });
+  test("finishing a repeating ticket adds the next one (DB-199)", async ({ page }) => {
+    test.skip(isRemote, "Writes data, so it runs only against the local build.");
+    await page.getByRole("link", { name: "Tickets" }).click();
+    await expect(page).toHaveURL(/\/tickets$/);
+    const title = `Repeat check ${Date.now()}`;
+    const box = page.getByRole("textbox", { name: "Add work" });
+    await box.fill(`${title} every day`);
+    await box.press("Enter");
+    await page.getByText(title).first().click();
+
+    const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("combobox", { name: "Repeats" })).toHaveValue("DAILY");
+
+    await panel
+      .getByRole("radiogroup", { name: "Status" })
+      .getByRole("radio", { name: "Done" })
+      .click();
+    await expect(page.getByText("Done. The next one is on your list.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    // The finished one and its next copy.
+    await expect(page.getByText(title)).toHaveCount(2);
+  });
+
+  test("a checklist inside a ticket counts its steps (DB-200)", async ({ page }) => {
+    test.skip(isRemote, "Writes data, so it runs only against the local build.");
+    await page.getByRole("link", { name: "Tickets" }).click();
+    await expect(page).toHaveURL(/\/tickets$/);
+    const title = `Checklist check ${Date.now()}`;
+    const box = page.getByRole("textbox", { name: "Add work" });
+    await box.fill(title);
+    await box.press("Enter");
+    await page.getByText(title).first().click();
+
+    const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
+    const step = panel.getByRole("textbox", { name: "Add a checklist item" });
+    for (const text of ["Draft", "Review"]) {
+      await step.fill(text);
+      await step.press("Enter");
+      await expect(panel.getByRole("checkbox", { name: text })).toBeVisible();
+    }
+    await panel.getByRole("checkbox", { name: "Draft" }).check();
+    await expect(panel.getByRole("progressbar", { name: "Checklist progress" })).toHaveAttribute(
+      "aria-valuetext",
+      "1 of 2 checklist items done",
+    );
+
+    await panel.getByRole("button", { name: 'Move "Review" up' }).click();
+    await expect(panel.getByRole("checkbox").first()).toHaveAccessibleName("Review");
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("1 of 2 checklist items done").first()).toBeAttached();
+  });
+
+  test("the weekly review shows this week and goes back a week (DB-201)", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Screens" })
+      .getByRole("link", { name: "Review", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/review$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Weekly review" })).toBeVisible();
+    await expect(page.getByText(/^This week, /)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hours" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Previous week" }).click();
+    await expect(page.getByText(/^This week, /)).toHaveCount(0);
+    await page.getByRole("button", { name: "This week", exact: true }).click();
+    await expect(page.getByText(/^This week, /)).toBeVisible();
+
+    await page.getByRole("button", { name: "Plan open work" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
 });

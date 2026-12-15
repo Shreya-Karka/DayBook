@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TICKET_PRIORITIES, TICKET_STATUSES } from "./ticket.types";
+import { parseRepeat } from "./repeat";
 
 /**
  * Validation for ticket requests. The API routes use these to reject bad
@@ -18,6 +19,11 @@ export const isoDay = z
     const d = new Date(`${v}T00:00:00.000Z`);
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
   }, "That date doesn't exist.");
+/** A repeat rule in its text form (see repeat.ts). */
+export const repeatRule = z
+  .string()
+  .max(40)
+  .refine((v) => parseRepeat(v) !== null, "That isn't a repeat rule.");
 const durationMinutes = z
   .number()
   .int()
@@ -33,6 +39,7 @@ export const createTicketSchema = z.object({
   durationMinutes: durationMinutes.optional(),
   dueDate: isoDay.nullable().optional(),
   parentId: z.string().min(1).optional(),
+  repeat: repeatRule.nullable().optional(),
 });
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
 
@@ -45,6 +52,7 @@ export const updateTicketSchema = z
     scheduledStart: isoDateTime.nullable(),
     durationMinutes,
     dueDate: isoDay.nullable(),
+    repeat: repeatRule.nullable(),
   })
   .partial()
   .strict()

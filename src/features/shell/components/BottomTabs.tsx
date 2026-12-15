@@ -36,13 +36,13 @@ export function BottomTabs({ workspaceId }: { workspaceId: string }) {
               >
                 <span
                   className={cn(
-                    "grid h-7 w-12 place-items-center rounded-full transition",
+                    "grid h-7 w-11 place-items-center rounded-full transition",
                     active && "bg-accent text-accent-ink",
                   )}
                 >
                   <Icon name={item.icon} size={18} />
                 </span>
-                {t(item.name)}
+                <span className="max-w-full truncate px-0.5">{t(item.name)}</span>
               </Link>
             </li>
           );
