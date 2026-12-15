@@ -212,7 +212,7 @@ function PanelBody({
               e.currentTarget.blur();
             }
           }}
-          className="font-display focus:bg-surface-2 w-full resize-none rounded-xl bg-transparent px-2 py-1 text-xl font-bold outline-none"
+          className="font-display focus:bg-surface-2 focus-visible:ring-accent w-full resize-none rounded-xl bg-transparent px-2 py-1 text-xl font-bold outline-none focus-visible:ring-2"
         />
 
         <Field label="Status">
