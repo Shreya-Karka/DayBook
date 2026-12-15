@@ -3,8 +3,6 @@
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
 import { ESTIMATE_OPTIONS, estimateLabel } from "../ticket.format";
 import {
-  PRIORITY_LABEL,
-  STATUS_LABEL,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
   type TicketPriority,
@@ -13,20 +11,14 @@ import {
 
 /** Form pieces shared by the "New ticket" dialog and the ticket panel. */
 
-const statusOptions: SegmentOption<TicketStatus>[] = TICKET_STATUSES.map((s) => ({
-  value: s,
-  label: STATUS_LABEL[s],
-}));
-
 const PRIORITY_ACTIVE: Record<TicketPriority, string> = {
   URGENT: "bg-urgent text-canvas shadow-sm",
   HIGH: "bg-high text-canvas shadow-sm",
   MEDIUM: "bg-medium text-canvas shadow-sm",
   LOW: "bg-low text-canvas shadow-sm",
 };
-const priorityOptions: SegmentOption<TicketPriority>[] = [...TICKET_PRIORITIES]
-  .reverse()
-  .map((p) => ({ value: p, label: PRIORITY_LABEL[p], activeClass: PRIORITY_ACTIVE[p] }));
+/** Low to urgent, left to right. */
+const PRIORITIES_LOW_FIRST = [...TICKET_PRIORITIES].reverse();
 
 export function Field({
   label,
@@ -56,6 +48,8 @@ export function Field({
 
 export { inputClass } from "@/components/ui/input";
 import { inputClass } from "@/components/ui/input";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
 export function StatusPicker({
   value,
@@ -64,7 +58,14 @@ export function StatusPicker({
   value: TicketStatus;
   onChange: (v: TicketStatus) => void;
 }) {
-  return <Segmented label="Status" value={value} options={statusOptions} onChange={onChange} />;
+  const t = useTranslations("tickets");
+  const options: SegmentOption<TicketStatus>[] = TICKET_STATUSES.map((s) => ({
+    value: s,
+    label: t(`status.${s}`),
+  }));
+  return (
+    <Segmented label={t("fields.status")} value={value} options={options} onChange={onChange} />
+  );
 }
 
 export function PriorityPicker({
@@ -74,7 +75,15 @@ export function PriorityPicker({
   value: TicketPriority;
   onChange: (v: TicketPriority) => void;
 }) {
-  return <Segmented label="Urgency" value={value} options={priorityOptions} onChange={onChange} />;
+  const t = useTranslations("tickets");
+  const options: SegmentOption<TicketPriority>[] = PRIORITIES_LOW_FIRST.map((p) => ({
+    value: p,
+    label: t(`priority.${p}`),
+    activeClass: PRIORITY_ACTIVE[p],
+  }));
+  return (
+    <Segmented label={t("fields.urgency")} value={value} options={options} onChange={onChange} />
+  );
 }
 
 export function DueDateInput({
@@ -86,6 +95,7 @@ export function DueDateInput({
   value: string | null;
   onChange: (v: string | null) => void;
 }) {
+  const t = useTranslations("tickets.fields");
   return (
     <div className="flex gap-2">
       <input
@@ -101,7 +111,7 @@ export function DueDateInput({
           onClick={() => onChange(null)}
           className="text-muted hover:text-ink hover:bg-surface-2 h-11 shrink-0 rounded-xl px-3 text-sm"
         >
-          Clear
+          {t("clear")}
         </button>
       )}
     </div>
@@ -117,6 +127,7 @@ export function EstimateSelect({
   value: number;
   onChange: (v: number) => void;
 }) {
+  const { locale } = useFormats();
   const options: number[] = ESTIMATE_OPTIONS.includes(value as (typeof ESTIMATE_OPTIONS)[number])
     ? [...ESTIMATE_OPTIONS]
     : [...ESTIMATE_OPTIONS, value].sort((a, b) => a - b);
@@ -129,7 +140,7 @@ export function EstimateSelect({
     >
       {options.map((m) => (
         <option key={m} value={m}>
-          {estimateLabel(m)}
+          {estimateLabel(m, locale)}
         </option>
       ))}
     </select>

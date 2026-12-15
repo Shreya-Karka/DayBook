@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatLocale } from "@/i18n/formats";
+import { RegionProvider } from "@/i18n/RegionProvider";
 import { Inter, Inter_Tight } from "next/font/google";
+import { MotionProvider } from "@/components/ui/MotionProvider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -9,11 +15,13 @@ const interTight = Inter_Tight({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { default: "Daybook", template: "%s · Daybook" },
-  description:
-    "Your tickets and your time in one place: a board for what matters, a calendar for when it happens.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: { default: "Daybook", template: "%s · Daybook" },
+    description: t("description"),
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -32,13 +40,28 @@ export const viewport: Viewport = {
  */
 const themeScript = `try{var t=localStorage.getItem("daybook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The page's language follows the person's choice (DB-161), so screen
+  // readers read it with the right voice.
+  const locale = await getLocale();
+  // Dates and times follow the browser's region in that language (DB-162).
+  const region = formatLocale(locale, (await headers()).get("accept-language"));
   return (
-    <html lang="en" className={`${inter.variable} ${interTight.variable}`} suppressHydrationWarning>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${interTight.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <NextIntlClientProvider>
+          <RegionProvider region={region}>
+            <MotionProvider>{children}</MotionProvider>
+          </RegionProvider>
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

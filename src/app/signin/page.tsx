@@ -7,16 +7,21 @@ import { isDemoSignInEnabled, isGoogleSignInEnabled } from "@/server/auth/sign-i
 import { Icon } from "@/components/ui/Icon";
 import { AuthBadge, AuthShell, AuthText, AuthTitle } from "@/features/auth/components/AuthShell";
 import { DemoButton } from "@/features/auth/components/DemoButton";
+import { LanguagePicker } from "@/features/auth/components/LanguagePicker";
 import { GoogleButton } from "@/features/auth/components/GoogleButton";
 import { EmailLinkForm, OrDivider } from "@/features/auth/components/EmailLinkForm";
-import { isExpiredLinkError, signInErrorMessage } from "@/features/auth/auth-errors";
+import { isExpiredLinkError, signInErrorKey } from "@/features/auth/auth-errors";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Sign in" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta.titles");
+  return { title: t("signIn") };
+}
 
 type Props = { searchParams: Promise<{ next?: string; error?: string }> };
 
 export default async function SignInPage({ searchParams }: Props) {
-  const { next, error } = await searchParams;
+  const [{ next, error }, t] = await Promise.all([searchParams, getTranslations("signIn")]);
   const target = safeNextPath(next);
 
   // Already signed in: skip this screen.
@@ -34,36 +39,36 @@ export default async function SignInPage({ searchParams }: Props) {
         <AuthBadge>
           <Icon name="clock" />
         </AuthBadge>
-        <AuthTitle>That link has expired</AuthTitle>
-        <AuthText>
-          Sign-in links work once and stop working after 10 minutes. Get a fresh one below.
-        </AuthText>
-        {emailEnabled && <EmailLinkForm next={target} label="Send a new link" />}
+        <AuthTitle>{t("expiredTitle")}</AuthTitle>
+        <AuthText>{t("expiredText")}</AuthText>
+        {emailEnabled && <EmailLinkForm next={target} label={t("sendNewLink")} />}
         {emailEnabled && googleEnabled && <OrDivider />}
         {googleEnabled && <GoogleButton next={target} />}
       </AuthShell>
     );
   }
 
-  const errorMessage = signInErrorMessage(error);
+  const errorKey = signInErrorKey(error);
 
   return (
     <AuthShell>
-      <AuthTitle>Sign in to Daybook</AuthTitle>
+      <AuthTitle>{t("title")}</AuthTitle>
       <AuthText>
-        {emailEnabled && googleEnabled
-          ? "No password needed. We'll email you a link, or you can use Google."
-          : emailEnabled
-            ? "No password needed. We'll email you a link."
-            : googleEnabled
-              ? "No password needed. Continue with your Google account."
-              : demoEnabled
-                ? "Sign-in with Google and email isn't set up here yet. You can try the demo."
-                : "Sign-in isn't set up on this server yet."}
+        {t(
+          emailEnabled && googleEnabled
+            ? "intro.both"
+            : emailEnabled
+              ? "intro.email"
+              : googleEnabled
+                ? "intro.google"
+                : demoEnabled
+                  ? "intro.demo"
+                  : "intro.none",
+        )}
       </AuthText>
-      {errorMessage && (
+      {errorKey && (
         <p role="alert" className="bg-urgent-soft text-ink rounded-xl px-4 py-3 text-sm">
-          {errorMessage}
+          {t(`errors.${errorKey}`)}
         </p>
       )}
       {emailEnabled && <EmailLinkForm next={target} />}
@@ -72,10 +77,9 @@ export default async function SignInPage({ searchParams }: Props) {
       {demoEnabled && (emailEnabled || googleEnabled) && <OrDivider />}
       {demoEnabled && <DemoButton />}
       {(emailEnabled || googleEnabled) && (
-        <p className="text-muted text-xs leading-relaxed">
-          By continuing you agree to Daybook&apos;s Terms and Privacy Policy.
-        </p>
+        <p className="text-muted text-xs leading-relaxed">{t("terms")}</p>
       )}
+      <LanguagePicker />
     </AuthShell>
   );
 }

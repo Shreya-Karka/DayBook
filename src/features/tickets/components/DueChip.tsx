@@ -2,6 +2,8 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { dueLabel } from "../ticket.format";
 import type { TicketDto } from "../ticket.types";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
 const TONE = {
   overdue: "bg-urgent-soft text-urgent",
@@ -11,7 +13,9 @@ const TONE = {
 
 /** Small "Due tomorrow" / "Overdue · Dec 12" label. Renders nothing without a due date. */
 export function DueChip({ ticket }: { ticket: Pick<TicketDto, "dueDate" | "status"> }) {
-  const due = dueLabel(ticket);
+  const t = useTranslations();
+  const { locale } = useFormats();
+  const due = dueLabel(ticket, t, undefined, locale);
   if (!due) return null;
   return (
     <span

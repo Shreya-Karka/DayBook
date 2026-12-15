@@ -9,18 +9,8 @@ export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export const TICKET_PRIORITIES = ["URGENT", "HIGH", "MEDIUM", "LOW"] as const;
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 
-export const STATUS_LABEL: Record<TicketStatus, string> = {
-  TODO: "To do",
-  IN_PROGRESS: "Doing",
-  DONE: "Done",
-};
-
-export const PRIORITY_LABEL: Record<TicketPriority, string> = {
-  URGENT: "Urgent",
-  HIGH: "High",
-  MEDIUM: "Medium",
-  LOW: "Low",
-};
+// Names for statuses and urgencies are in messages/<lang>.json under
+// "tickets.status" and "tickets.priority" (DB-161).
 
 export const TICKET_EVENT_TYPES = [
   "CREATED",

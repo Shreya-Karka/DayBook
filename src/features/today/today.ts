@@ -4,6 +4,7 @@ import type { TicketDto } from "@/features/tickets/ticket.types";
 import { attentionList, isMovedOften } from "@/features/warnings/warnings";
 import { MINUTE } from "@/lib/dates";
 import { addDayKey, zonedTime } from "@/lib/zoned-time";
+import type { T } from "@/i18n/translate";
 
 /**
  * The rules behind the Today screen (DB-33). Pure functions, no React and no
@@ -112,13 +113,13 @@ export function needsADecision(tickets: TicketDto[], now: Date): Decisions {
 }
 
 /** "Good morning", "Good afternoon" or "Good evening" by the clock in the person's time zone. */
-export function greeting(now: Date, timeZone: string, name?: string | null): string {
+export function greeting(now: Date, timeZone: string, t: T, name?: string | null): string {
   const hour = Number(
     new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", hourCycle: "h23" }).format(now),
   );
-  const part = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   const first = name?.trim().split(/\s+/)[0];
-  return first ? `${part}, ${first}` : part;
+  return first ? t(`today.greeting.${part}Name`, { name: first }) : t(`today.greeting.${part}`);
 }
 
 /** Planned time as a share of the working day, 0 to 100 (capped), or null on a day off. */
@@ -141,8 +142,14 @@ export function mostOpenDay(week: DayLoadDto[]): string | null {
 }
 
 /** "Mon", "Tue" for a day key, or "Today". */
-export function weekdayWord(day: string, today: string, timeZone: string, locale?: string): string {
-  if (day === today) return "Today";
+export function weekdayWord(
+  day: string,
+  today: string,
+  timeZone: string,
+  t: T,
+  locale?: string,
+): string {
+  if (day === today) return t("dates.today");
   return new Intl.DateTimeFormat(locale, { timeZone, weekday: "short" }).format(
     zonedTime(day, 12 * 60, timeZone),
   );

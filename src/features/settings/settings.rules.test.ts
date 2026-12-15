@@ -9,8 +9,8 @@ describe("checkWorkingHours", () => {
   });
 
   it("needs at least 30 minutes of workday", () => {
-    expect(checkWorkingHours({ ...day, workdayEndMin: 560 })).toMatch(/30 minutes/);
-    expect(checkWorkingHours({ ...day, workdayEndMin: 500 })).toMatch(/30 minutes/);
+    expect(checkWorkingHours({ ...day, workdayEndMin: 560 })).toBe("workdayTooShort");
+    expect(checkWorkingHours({ ...day, workdayEndMin: 500 })).toBe("workdayTooShort");
   });
 
   it("accepts a lunch break inside the day", () => {
@@ -18,22 +18,26 @@ describe("checkWorkingHours", () => {
   });
 
   it("needs both ends of the lunch break", () => {
-    expect(checkWorkingHours({ ...day, lunchStartMin: 720 })).toMatch(/both a start and an end/);
-    expect(checkWorkingHours({ ...day, lunchEndMin: 780 })).toMatch(/both a start and an end/);
+    expect(checkWorkingHours({ ...day, lunchStartMin: 720 })).toBe("lunchIncomplete");
+    expect(checkWorkingHours({ ...day, lunchEndMin: 780 })).toBe("lunchIncomplete");
   });
 
   it("needs lunch of at least 15 minutes", () => {
-    expect(checkWorkingHours({ ...day, lunchStartMin: 720, lunchEndMin: 730 })).toMatch(
-      /15 minutes/,
+    expect(checkWorkingHours({ ...day, lunchStartMin: 720, lunchEndMin: 730 })).toBe(
+      "lunchTooShort",
     );
-    expect(checkWorkingHours({ ...day, lunchStartMin: 780, lunchEndMin: 720 })).toMatch(
-      /15 minutes/,
+    expect(checkWorkingHours({ ...day, lunchStartMin: 780, lunchEndMin: 720 })).toBe(
+      "lunchTooShort",
     );
   });
 
   it("keeps lunch inside the workday", () => {
-    expect(checkWorkingHours({ ...day, lunchStartMin: 500, lunchEndMin: 560 })).toMatch(/inside/);
-    expect(checkWorkingHours({ ...day, lunchStartMin: 1000, lunchEndMin: 1060 })).toMatch(/inside/);
+    expect(checkWorkingHours({ ...day, lunchStartMin: 500, lunchEndMin: 560 })).toBe(
+      "lunchOutsideDay",
+    );
+    expect(checkWorkingHours({ ...day, lunchStartMin: 1000, lunchEndMin: 1060 })).toBe(
+      "lunchOutsideDay",
+    );
   });
 });
 

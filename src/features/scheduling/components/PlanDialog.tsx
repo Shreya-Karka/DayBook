@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -11,11 +13,6 @@ import { planApi } from "../scheduling.api";
 import { formatDayWord, formatTimeRange, groupByDay } from "../scheduling.format";
 import type { PlanItemsInput } from "../scheduling.schemas";
 import type { PlanPreviewDto, PlanResultDto } from "../scheduling.types";
-
-const WHY_NOT = {
-  too_long: "Longer than any stretch of your workday",
-  no_free_time: "No free time in the next 7 days",
-} as const;
 
 /**
  * "Plan it for me" (DB-31). Opens with a preview of where each unplanned
@@ -33,6 +30,8 @@ export function PlanDialog({
   onClose: () => void;
   onPlanned: (result: PlanResultDto, plan: PlanItemsInput) => void;
 }) {
+  const t = useTranslations();
+  const { locale } = useFormats();
   const [preview, setPreview] = useState<PlanPreviewDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -45,11 +44,11 @@ export function PlanDialog({
     planApi
       .preview(workspaceId)
       .then((p) => live && setPreview(p))
-      .catch(() => live && setError("The plan didn't load. Please try again."));
+      .catch(() => live && setError(t("scheduling.plan.loadFailed")));
     return () => {
       live = false;
     };
-  }, [open, workspaceId]);
+  }, [open, workspaceId, t]);
 
   async function accept() {
     if (!preview || preview.placed.length === 0) return;
@@ -63,7 +62,9 @@ export function PlanDialog({
       onPlanned(result, plan);
       onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "The plan didn't save. Please try again.");
+      setError(
+        err instanceof ApiError && err.message ? err.message : t("scheduling.plan.saveFailed"),
+      );
     } finally {
       setSaving(false);
     }
@@ -73,7 +74,7 @@ export function PlanDialog({
   const count = preview?.placed.length ?? 0;
 
   return (
-    <Dialog open={open} title="Plan it for me" onClose={onClose}>
+    <Dialog open={open} title={t("scheduling.plan.title")} onClose={onClose}>
       <div className="flex flex-col gap-5">
         {error && (
           <p role="alert" className="bg-urgent-soft text-urgent rounded-xl px-3 py-2 text-sm">
@@ -82,29 +83,28 @@ export function PlanDialog({
         )}
 
         {!preview && !error && (
-          <div className="flex flex-col gap-2" aria-busy="true" aria-label="Making a plan">
+          <div
+            className="flex flex-col gap-2"
+            aria-busy="true"
+            aria-label={t("scheduling.plan.making")}
+          >
             <div className="bg-surface-2 h-14 animate-pulse rounded-xl" />
             <div className="bg-surface-2 h-14 animate-pulse rounded-xl" />
           </div>
         )}
 
         {preview && count === 0 && preview.unplaced.length === 0 && (
-          <p className="text-muted text-sm">
-            Everything open already has a time. Add a ticket without a time and try again.
-          </p>
+          <p className="text-muted text-sm">{t("scheduling.plan.allHaveTime")}</p>
         )}
 
         {preview && count > 0 && (
           <>
-            <p className="text-muted text-sm">
-              Here&apos;s where your unplanned work fits this week, most urgent first. Nothing
-              changes until you press Plan.
-            </p>
+            <p className="text-muted text-sm">{t("scheduling.plan.intro")}</p>
             <div className="flex max-h-[50vh] flex-col gap-4 overflow-y-auto pr-1">
               {groupByDay(preview.placed).map((g) => (
                 <section key={g.day} aria-label={g.day}>
                   <h3 className="text-faint mb-1.5 text-xs font-semibold tracking-wide uppercase">
-                    {formatDayWord(g.day, g.items[0]!.start, preview.timeZone, now)}
+                    {formatDayWord(g.day, g.items[0]!.start, preview.timeZone, t, now, locale)}
                   </h3>
                   <ul className="flex flex-col gap-1.5">
                     {g.items.map((p) => (
@@ -117,12 +117,13 @@ export function PlanDialog({
                           <p className="truncate text-sm font-medium">{p.title}</p>
                           <p className="text-faint text-xs">
                             <span className="font-mono">{p.key}</span> ·{" "}
-                            {formatTimeRange(p, preview.timeZone)} ·{" "}
+                            {formatTimeRange(p, preview.timeZone, t, locale)} ·{" "}
                             {formatDuration(
                               (new Date(p.end).getTime() - new Date(p.start).getTime()) / 60_000,
+                              locale,
                             )}
                             {p.afterDue && (
-                              <span className="text-urgent"> · after its due date</span>
+                              <span className="text-urgent">{t("scheduling.plan.afterDue")}</span>
                             )}
                           </p>
                         </div>
@@ -136,16 +137,16 @@ export function PlanDialog({
         )}
 
         {preview && preview.unplaced.length > 0 && (
-          <section aria-label="Didn't fit">
+          <section aria-label={t("scheduling.plan.didntFit")}>
             <h3 className="text-faint mb-1.5 text-xs font-semibold tracking-wide uppercase">
-              Didn&apos;t fit
+              {t("scheduling.plan.didntFit")}
             </h3>
             <ul className="flex flex-col gap-1.5">
               {preview.unplaced.map((u) => (
                 <li key={u.ticketId} className="bg-surface-2 rounded-xl px-3 py-2 text-sm">
                   <span className="font-medium">{u.title}</span>{" "}
                   <span className="text-faint font-mono text-xs">{u.key}</span>
-                  <p className="text-muted text-xs">{WHY_NOT[u.reason]}</p>
+                  <p className="text-muted text-xs">{t(`scheduling.plan.whyNot.${u.reason}`)}</p>
                 </li>
               ))}
             </ul>
@@ -153,18 +154,16 @@ export function PlanDialog({
         )}
 
         {preview && preview.calendar !== "connected" && count > 0 && (
-          <p className="text-faint text-xs">
-            Meetings aren&apos;t included until your calendar is connected.
-          </p>
+          <p className="text-faint text-xs">{t("scheduling.plan.noMeetings")}</p>
         )}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={accept} disabled={saving || count === 0}>
             <Icon name="sparkle" size={18} />
-            {saving ? "Planning…" : count === 1 ? "Plan 1 ticket" : `Plan ${count} tickets`}
+            {saving ? t("scheduling.plan.planning") : t("scheduling.plan.button", { count })}
           </Button>
         </div>
       </div>

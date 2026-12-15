@@ -1,4 +1,5 @@
 import type { TicketDto } from "./ticket.types";
+import type { T } from "@/i18n/translate";
 
 /**
  * A ticket's own link is the screen's address plus `?ticket=KEY`, like
@@ -42,6 +43,6 @@ export function findTicketByKey<T extends Pick<TicketDto, "key">>(
 }
 
 /** What to say when a link names a ticket that isn't in this workspace's list. */
-export function missingTicketMessage(key: string): string {
-  return `Couldn't open ${key}. It may have been deleted, finished more than two weeks ago, or be in another workspace.`;
+export function missingTicketMessage(key: string, t: T): string {
+  return t("errors.missingTicket", { key });
 }

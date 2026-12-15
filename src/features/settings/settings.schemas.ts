@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
+import { CLOCKS, WEEK_STARTS } from "@/i18n/formats";
 
 const minuteOfDay = z
   .number()
@@ -21,6 +23,14 @@ export const updateSettingsSchema = z
     lunchEndMin: minuteOfDay.nullable(),
     timeZone,
     detectedTimeZone: timeZone,
+    /** A language the app has, or null to follow the browser. */
+    locale: z.enum(LOCALES).nullable(),
+    /** "12" or "24", or null to follow the region. */
+    clock: z.enum(CLOCKS).nullable(),
+    /** 0 = Sunday, 1 = Monday, or null to follow the region. */
+    weekStart: z
+      .union(WEEK_STARTS.map((d) => z.literal(d)) as [z.ZodLiteral<0>, z.ZodLiteral<1>])
+      .nullable(),
   })
   .partial()
   .strict()

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
@@ -31,11 +33,11 @@ export const busyKey = (days: string[], timeZone: string) => {
   return `/api/calendar/busy?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
 };
 
-const CALENDAR_NOTE: Partial<Record<BusyResponseDto["status"], string>> = {
-  not_connected: "Meetings aren't shown because your calendar isn't connected.",
-  reconnect_needed: "Meetings aren't shown. Connect your calendar again in Settings.",
-  unavailable: "Your calendar didn't answer, so meetings aren't shown right now.",
-};
+/** Statuses that get a note under the calendar. */
+const NOTED = ["not_connected", "reconnect_needed", "unavailable"] as const;
+type NotedStatus = (typeof NOTED)[number];
+const isNoted = (s: BusyResponseDto["status"]): s is NotedStatus =>
+  (NOTED as readonly string[]).includes(s);
 
 /**
  * The Calendar screen (DB-35): the week or one day as a time grid, with the
@@ -45,6 +47,8 @@ const CALENDAR_NOTE: Partial<Record<BusyResponseDto["status"], string>> = {
  * later day counts as "moved" on the server, as everywhere else.
  */
 export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
+  const tr = useTranslations();
+  const { locale, weekStart } = useFormats();
   const data = useWorkspaceTickets(workspaceId);
   const { tickets, error, isLoading, update } = data;
   const { data: settings } = useSWR<UserSettingsDto>(settingsKey, fetcher);
@@ -76,7 +80,10 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
   const timeZone = settings?.timeZone ?? null;
   const today = timeZone ? dayInZone(new Date(), timeZone) : null;
   const day = focus ?? today;
-  const days = useMemo(() => (day ? visibleDays(day, mode) : []), [day, mode]);
+  const days = useMemo(
+    () => (day ? visibleDays(day, mode, weekStart) : []),
+    [day, mode, weekStart],
+  );
 
   const { data: busy } = useSWR<BusyResponseDto>(
     timeZone && days.length ? busyKey(days, timeZone) : null,
@@ -97,16 +104,16 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
       const end = new Date(
         new Date(patch.scheduledStart).getTime() + t.durationMinutes * 60_000,
       ).toISOString();
-      const when = formatTimeRange({ start: patch.scheduledStart, end }, timeZone);
-      const dayWord = new Intl.DateTimeFormat(undefined, {
+      const when = formatTimeRange({ start: patch.scheduledStart, end }, timeZone, tr, locale);
+      const dayWord = new Intl.DateTimeFormat(locale, {
         timeZone,
         weekday: "short",
         month: "short",
         day: "numeric",
       }).format(new Date(patch.scheduledStart));
-      setAnnouncement(`${t.key} planned for ${dayWord}, ${when}`);
+      setAnnouncement(tr("calendar.plannedFor", { key: t.key, day: dayWord, time: when }));
     } else if (patch.durationMinutes) {
-      setAnnouncement(`${t.key} is now ${patch.durationMinutes} minutes long`);
+      setAnnouncement(tr("calendar.nowLong", { key: t.key, count: patch.durationMinutes }));
     }
     // Keyboard nudges come in quick steps; one Undo per step would flood the screen.
     void update(t, patch, how !== "keys");
@@ -123,28 +130,30 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 id="calendar-title" className="font-display text-2xl font-bold tracking-tight">
-            Calendar
+            {tr("calendar.title")}
           </h1>
-          {days.length > 0 && <p className="text-muted text-sm">{rangeLabel(days)}</p>}
+          {days.length > 0 && <p className="text-muted text-sm">{rangeLabel(days, locale)}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1">
             <Button
               size="sm"
               variant="ghost"
-              aria-label={mode === "week" ? "Previous week" : "Previous day"}
+              aria-label={
+                mode === "week" ? tr("calendar.previousWeek") : tr("calendar.previousDay")
+              }
               disabled={!day}
               onClick={() => day && setFocus(stepFocus(day, mode, -1))}
             >
               <Icon name="move" size={16} className="rotate-180" />
             </Button>
             <Button size="sm" variant="secondary" disabled={!today} onClick={() => setFocus(today)}>
-              Today
+              {tr("dates.today")}
             </Button>
             <Button
               size="sm"
               variant="ghost"
-              aria-label={mode === "week" ? "Next week" : "Next day"}
+              aria-label={mode === "week" ? tr("calendar.nextWeek") : tr("calendar.nextDay")}
               disabled={!day}
               onClick={() => day && setFocus(stepFocus(day, mode, 1))}
             >
@@ -153,12 +162,12 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
           </div>
           <div className="w-40">
             <Segmented
-              label="Calendar view"
+              label={tr("calendar.view")}
               value={mode}
               onChange={changeMode}
               options={[
-                { value: "week", label: "Week" },
-                { value: "day", label: "Day" },
+                { value: "week", label: tr("calendar.week") },
+                { value: "day", label: tr("calendar.day") },
               ]}
             />
           </div>
@@ -166,8 +175,7 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
       </div>
 
       <p id="calendar-help" className="sr-only">
-        Press the up or down arrow to move this ticket by 15 minutes, left or right to move it a
-        day. Hold Shift with up or down to make it shorter or longer. Press Enter to open it.
+        {tr("calendar.help")}
       </p>
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -175,7 +183,7 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
 
       {error ? (
         <div role="alert" className="bg-urgent-soft text-urgent rounded-2xl px-5 py-4 text-sm">
-          The calendar didn&apos;t load. Check your connection and refresh the page.
+          {tr("calendar.failed")}
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -208,8 +216,8 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
                 }}
               />
             )}
-            {busy && CALENDAR_NOTE[busy.status] && (
-              <p className="text-faint text-xs">{CALENDAR_NOTE[busy.status]}</p>
+            {busy && isNoted(busy.status) && (
+              <p className="text-faint text-xs">{tr(`calendar.note.${busy.status}`)}</p>
             )}
           </div>
         </div>

@@ -25,7 +25,9 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
     throw new ApiError(
       res.status,
       body?.error?.code ?? "error",
-      body?.error?.message ?? "Something went wrong. Please try again.",
+      // Empty when the server sent no words (a network or proxy error); the
+      // screen then shows its own message in the person's language.
+      body?.error?.message ?? "",
     );
   }
   return body as T;
