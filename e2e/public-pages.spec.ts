@@ -51,3 +51,23 @@ test("pages say which language they are in, and the language cookie is kept", as
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+test.describe("in Spanish (DB-163)", () => {
+  test.use({ locale: "es-ES" });
+
+  test("a Spanish browser gets the sign-in page in Spanish", async ({ page }) => {
+    await page.goto("/signin");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(page.getByRole("heading", { name: "Inicia sesión en Daybook" })).toBeVisible();
+  });
+
+  test("the language menu switches to English and remembers it", async ({ page }) => {
+    await page.goto("/signin");
+    await page.getByLabel("Idioma").selectOption("en");
+    await expect(page.getByRole("heading", { name: "Sign in to Daybook" })).toBeVisible();
+
+    // The choice is kept for the next page, though the browser still asks for Spanish.
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+});
