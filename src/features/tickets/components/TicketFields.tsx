@@ -1,6 +1,13 @@
 "use client";
 
+import { useState } from "react";
+import useSWR from "swr";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
+import { cn } from "@/lib/cn";
+import { fetcher } from "@/lib/http-client";
+import { dayInZone } from "@/lib/zoned-time";
+import { settingsKey, type UserSettingsDto } from "@/features/settings/settings.types";
+import { fromPlannedParts, toPlannedParts, type PlannedParts } from "../planned-time";
 import { ESTIMATE_OPTIONS, estimateLabel, repeatLabel } from "../ticket.format";
 import {
   TICKET_PRIORITIES,
@@ -183,5 +190,77 @@ export function RepeatSelect({
         </option>
       ))}
     </select>
+  );
+}
+
+/** The person's time zone from Settings, or the browser's until Settings load. */
+function usePlanTimeZone(): string {
+  const { data } = useSWR<UserSettingsDto>(settingsKey, fetcher);
+  return data?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
+}
+
+/**
+ * "Planned for" (DB-217): pick the day and time to do the ticket yourself,
+ * on your own clock. A day with no time starts at 9:00; a time with no day
+ * means today. Clearing the day, or pressing Clear, takes the time off.
+ */
+export function PlannedTimeInput({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string | null;
+  onChange: (v: string | null) => void;
+}) {
+  const t = useTranslations("tickets.fields");
+  const timeZone = usePlanTimeZone();
+  const [parts, setParts] = useState<PlannedParts>(() => toPlannedParts(value, timeZone));
+  // Follow changes made elsewhere, like a drag on the calendar or a suggested time.
+  const [shown, setShown] = useState({ value, timeZone });
+  if (shown.value !== value || shown.timeZone !== timeZone) {
+    setShown({ value, timeZone });
+    setParts(toPlannedParts(value, timeZone));
+  }
+
+  function save(next: PlannedParts) {
+    setParts(next);
+    if (!next.day) {
+      if (value) onChange(null);
+      return;
+    }
+    const iso = fromPlannedParts(next, timeZone);
+    if (iso && iso !== value) onChange(iso);
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <input
+        id={id}
+        type="date"
+        className={cn(inputClass, "min-w-0 flex-1 basis-40")}
+        value={parts.day}
+        onChange={(e) => save({ ...parts, day: e.target.value })}
+      />
+      <input
+        type="time"
+        aria-label={t("plannedTime")}
+        className={cn(inputClass, "w-32 shrink-0")}
+        value={parts.time}
+        onChange={(e) =>
+          save({ day: parts.day || dayInZone(new Date(), timeZone), time: e.target.value })
+        }
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => save({ day: "", time: "" })}
+          aria-label={t("clearPlanned")}
+          className="text-muted hover:text-ink hover:bg-surface-2 h-11 shrink-0 rounded-xl px-3 text-sm"
+        >
+          {t("clear")}
+        </button>
+      )}
+    </div>
   );
 }

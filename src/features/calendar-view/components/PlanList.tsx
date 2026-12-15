@@ -18,12 +18,20 @@ export function PlanList({
   onOpen,
   onDragStart,
   onDragEnd,
+  onTouchDragStart,
+  mouseDrag,
+  draggingId,
 }: {
   tickets: TicketDto[];
   loading: boolean;
   onOpen: (id: string) => void;
   onDragStart: (e: React.DragEvent, t: TicketDto) => void;
   onDragEnd: () => void;
+  /** Press and hold on a phone (DB-218). */
+  onTouchDragStart: (e: React.TouchEvent, t: TicketDto) => void;
+  /** False on a touch screen, where the browser's own drag is off. */
+  mouseDrag: boolean;
+  draggingId: string | null;
 }) {
   const tr = useTranslations();
   const { locale } = useFormats();
@@ -53,10 +61,14 @@ export function PlanList({
           {tickets.map((t) => (
             <li
               key={t.id}
-              draggable
+              draggable={mouseDrag}
               onDragStart={(e) => onDragStart(e, t)}
               onDragEnd={onDragEnd}
-              className="cursor-grab active:cursor-grabbing"
+              onTouchStart={(e) => onTouchDragStart(e, t)}
+              className={cn(
+                "cursor-grab select-none [-webkit-touch-callout:none] active:cursor-grabbing",
+                draggingId === t.id && "opacity-40",
+              )}
             >
               <button
                 type="button"

@@ -6,7 +6,7 @@ suggested free time that avoids your meetings) in one place.
 
 Built with Next.js, TypeScript, PostgreSQL (Prisma), Auth.js and Tailwind CSS.
 
-**Version 1.1.0** adds repeating tickets, checklists and a weekly review. What changed is in `CHANGELOG.md`.
+**Version 1.1.1** fixes planning a time on a ticket and dragging tickets on a phone. Version 1.1.0 added repeating tickets, checklists and a weekly review. What changed is in `CHANGELOG.md`.
 
 ## Who it is for
 

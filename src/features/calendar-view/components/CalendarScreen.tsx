@@ -17,8 +17,16 @@ import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTicket
 import { useOpenTicket } from "@/features/tickets/hooks/useOpenTicket";
 import { compareByUrgency } from "@/features/tickets/ticket.rules";
 import type { TicketDto } from "@/features/tickets/ticket.types";
-import { rangeLabel, stepFocus, visibleDays, type CalendarMode } from "../calendar-view";
-import { CalendarGrid, type DragInfo, type TicketChange } from "./CalendarGrid";
+import {
+  dropInstant,
+  rangeLabel,
+  stepFocus,
+  visibleDays,
+  type CalendarMode,
+  type Point,
+} from "../calendar-view";
+import { CalendarGrid, slotAtPoint, type DragInfo, type TicketChange } from "./CalendarGrid";
+import { useFinePointer, useTouchDrag } from "./useTouchDrag";
 import { PlanList } from "./PlanList";
 import { CALENDAR_WEEK_EVENT } from "@/features/shortcuts/shortcut-events";
 
@@ -57,6 +65,8 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
   const [openId, setOpenId] = useOpenTicket(data);
   const [drag, setDrag] = useState<DragInfo | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const mouseDrag = useFinePointer();
+  const [touchAt, setTouchAt] = useState<Point | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem(MODE_STORAGE);
@@ -119,6 +129,29 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
     // Keyboard nudges come in quick steps; one Undo per step would flood the screen.
     void update(t, patch, how !== "keys");
   }
+
+  // On a phone: press and hold a ticket, then slide it to a time (DB-218).
+  const startTouchDrag = useTouchDrag<DragInfo>({
+    onStart: (info, at) => {
+      setDrag(info);
+      setTouchAt(at);
+    },
+    onMove: setTouchAt,
+    onEnd: (at) => {
+      if (at && drag && timeZone) {
+        const slot = slotAtPoint(at, drag.grabOffsetPx, drag.ticket.durationMinutes);
+        if (slot) {
+          const start = dropInstant(slot.day, slot.minute, timeZone).toISOString();
+          const before = drag.ticket.scheduledStart;
+          if (start !== (before && new Date(before).toISOString())) {
+            change(drag.ticket, { scheduledStart: start }, "drag");
+          }
+        }
+      }
+      setDrag(null);
+      setTouchAt(null);
+    },
+  });
 
   function startDrag(e: React.DragEvent, info: DragInfo) {
     e.dataTransfer.setData("text/plain", info.ticket.id);
@@ -194,6 +227,9 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
             onOpen={setOpenId}
             onDragStart={(e, t) => startDrag(e, { ticket: t, grabOffsetPx: 0 })}
             onDragEnd={() => setDrag(null)}
+            onTouchDragStart={(e, t) => startTouchDrag(e, { ticket: t, grabOffsetPx: 0 })}
+            mouseDrag={mouseDrag}
+            draggingId={drag?.ticket.id ?? null}
           />
           <div className="flex min-w-0 flex-col gap-2">
             {!settings || !timeZone ? (
@@ -209,6 +245,9 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
                 drag={drag}
                 onDragStart={startDrag}
                 onDragEnd={() => setDrag(null)}
+                touchAt={touchAt}
+                onTouchDragStart={startTouchDrag}
+                mouseDrag={mouseDrag}
                 onOpen={setOpenId}
                 onChange={change}
                 onPickDay={(d) => {
@@ -221,6 +260,17 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
               <p className="text-faint text-xs">{tr(`calendar.note.${busy.status}`)}</p>
             )}
           </div>
+        </div>
+      )}
+
+      {/* The ticket follows the finger during a touch drag, just above it. */}
+      {drag && touchAt && (
+        <div
+          aria-hidden
+          className="bg-brand text-brand-ink shadow-card pointer-events-none fixed z-50 max-w-56 -translate-x-1/2 -translate-y-[150%] truncate rounded-lg px-3 py-1.5 text-xs font-semibold"
+          style={{ left: touchAt.x, top: touchAt.y }}
+        >
+          {drag.ticket.title}
         </div>
       )}
 
