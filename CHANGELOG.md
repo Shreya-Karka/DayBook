@@ -57,6 +57,7 @@ Neon branches (DB-184).
 - Meeting clash warning: the Needs attention panel on Tickets lists planned work that now overlaps a Google Calendar meeting in the next two weeks, with when the meeting starts; done work and times already over don't warn; busy times refresh every 5 minutes (DB-40).
 - Health check: `GET /api/health` now checks the database too and answers app and database up or down, the version, the environment and the commit, with 503 when the database is down and nothing secret in the answer; docs on preview links and safe database changes on deploy (DB-41).
 - Browser test of the main journey: sign in, quick add a ticket, plan it at a suggested free time, move it across the board and finish it, checked again after a reload; the browser tests now run on every pull request, not only nightly (DB-42).
+- Fixed: on the Calendar, a block's spoken name now comes from its own words, so it always contains the title and time you see; voice control can find it by what is on screen (DB-42).
 
 ### Changed
 
