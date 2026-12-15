@@ -9,20 +9,30 @@ export const MIN_WORKDAY_MINUTES = 30;
 export const MIN_LUNCH_MINUTES = 15;
 
 /**
- * Checks a full set of working hours. Returns the problem in plain words, or
- * null when the hours make sense. Used by the server (the source of truth)
- * and by the settings form, so both say the same thing.
+ * What can be wrong with working hours. Each one is a message under
+ * "errors.hours" in messages/<lang>.json, so it shows in any language.
  */
-export function checkWorkingHours(h: Hours): string | null {
+export type HoursProblem =
+  | "workdayTooShort"
+  | "lunchIncomplete"
+  | "lunchTooShort"
+  | "lunchOutsideDay";
+
+/**
+ * Checks a full set of working hours. Returns which problem it has, or null
+ * when the hours make sense. Used by the server (the source of truth) and by
+ * the settings form, so both say the same thing.
+ */
+export function checkWorkingHours(h: Hours): HoursProblem | null {
   if (h.workdayEndMin - h.workdayStartMin < MIN_WORKDAY_MINUTES) {
-    return "The workday has to end at least 30 minutes after it starts.";
+    return "workdayTooShort";
   }
   const { lunchStartMin: ls, lunchEndMin: le } = h;
   if (ls === null && le === null) return null;
-  if (ls === null || le === null) return "Give the lunch break both a start and an end.";
-  if (le - ls < MIN_LUNCH_MINUTES) return "The lunch break has to be at least 15 minutes.";
+  if (ls === null || le === null) return "lunchIncomplete";
+  if (le - ls < MIN_LUNCH_MINUTES) return "lunchTooShort";
   if (ls <= h.workdayStartMin || le >= h.workdayEndMin) {
-    return "The lunch break has to fall inside the workday.";
+    return "lunchOutsideDay";
   }
   return null;
 }

@@ -3,11 +3,13 @@
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { estimateLabel, movedLabel, STATUS_DOT } from "../ticket.format";
-import { STATUS_LABEL, type TicketDto, type TicketStatus } from "../ticket.types";
+import type { TicketDto, TicketStatus } from "../ticket.types";
 import { isMovedOften, isPlannedTimePassed, needsTime } from "@/features/warnings/warnings";
 import { movedTimes } from "@/features/warnings/warnings.format";
 import { DueChip } from "./DueChip";
 import { PriorityDot } from "./PriorityPill";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
 const WARNING_CHIP =
   "bg-urgent-soft text-urgent h-6 shrink-0 items-center rounded-full px-2 text-xs font-medium whitespace-nowrap";
@@ -36,6 +38,9 @@ export function TicketRow({
   const next = NEXT_STATUS[ticket.status];
   const done = ticket.status === "DONE";
   const now = new Date();
+  const t = useTranslations();
+  const { locale } = useFormats();
+  const nextName = t(`tickets.status.${next}`);
   return (
     <li
       className={cn(
@@ -46,8 +51,8 @@ export function TicketRow({
       <button
         type="button"
         onClick={() => onStatus(next)}
-        aria-label={`Move ${ticket.key} to ${STATUS_LABEL[next]}`}
-        title={`Move to ${STATUS_LABEL[next]}`}
+        aria-label={t("tickets.moveKeyTo", { key: ticket.key, status: nextName })}
+        title={t("tickets.moveTo", { status: nextName })}
         className="group/dot -ml-3 grid size-11 shrink-0 place-items-center rounded-full sm:ml-0 sm:size-5"
       >
         {/* The dot stays small; on a phone the button around it is 44px so it is easy to tap. */}
@@ -75,7 +80,10 @@ export function TicketRow({
         {ticket.followUpCount > 0 && (
           <span
             className="text-faint hidden items-center gap-1 text-xs sm:inline-flex"
-            aria-label={`${ticket.followUpDoneCount} of ${ticket.followUpCount} follow-ups done`}
+            aria-label={t("tickets.followUpsDone", {
+              done: ticket.followUpDoneCount,
+              count: ticket.followUpCount,
+            })}
           >
             <Icon name="branch" size={13} />
             {ticket.followUpDoneCount}/{ticket.followUpCount}
@@ -84,7 +92,7 @@ export function TicketRow({
         {ticket.noteCount > 0 && (
           <span
             className="text-faint hidden items-center gap-1 text-xs sm:inline-flex"
-            aria-label={`${ticket.noteCount} notes`}
+            aria-label={t("tickets.noteCount", { count: ticket.noteCount })}
           >
             <Icon name="note" size={13} />
             {ticket.noteCount}
@@ -92,27 +100,31 @@ export function TicketRow({
         )}
         {isMovedOften(ticket) ? (
           <span
-            title={movedTimes(ticket.rescheduleCount)}
+            title={movedTimes(ticket.rescheduleCount, t)}
             className={cn(WARNING_CHIP, "hidden sm:inline-flex")}
           >
-            Moved often
+            {t("tickets.movedOften")}
           </span>
         ) : (
-          movedLabel(ticket) && (
+          movedLabel(ticket, t) && (
             <span className="text-faint hidden text-xs whitespace-nowrap sm:inline">
-              {movedLabel(ticket)}
+              {movedLabel(ticket, t)}
             </span>
           )
         )}
         {isPlannedTimePassed(ticket, now) && (
-          <span className={cn(WARNING_CHIP, "hidden sm:inline-flex")}>Planned time passed</span>
+          <span className={cn(WARNING_CHIP, "hidden sm:inline-flex")}>
+            {t("tickets.plannedPassed")}
+          </span>
         )}
-        {needsTime(ticket) && <span className={cn(WARNING_CHIP, "inline-flex")}>Needs a time</span>}
+        {needsTime(ticket) && (
+          <span className={cn(WARNING_CHIP, "inline-flex")}>{t("tickets.needsTime")}</span>
+        )}
         <span className="hidden sm:inline-flex">
           <DueChip ticket={ticket} />
         </span>
         <span className="text-muted hidden w-14 shrink-0 text-right text-xs md:inline">
-          {estimateLabel(ticket.durationMinutes)}
+          {estimateLabel(ticket.durationMinutes, locale)}
         </span>
       </button>
     </li>

@@ -9,6 +9,7 @@ import {
 } from "./ticket.format";
 import { applyPatch, inversePatch } from "./ticket.optimistic";
 import type { TicketDto, TicketEventDto } from "./ticket.types";
+import { tEn as tt } from "@/i18n/test-utils";
 
 const now = new Date(2026, 11, 15, 10, 0); // Tue Dec 15, 10:00 local
 
@@ -39,21 +40,23 @@ function ticket(over: Partial<TicketDto> = {}): TicketDto {
 
 describe("dueLabel", () => {
   it("is empty without a due date", () => {
-    expect(dueLabel(ticket(), now)).toBeNull();
+    expect(dueLabel(ticket(), tt, now)).toBeNull();
   });
   it("says today, tomorrow, a later day or overdue", () => {
-    expect(dueLabel(ticket({ dueDate: "2026-12-15" }), now)).toEqual({
+    expect(dueLabel(ticket({ dueDate: "2026-12-15" }), tt, now)).toEqual({
       text: "Due today",
       tone: "soon",
     });
-    expect(dueLabel(ticket({ dueDate: "2026-12-16" }), now)?.text).toBe("Due tomorrow");
-    expect(dueLabel(ticket({ dueDate: "2026-12-20" }), now)?.tone).toBe("later");
-    const late = dueLabel(ticket({ dueDate: "2026-12-12" }), now);
+    expect(dueLabel(ticket({ dueDate: "2026-12-16" }), tt, now)?.text).toBe("Due tomorrow");
+    expect(dueLabel(ticket({ dueDate: "2026-12-20" }), tt, now)?.tone).toBe("later");
+    const late = dueLabel(ticket({ dueDate: "2026-12-12" }), tt, now);
     expect(late?.tone).toBe("overdue");
     expect(late?.text.startsWith("Overdue")).toBe(true);
   });
   it("never calls a done ticket overdue", () => {
-    expect(dueLabel(ticket({ dueDate: "2026-12-12", status: "DONE" }), now)?.tone).toBe("later");
+    expect(dueLabel(ticket({ dueDate: "2026-12-12", status: "DONE" }), tt, now)?.tone).toBe(
+      "later",
+    );
   });
 });
 
@@ -104,24 +107,29 @@ function event(over: Partial<TicketEventDto>): TicketEventDto {
 
 describe("history lines", () => {
   it("describes every kind of change in plain words", () => {
-    expect(describeEvent(event({}), now)).toBe("Created the ticket");
+    expect(describeEvent(event({}), tt, now)).toBe("Created the ticket");
     expect(
       describeEvent(
         event({ type: "STATUS_CHANGED", fromValue: "TODO", toValue: "IN_PROGRESS" }),
+        tt,
         now,
       ),
     ).toBe("Moved it to Doing");
     expect(
-      describeEvent(event({ type: "PRIORITY_CHANGED", fromValue: "LOW", toValue: "URGENT" }), now),
+      describeEvent(
+        event({ type: "PRIORITY_CHANGED", fromValue: "LOW", toValue: "URGENT" }),
+        tt,
+        now,
+      ),
     ).toBe("Changed urgency from Low to Urgent");
     expect(
-      describeEvent(event({ type: "DURATION_CHANGED", fromValue: "60", toValue: "90" }), now),
+      describeEvent(event({ type: "DURATION_CHANGED", fromValue: "60", toValue: "90" }), tt, now),
     ).toBe("Changed the estimate from 1h to 1h 30m");
-    expect(describeEvent(event({ type: "DUE_DATE_CHANGED", toValue: "2026-12-18" }), now)).toMatch(
-      /^Set the due date to /,
-    );
     expect(
-      describeEvent(event({ type: "DUE_DATE_CHANGED", fromValue: "2026-12-18" }), now),
+      describeEvent(event({ type: "DUE_DATE_CHANGED", toValue: "2026-12-18" }), tt, now),
+    ).toMatch(/^Set the due date to /);
+    expect(
+      describeEvent(event({ type: "DUE_DATE_CHANGED", fromValue: "2026-12-18" }), tt, now),
     ).toMatch(/^Removed the due date/);
     const moved = describeEvent(
       event({
@@ -129,6 +137,7 @@ describe("history lines", () => {
         fromValue: new Date(2026, 11, 15, 9, 0).toISOString(),
         toValue: new Date(2026, 11, 16, 14, 0).toISOString(),
       }),
+      tt,
       now,
     );
     expect(moved.startsWith("Moved it from Today")).toBe(true);
@@ -136,13 +145,13 @@ describe("history lines", () => {
   });
 
   it("says how long ago, then the date", () => {
-    expect(timeAgo(new Date(now.getTime() - 20_000).toISOString(), now)).toBe("just now");
-    expect(timeAgo(new Date(now.getTime() - 5 * 60_000).toISOString(), now)).toBe("5m ago");
-    expect(timeAgo(new Date(now.getTime() - 3 * 3_600_000).toISOString(), now)).toBe("3h ago");
+    expect(timeAgo(new Date(now.getTime() - 20_000).toISOString(), tt, now)).toBe("just now");
+    expect(timeAgo(new Date(now.getTime() - 5 * 60_000).toISOString(), tt, now)).toBe("5m ago");
+    expect(timeAgo(new Date(now.getTime() - 3 * 3_600_000).toISOString(), tt, now)).toBe("3h ago");
   });
 
   it("shows the moved count only once a ticket has been pushed back", () => {
-    expect(movedLabel(ticket())).toBeNull();
-    expect(movedLabel(ticket({ rescheduleCount: 3 }))).toBe("Moved 3×");
+    expect(movedLabel(ticket(), tt)).toBeNull();
+    expect(movedLabel(ticket({ rescheduleCount: 3 }), tt)).toBe("Moved 3×");
   });
 });

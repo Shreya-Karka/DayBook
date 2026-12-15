@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
 import {
   findTicketByKey,
@@ -26,6 +27,7 @@ function writeAddress(key: string | null) {
 export function useOpenTicket(data: Pick<WorkspaceTickets, "tickets" | "isLoading" | "error">) {
   const { tickets, isLoading, error } = data;
   const toast = useToast();
+  const t = useTranslations();
   const [openId, setOpenIdState] = useState<string | null>(null);
   // The key from the address on arrival, until the list has loaded to look it up.
   const pendingKey = useRef<string | null | undefined>(undefined);
@@ -50,9 +52,9 @@ export function useOpenTicket(data: Pick<WorkspaceTickets, "tickets" | "isLoadin
       if (found.key !== key) writeAddress(found.key);
     } else {
       writeAddress(null);
-      toast({ message: missingTicketMessage(key), tone: "error" });
+      toast({ message: missingTicketMessage(key, t), tone: "error" });
     }
-  }, [tickets, isLoading, error, toast]);
+  }, [tickets, isLoading, error, toast, t]);
 
   // When the open ticket leaves the list (deleted, or Undo of a create), close
   // it and clear the address. Only once it has been seen in the list, so a
@@ -86,11 +88,11 @@ export function useOpenTicket(data: Pick<WorkspaceTickets, "tickets" | "isLoadin
       if (!key) return;
       const found = findTicketByKey(ticketsRef.current, key);
       if (found) setOpenId(found.id);
-      else toast({ message: missingTicketMessage(key), tone: "error" });
+      else toast({ message: missingTicketMessage(key, t), tone: "error" });
     };
     window.addEventListener(OPEN_TICKET_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_TICKET_EVENT, onOpen);
-  }, [setOpenId, toast]);
+  }, [setOpenId, toast, t]);
 
   return [openId, setOpenId] as const;
 }

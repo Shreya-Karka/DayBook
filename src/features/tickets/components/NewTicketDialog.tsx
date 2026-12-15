@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { ApiError } from "@/lib/http-client";
+import { errorText } from "../hooks/useWorkspaceTickets";
 import { ticketApi } from "../ticket.api";
 import type { TicketDto, TicketPriority, TicketStatus } from "../ticket.types";
 import {
@@ -35,6 +36,7 @@ export function NewTicketDialog({
   onClose: () => void;
   onCreated: (ticket: TicketDto) => void;
 }) {
+  const t = useTranslations();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -51,7 +53,7 @@ export function NewTicketDialog({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.title.trim()) {
-      setError("Give the ticket a title.");
+      setError(t("tickets.newDialog.needTitle"));
       return;
     }
     setSaving(true);
@@ -61,21 +63,21 @@ export function NewTicketDialog({
       onCreated(ticket);
       close();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "That didn't save. Please try again.");
+      setError(errorText(err, t));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Dialog open={open} title="New ticket" onClose={close}>
+    <Dialog open={open} title={t("tickets.newDialog.title")} onClose={close}>
       <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
-        <Field label="Title" htmlFor="new-title">
+        <Field label={t("tickets.fields.title")} htmlFor="new-title">
           <input
             id="new-title"
             autoFocus
             className={inputClass}
-            placeholder="What needs doing?"
+            placeholder={t("tickets.newDialog.placeholder")}
             value={form.title}
             maxLength={200}
             onChange={(e) => set("title", e.target.value)}
@@ -83,17 +85,17 @@ export function NewTicketDialog({
             aria-describedby={error ? "new-error" : undefined}
           />
         </Field>
-        <Field label="Status">
+        <Field label={t("tickets.fields.status")}>
           <StatusPicker value={form.status} onChange={(v) => set("status", v)} />
         </Field>
-        <Field label="Urgency">
+        <Field label={t("tickets.fields.urgency")}>
           <PriorityPicker value={form.priority} onChange={(v) => set("priority", v)} />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Due date" htmlFor="new-due">
+          <Field label={t("tickets.fields.dueDate")} htmlFor="new-due">
             <DueDateInput id="new-due" value={form.dueDate} onChange={(v) => set("dueDate", v)} />
           </Field>
-          <Field label="Estimate" htmlFor="new-estimate">
+          <Field label={t("tickets.fields.estimate")} htmlFor="new-estimate">
             <EstimateSelect
               id="new-estimate"
               value={form.durationMinutes}
@@ -108,10 +110,10 @@ export function NewTicketDialog({
         )}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={close}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? "Adding…" : "Add ticket"}
+            {saving ? t("tickets.newDialog.adding") : t("tickets.newDialog.add")}
           </Button>
         </div>
       </form>

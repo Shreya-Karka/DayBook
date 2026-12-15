@@ -8,29 +8,40 @@ import type { TicketDto } from "@/features/tickets/ticket.types";
 export type ShortcutAction = "create" | "search" | "today" | "board" | "week" | "help";
 
 export interface ShortcutInfo {
-  /** Keys as they are printed on the keyboard. */
+  /** Keys as they are printed on the keyboard. Shift, Enter and Esc are translated. */
   keys: string[];
-  label: string;
 }
 
 /** Keys that work on every screen. N stays as a second key for "add", as before. */
 export const GLOBAL_SHORTCUTS: (ShortcutInfo & { action: ShortcutAction })[] = [
-  { keys: ["C"], action: "create", label: "Add a ticket (N works too)" },
-  { keys: ["/"], action: "search", label: "Find a ticket" },
-  { keys: ["T"], action: "today", label: "Go to Today" },
-  { keys: ["B"], action: "board", label: "Go to the Board" },
-  { keys: ["W"], action: "week", label: "Go to the Calendar week" },
-  { keys: ["?"], action: "help", label: "Show these shortcuts" },
+  { keys: ["C"], action: "create" },
+  { keys: ["/"], action: "search" },
+  { keys: ["T"], action: "today" },
+  { keys: ["B"], action: "board" },
+  { keys: ["W"], action: "week" },
+  { keys: ["?"], action: "help" },
 ];
 
-/** Keys that already worked on one screen, listed in the help so people find them. */
-export const SCREEN_SHORTCUTS: (ShortcutInfo & { where: string })[] = [
-  { where: "Board", keys: ["←", "→"], label: "Move the card to the next column" },
-  { where: "Calendar", keys: ["↑", "↓"], label: "Move the block 15 minutes" },
-  { where: "Calendar", keys: ["←", "→"], label: "Move the block a day" },
-  { where: "Calendar", keys: ["Shift", "↑", "↓"], label: "Make the block shorter or longer" },
-  { where: "Board and Calendar", keys: ["Enter"], label: "Open the ticket" },
-  { where: "Anywhere", keys: ["Esc"], label: "Close the panel or dialog" },
+export type ScreenShortcut =
+  | "boardMove"
+  | "calendarTime"
+  | "calendarDay"
+  | "calendarLength"
+  | "open"
+  | "close";
+export type ShortcutPlace = "board" | "calendar" | "boardAndCalendar" | "anywhere";
+
+/**
+ * Keys that already worked on one screen, listed in the help so people find
+ * them. The words are under "shortcuts.screen" and "shortcuts.where".
+ */
+export const SCREEN_SHORTCUTS: (ShortcutInfo & { id: ScreenShortcut; where: ShortcutPlace })[] = [
+  { id: "boardMove", where: "board", keys: ["←", "→"] },
+  { id: "calendarTime", where: "calendar", keys: ["↑", "↓"] },
+  { id: "calendarDay", where: "calendar", keys: ["←", "→"] },
+  { id: "calendarLength", where: "calendar", keys: ["Shift", "↑", "↓"] },
+  { id: "open", where: "boardAndCalendar", keys: ["Enter"] },
+  { id: "close", where: "anywhere", keys: ["Esc"] },
 ];
 
 const KEY_ACTION: Record<string, ShortcutAction> = {

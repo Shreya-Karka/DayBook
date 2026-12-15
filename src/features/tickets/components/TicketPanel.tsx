@@ -1,6 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useRef, useState } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -134,6 +136,8 @@ function PanelBody({
   onOpen: (ticketId: string) => void;
   onFollowUpCreated: (followUp: TicketDto) => void;
 }) {
+  const t = useTranslations();
+  const { locale } = useFormats();
   const toast = useToast();
   const [title, setTitle] = useState(ticket.title);
   const [description, setDescription] = useState(ticket.description);
@@ -155,11 +159,11 @@ function PanelBody({
     try {
       await navigator.clipboard.writeText(link);
       toast({
-        message: `Link to ${ticket.key} copied. It opens for anyone signed in to this workspace.`,
+        message: t("tickets.panel.linkCopied", { key: ticket.key }),
       });
     } catch {
       toast({
-        message: "Couldn't copy the link. You can copy it from the address bar.",
+        message: t("tickets.panel.copyFailed"),
         tone: "error",
       });
     }
@@ -174,30 +178,30 @@ function PanelBody({
         <span className="text-faint font-mono text-xs">{ticket.key}</span>
         <PriorityPill priority={ticket.priority} />
         <DueChip ticket={ticket} />
-        {movedLabel(ticket) && (
+        {movedLabel(ticket, t) && (
           <span
             className="bg-high-soft text-high inline-flex h-6 items-center rounded-full px-2 text-xs font-medium"
-            title="Times this ticket was pushed to a later day"
+            title={t("tickets.panel.movedTitle")}
           >
-            {movedLabel(ticket)}
+            {movedLabel(ticket, t)}
           </span>
         )}
         <span className="flex-1" />
         <IconButton
-          aria-label={`Copy link to ${ticket.key}`}
+          aria-label={t("tickets.panel.copyLink", { key: ticket.key })}
           size="sm"
           onClick={() => void copyLink()}
         >
           <Icon name="link" />
         </IconButton>
-        <IconButton aria-label="Close ticket" size="sm" onClick={onClose}>
+        <IconButton aria-label={t("tickets.panel.close")} size="sm" onClick={onClose}>
           <Icon name="close" />
         </IconButton>
       </header>
 
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
         <label className="sr-only" htmlFor="panel-title">
-          Title
+          {t("tickets.fields.title")}
         </label>
         <textarea
           id="panel-title"
@@ -212,24 +216,24 @@ function PanelBody({
               e.currentTarget.blur();
             }
           }}
-          className="font-display focus:bg-surface-2 w-full resize-none rounded-xl bg-transparent px-2 py-1 text-xl font-bold outline-none"
+          className="font-display focus:bg-surface-2 focus-visible:ring-accent w-full resize-none rounded-xl bg-transparent px-2 py-1 text-xl font-bold outline-none focus-visible:ring-2"
         />
 
-        <Field label="Status">
+        <Field label={t("tickets.fields.status")}>
           <StatusPicker value={ticket.status} onChange={(status) => onChange({ status })} />
         </Field>
-        <Field label="Urgency">
+        <Field label={t("tickets.fields.urgency")}>
           <PriorityPicker value={ticket.priority} onChange={(priority) => onChange({ priority })} />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Due date" htmlFor="panel-due">
+          <Field label={t("tickets.fields.dueDate")} htmlFor="panel-due">
             <DueDateInput
               id="panel-due"
               value={ticket.dueDate}
               onChange={(dueDate) => onChange({ dueDate })}
             />
           </Field>
-          <Field label="Estimate" htmlFor="panel-estimate">
+          <Field label={t("tickets.fields.estimate")} htmlFor="panel-estimate">
             <EstimateSelect
               id="panel-estimate"
               value={ticket.durationMinutes}
@@ -237,17 +241,17 @@ function PanelBody({
             />
           </Field>
         </div>
-        <Field label="When to do it">
+        <Field label={t("tickets.fields.whenToDo")}>
           <TicketSuggestions
             ticket={ticket}
             onPlan={(scheduledStart) => onChange({ scheduledStart })}
           />
         </Field>
-        <Field label="Details" htmlFor="panel-description">
+        <Field label={t("tickets.fields.details")} htmlFor="panel-description">
           <textarea
             id="panel-description"
             rows={5}
-            placeholder="Add details, links or a checklist"
+            placeholder={t("tickets.panel.detailsPlaceholder")}
             value={description}
             maxLength={10_000}
             onChange={(e) => setDescription(e.target.value)}
@@ -255,28 +259,29 @@ function PanelBody({
             className={`${inputClass} h-auto py-2.5`}
           />
         </Field>
-        <Field label="Linked work">
+        <Field label={t("tickets.fields.linked")}>
           <TicketFollowUps ticket={ticket} onOpen={onOpen} onCreated={onFollowUpCreated} />
         </Field>
-        <Field label="Notes">
+        <Field label={t("tickets.fields.notes")}>
           <TicketNotes ticketId={ticket.id} onCountChange={onNotesChanged} />
         </Field>
-        <Field label="History">
+        <Field label={t("tickets.fields.history")}>
           <TicketHistory ticketId={ticket.id} version={ticket.updatedAt} />
         </Field>
       </div>
 
       <footer className="border-line flex items-center justify-between border-t px-5 py-3">
         <span className="text-faint text-xs">
-          Created{" "}
-          {new Date(ticket.createdAt).toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
+          {t("tickets.panel.created", {
+            date: new Date(ticket.createdAt).toLocaleDateString(locale, {
+              month: "short",
+              day: "numeric",
+            }),
           })}
         </span>
         <Button variant="ghost" size="sm" onClick={onDelete} className="hover:text-urgent">
           <Icon name="trash" size={16} />
-          Delete
+          {t("common.delete")}
         </Button>
       </footer>
     </>

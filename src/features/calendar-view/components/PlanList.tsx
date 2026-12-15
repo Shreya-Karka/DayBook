@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/dates";
 import { DueChip } from "@/features/tickets/components/DueChip";
@@ -23,6 +25,8 @@ export function PlanList({
   onDragStart: (e: React.DragEvent, t: TicketDto) => void;
   onDragEnd: () => void;
 }) {
+  const tr = useTranslations();
+  const { locale } = useFormats();
   return (
     <section
       aria-labelledby="plan-list-title"
@@ -30,11 +34,9 @@ export function PlanList({
     >
       <div>
         <h2 id="plan-list-title" className="font-semibold">
-          To plan
+          {tr("calendar.toPlan")}
         </h2>
-        <p className="text-muted mt-0.5 text-xs">
-          Drag a ticket onto a time. Or open it and pick one of the suggested times.
-        </p>
+        <p className="text-muted mt-0.5 text-xs">{tr("calendar.toPlanHint")}</p>
       </div>
       {loading ? (
         <div className="flex flex-col gap-2">
@@ -44,7 +46,7 @@ export function PlanList({
         </div>
       ) : tickets.length === 0 ? (
         <p className="text-faint border-line rounded-xl border border-dashed px-3 py-6 text-center text-sm">
-          Everything has a time.
+          {tr("calendar.allPlanned")}
         </p>
       ) : (
         <ul className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
@@ -69,7 +71,9 @@ export function PlanList({
                 </span>
                 <span className="flex flex-wrap items-center gap-1.5 pl-4.5">
                   <span className="text-faint font-mono text-xs">{t.key}</span>
-                  <span className="text-muted text-xs">{formatDuration(t.durationMinutes)}</span>
+                  <span className="text-muted text-xs">
+                    {formatDuration(t.durationMinutes, locale)}
+                  </span>
                   <DueChip ticket={t} />
                 </span>
               </button>

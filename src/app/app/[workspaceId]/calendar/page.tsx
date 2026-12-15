@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { CalendarScreen } from "@/features/calendar-view/components/CalendarScreen";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Calendar" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta.titles");
+  return { title: t("calendar") };
+}
 
 /**
  * The calendar (DB-35): the week or one day as a time grid. The layout has

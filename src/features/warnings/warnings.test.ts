@@ -9,6 +9,7 @@ import {
   needsTime,
 } from "./warnings";
 import { dayLoadWarning, movedTimes, overdueReason } from "./warnings.format";
+import { tEn } from "@/i18n/test-utils";
 
 const now = new Date(2026, 11, 15, 10, 0); // Tue Dec 15, 10:00 on this machine (Chicago in tests)
 
@@ -75,8 +76,8 @@ describe("isMovedOften", () => {
     expect(isMovedOften(ticket({ rescheduleCount: 2 }))).toBe(false);
     expect(isMovedOften(ticket({ rescheduleCount: 3 }))).toBe(true);
     expect(isMovedOften(ticket({ rescheduleCount: 5, status: "DONE" }))).toBe(false);
-    expect(movedTimes(4)).toBe("Moved 4 times");
-    expect(movedTimes(1)).toBe("Moved 1 time");
+    expect(movedTimes(4, tEn)).toBe("Moved 4 times");
+    expect(movedTimes(1, tEn)).toBe("Moved 1 time");
   });
 });
 
@@ -116,12 +117,12 @@ describe("warning words", () => {
   });
 
   it("says how far a day goes past the workday", () => {
-    expect(dayLoadWarning(load({}), CHI, monday, "en-US")).toBe(
+    expect(dayLoadWarning(load({}), CHI, tEn, monday, "en-US")).toBe(
       "Thu, Dec 17: 2h over your workday",
     );
-    expect(dayLoadWarning(load({ day: "2026-12-15", overMinutes: 90 }), CHI, monday, "en-US")).toBe(
-      "Tomorrow: 1h 30m over your workday",
-    );
+    expect(
+      dayLoadWarning(load({ day: "2026-12-15", overMinutes: 90 }), CHI, tEn, monday, "en-US"),
+    ).toBe("Tomorrow: 1h 30m over your workday");
   });
 
   it("says when work is planned on a day off, and nothing when the day fits", () => {
@@ -129,19 +130,20 @@ describe("warning words", () => {
       dayLoadWarning(
         load({ day: "2026-12-19", workDay: false, capacityMinutes: 0, plannedMinutes: 60 }),
         CHI,
+        tEn,
         monday,
         "en-US",
       ),
     ).toBe("Sat, Dec 19: 1h planned on a day off");
-    expect(dayLoadWarning(load({ overMinutes: 0 }), CHI, monday)).toBeNull();
+    expect(dayLoadWarning(load({ overMinutes: 0 }), CHI, tEn, monday)).toBeNull();
     expect(
-      dayLoadWarning(load({ workDay: false, plannedMinutes: 0, overMinutes: 0 }), CHI, monday),
+      dayLoadWarning(load({ workDay: false, plannedMinutes: 0, overMinutes: 0 }), CHI, tEn, monday),
     ).toBeNull();
   });
 
   it("explains why a ticket is overdue", () => {
-    expect(overdueReason(ticket({ dueDate: "2026-12-12" }), now)).toBe("Was due Sat, Dec 12");
-    expect(overdueReason(ticket({ scheduledStart: "2026-12-15T14:00:00.000Z" }), now)).toBe(
+    expect(overdueReason(ticket({ dueDate: "2026-12-12" }), tEn, now)).toBe("Was due Sat, Dec 12");
+    expect(overdueReason(ticket({ scheduledStart: "2026-12-15T14:00:00.000Z" }), tEn, now)).toBe(
       "Planned time passed",
     );
   });

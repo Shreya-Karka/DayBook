@@ -1,0 +1,2 @@
+ALTER TABLE "User" ADD COLUMN "clock" TEXT;
+ALTER TABLE "User" ADD COLUMN "weekStart" INTEGER;

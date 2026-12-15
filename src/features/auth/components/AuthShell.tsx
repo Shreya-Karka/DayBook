@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/Logo";
+import { useTranslations } from "next-intl";
 
 /**
  * Frame shared by the sign-in screens: logo at the top, one centred card.
@@ -7,10 +8,11 @@ import { Wordmark } from "@/components/ui/Logo";
  * border and fills the width, so the form feels native rather than boxed in.
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("common");
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex h-[72px] items-center px-6 sm:px-16">
-        <Link href="/" aria-label="Daybook home">
+        <Link href="/" aria-label={t("home")}>
           <Wordmark />
         </Link>
       </header>

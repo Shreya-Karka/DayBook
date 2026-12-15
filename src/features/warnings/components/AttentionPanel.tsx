@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo } from "react";
 import useSWR from "swr";
 import { Icon } from "@/components/ui/Icon";
@@ -26,6 +28,8 @@ export function AttentionPanel({
   tickets: TicketDto[];
   onOpen: (ticketId: string) => void;
 }) {
+  const t = useTranslations();
+  const { locale } = useFormats();
   const now = new Date();
   const { overdue, needsTime } = attentionList(tickets, now);
 
@@ -38,7 +42,7 @@ export function AttentionPanel({
   }, [version, mutate]);
 
   const dayLines = (loads?.days ?? [])
-    .map((d) => dayLoadWarning(d, loads!.timeZone, now))
+    .map((d) => dayLoadWarning(d, loads!.timeZone, t, now, locale))
     .filter((line): line is string => line !== null);
 
   if (overdue.length === 0 && needsTime.length === 0 && dayLines.length === 0) return null;
@@ -53,17 +57,28 @@ export function AttentionPanel({
         className="text-urgent flex items-center gap-2 px-1 text-sm font-semibold"
       >
         <Icon name="alert" size={16} />
-        Needs attention
+        {t("warnings.title")}
       </h2>
       <ul className="mt-2 flex flex-col gap-0.5">
-        {overdue.slice(0, SHOW).map((t) => (
-          <TicketLine key={t.id} ticket={t} note={overdueReason(t, now)} onOpen={onOpen} />
+        {overdue.slice(0, SHOW).map((x) => (
+          <TicketLine
+            key={x.id}
+            ticket={x}
+            note={overdueReason(x, t, now, locale)}
+            onOpen={onOpen}
+          />
         ))}
-        <More count={overdue.length - SHOW} what="overdue" />
-        {needsTime.slice(0, SHOW).map((t) => (
-          <TicketLine key={t.id} ticket={t} note="Urgent, needs a time" onOpen={onOpen} />
+        <More
+          text={t("warnings.moreOverdue", { count: overdue.length - SHOW })}
+          show={overdue.length > SHOW}
+        />
+        {needsTime.slice(0, SHOW).map((x) => (
+          <TicketLine key={x.id} ticket={x} note={t("warnings.urgentNoTime")} onOpen={onOpen} />
         ))}
-        <More count={needsTime.length - SHOW} what="urgent with no time" />
+        <More
+          text={t("warnings.moreUrgent", { count: needsTime.length - SHOW })}
+          show={needsTime.length > SHOW}
+        />
         {dayLines.map((line) => (
           <li key={line} className="text-ink flex items-center gap-2 px-2 py-1.5 text-sm">
             <Icon name="calendar" size={15} className="text-urgent shrink-0" />
@@ -100,11 +115,7 @@ function TicketLine({
   );
 }
 
-function More({ count, what }: { count: number; what: string }) {
-  if (count <= 0) return null;
-  return (
-    <li className="text-muted px-2 py-1 text-xs">
-      and {count} more {what}
-    </li>
-  );
+function More({ text, show }: { text: string; show: boolean }) {
+  if (!show) return null;
+  return <li className="text-muted px-2 py-1 text-xs">{text}</li>;
 }
