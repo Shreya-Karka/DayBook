@@ -156,4 +156,34 @@ test.describe("demo journey", () => {
     // The finished one and its next copy.
     await expect(page.getByText(title)).toHaveCount(2);
   });
+
+  test("a checklist inside a ticket counts its steps (DB-200)", async ({ page }) => {
+    test.skip(isRemote, "Writes data, so it runs only against the local build.");
+    await page.getByRole("link", { name: "Tickets" }).click();
+    await expect(page).toHaveURL(/\/tickets$/);
+    const title = `Checklist check ${Date.now()}`;
+    const box = page.getByRole("textbox", { name: "Add work" });
+    await box.fill(title);
+    await box.press("Enter");
+    await page.getByText(title).first().click();
+
+    const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
+    const step = panel.getByRole("textbox", { name: "Add a checklist item" });
+    for (const text of ["Draft", "Review"]) {
+      await step.fill(text);
+      await step.press("Enter");
+      await expect(panel.getByRole("checkbox", { name: text })).toBeVisible();
+    }
+    await panel.getByRole("checkbox", { name: "Draft" }).check();
+    await expect(panel.getByRole("progressbar", { name: "Checklist progress" })).toHaveAttribute(
+      "aria-valuetext",
+      "1 of 2 checklist items done",
+    );
+
+    await panel.getByRole("button", { name: 'Move "Review" up' }).click();
+    await expect(panel.getByRole("checkbox").first()).toHaveAccessibleName("Review");
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("1 of 2 checklist items done").first()).toBeAttached();
+  });
 });

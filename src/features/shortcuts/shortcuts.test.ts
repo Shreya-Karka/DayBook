@@ -91,6 +91,8 @@ function ticket(title: string, more: Partial<TicketDto> = {}): TicketDto {
     noteCount: 0,
     followUpCount: 0,
     followUpDoneCount: 0,
+    checklistTotal: 0,
+    checklistDone: 0,
     createdAt: "2027-01-01T00:00:00Z",
     updatedAt: `2027-01-01T00:00:${String(n).padStart(2, "0")}Z`,
     ...more,

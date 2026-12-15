@@ -14,6 +14,7 @@ const listInclude = {
   workspace: { select: { key: true } },
   followUps: { where: { deletedAt: null }, select: { status: true } },
   _count: { select: { notes: true } },
+  checklist: { select: { done: true } },
 } satisfies Prisma.TicketInclude;
 
 const MAX_LIST = 500;

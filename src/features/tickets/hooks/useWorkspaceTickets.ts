@@ -92,9 +92,15 @@ export function useWorkspaceTickets(workspaceId: string) {
         const madeCopy =
           Boolean(before.repeat) && before.status !== "DONE" && saved.status === "DONE";
         if (madeCopy) void mutate();
+        // Done with steps left on the checklist is allowed, but worth a word (DB-200).
+        const open = saved.checklistTotal - saved.checklistDone;
+        const openNote =
+          before.status !== "DONE" && saved.status === "DONE" && open > 0
+            ? ` ${t("checklist.openOnDone", { count: open })}`
+            : "";
         if (withUndo) {
           toast({
-            message: madeCopy ? t("tickets.repeat.nextAdded") : t("common.saved"),
+            message: (madeCopy ? t("tickets.repeat.nextAdded") : t("common.saved")) + openNote,
             action: {
               label: t("common.undo"),
               onClick: () => void update(saved, inversePatch(before, patch), false),

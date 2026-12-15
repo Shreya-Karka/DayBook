@@ -40,7 +40,7 @@ export class UnauthorizedError extends AppError {
 }
 
 /** What was not found. Each has its own sentence under "errors.notFound". */
-export type Thing = "workspace" | "ticket" | "note" | "user";
+export type Thing = "workspace" | "ticket" | "note" | "user" | "checklistItem";
 
 /**
  * Also used when the record exists but belongs to someone else: answering

@@ -36,6 +36,8 @@ function ticket(over: Partial<TicketDto> = {}): TicketDto {
     noteCount: 0,
     followUpCount: 0,
     followUpDoneCount: 0,
+    checklistTotal: 0,
+    checklistDone: 0,
     createdAt: "2027-01-01T10:00:00.000Z",
     updatedAt: "2027-01-01T10:00:00.000Z",
     ...over,

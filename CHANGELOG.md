@@ -9,6 +9,11 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ### Added
 
+- Checklists inside a ticket (DB-200): break a ticket into up to 50 small
+  steps. Tick them, rename them, move them up or down with buttons (works
+  from the keyboard and on a phone), delete one with Undo, or turn one into
+  a follow-up ticket with the same urgency. Rows and board cards show "2/5",
+  and marking a ticket Done with steps left says how many are still open.
 - Repeating tickets (DB-199): a ticket can repeat every day, every weekday,
   every week on its day, or every month on its date. Marking it Done adds the
   next one, at the same time of day in your time zone. Quick add understands

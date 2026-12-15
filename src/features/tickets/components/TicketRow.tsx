@@ -8,6 +8,7 @@ import { isMovedOften, isPlannedTimePassed, needsTime } from "@/features/warning
 import { movedTimes } from "@/features/warnings/warnings.format";
 import { DueChip } from "./DueChip";
 import { RepeatChip } from "./RepeatChip";
+import { ChecklistBadge } from "@/features/checklists/components/TicketChecklist";
 import { PriorityDot } from "./PriorityPill";
 import { useTranslations } from "next-intl";
 import { useFormats } from "@/features/settings/hooks/useFormats";
@@ -78,6 +79,7 @@ export function TicketRow({
         >
           {ticket.title}
         </span>
+        <ChecklistBadge ticket={ticket} className="hidden sm:inline-flex" />
         {ticket.followUpCount > 0 && (
           <span
             className="text-faint hidden items-center gap-1 text-xs sm:inline-flex"
