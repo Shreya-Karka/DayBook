@@ -1,11 +1,12 @@
-# Automatic checks on every pull request and on main (DB-16).
+# Automatic checks on every pull request and on each environment's branch
+# (DB-16, DB-184): develop = Dev, qa = QA, staging = Staging, main = Prod.
 # No secret keys are used: the values below are throwaway test settings.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, staging, qa, develop]
 
 # A new push to the same pull request cancels the older, now pointless run.
 concurrency:
