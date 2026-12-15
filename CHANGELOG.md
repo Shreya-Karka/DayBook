@@ -7,6 +7,16 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+The second release (DB-202), at the end of Sprint 6. It adds three things
+that make Daybook easier to use every week: repeating tickets, checklists
+inside a ticket, and a weekly review.
+
+Still to come: real Google and email sign-in on production needs the owner's
+Google and Resend keys (DB-22), and separate QA and Staging databases need two
+Neon branches (DB-184).
+
 ### Added
 
 - Weekly review (DB-201): a new Review tab looks back on one week at a time,
@@ -84,5 +94,6 @@ Neon branches (DB-184).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
 
-[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Shreya-Karka/DayBook/releases/tag/v1.0.0
