@@ -42,6 +42,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Every word on screen, in messages and in the sign-in email now comes from a language file, with plurals handled per language; a Language choice in Settings is saved per person and follows them to every device; a missing word fails the build (DB-161).
 - Dates, times and lengths of time follow your region: day first in the UK, month first in the US (DB-162). Settings adds a 12 or 24-hour clock and the first day of the week, Monday or Sunday, and the Calendar week follows it.
 - Daybook in Spanish: every screen, message and the sign-in email (DB-163). A language menu on the sign-in and landing pages lets anyone switch before signing in; a test checks every translation fills in the same values as English.
+- Connect Google Calendar in Settings: one button asks Google for read-only free/busy access (never meeting titles or guests); the section shows Connected, Not connected or Connect again; Disconnect revokes the access at Google and forgets the tokens, even if Google doesn't answer; busy times on Today, the calendar and the warnings refresh every 5 minutes; new `GET /api/calendar/status` and `DELETE /api/calendar/connection` (DB-39).
 
 ### Changed
 

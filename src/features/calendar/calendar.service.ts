@@ -1,6 +1,8 @@
 import "server-only";
 import type { BusyQuery } from "./calendar.schemas";
-import { GOOGLE_FREEBUSY_SCOPE, type BusyResponseDto } from "./calendar.types";
+import { isGoogleSignInEnabled } from "@/server/auth/sign-in-options";
+import { connectionState, hasFreeBusyScope, withoutFreeBusy } from "./calendar.status";
+import type { BusyResponseDto, CalendarConnectionDto } from "./calendar.types";
 import * as repo from "./calendar.repository";
 import * as google from "./google-calendar.client";
 
@@ -13,7 +15,7 @@ const REFRESH_MARGIN_SECONDS = 60;
  */
 export async function getBusy(userId: string, query: BusyQuery): Promise<BusyResponseDto> {
   const account = await repo.findGoogleAccount(userId);
-  const granted = account?.scope?.split(/\s+/).includes(GOOGLE_FREEBUSY_SCOPE) ?? false;
+  const granted = hasFreeBusyScope(account?.scope);
   if (!account || !granted || !account.refresh_token) return { status: "not_connected", busy: [] };
 
   try {
@@ -41,4 +43,31 @@ export async function getBusy(userId: string, query: BusyQuery): Promise<BusyRes
     console.warn("Google Calendar unavailable", err);
     return { status: "unavailable", busy: [] };
   }
+}
+
+/** Is the calendar connected? Read from what we stored, without calling Google. */
+export async function getConnection(userId: string): Promise<CalendarConnectionDto> {
+  const account = await repo.findGoogleAccount(userId);
+  return { state: connectionState(account), canConnect: isGoogleSignInEnabled() };
+}
+
+/**
+ * Takes calendar access away (DB-39). Google is asked to revoke the grant,
+ * and the tokens are forgotten even if Google doesn't answer. Busy times are
+ * never stored, so there is nothing else to delete.
+ */
+export async function disconnect(userId: string): Promise<CalendarConnectionDto> {
+  const account = await repo.findGoogleAccount(userId);
+  if (account) {
+    const token = account.refresh_token ?? account.access_token;
+    if (token && hasFreeBusyScope(account.scope)) {
+      try {
+        await google.revokeToken(token);
+      } catch (err) {
+        console.warn("Google didn't confirm the revoke; forgetting the tokens anyway", err);
+      }
+    }
+    await repo.removeCalendarAccess(account.providerAccountId, withoutFreeBusy(account.scope));
+  }
+  return getConnection(userId);
 }

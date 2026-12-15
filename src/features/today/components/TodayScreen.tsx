@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
+import { CALENDAR_REFRESH_MS } from "@/features/calendar/calendar.types";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
@@ -62,7 +63,7 @@ export function TodayScreen({
     data: today,
     error: todayError,
     mutate: refreshToday,
-  } = useSWR<TodayDto>(todayKey, fetcher);
+  } = useSWR<TodayDto>(todayKey, fetcher, { refreshInterval: CALENDAR_REFRESH_MS });
   const version = useMemo(() => tickets.map((t) => `${t.id}:${t.updatedAt}`).join("|"), [tickets]);
   useEffect(() => {
     void refreshToday();
