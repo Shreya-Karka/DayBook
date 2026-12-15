@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CalendarConnection } from "@/features/calendar/components/CalendarConnection";
 import { SettingsForm } from "@/features/settings/components/SettingsForm";
+import { JiraImport } from "@/features/import/components/JiraImport";
 import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,8 +9,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("settings") };
 }
 
-/** Your working days, hours and time zone. They belong to you, not the workspace. */
-export default function SettingsPage() {
+/**
+ * Your working days, hours and time zone, which belong to you, not the
+ * workspace. Import from Jira (DB-228) adds tickets to this workspace.
+ */
+export default async function SettingsPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string }>;
+}) {
+  const { workspaceId } = await params;
   return (
     <section className="flex flex-col gap-6">
       <div>
@@ -18,6 +27,7 @@ export default function SettingsPage() {
       </div>
       <SettingsForm />
       <CalendarConnection />
+      <JiraImport workspaceId={workspaceId} />
     </section>
   );
 }
