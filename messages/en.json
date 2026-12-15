@@ -218,6 +218,9 @@
       "title": "Title",
       "dueDate": "Due date",
       "estimate": "Estimate",
+      "plannedFor": "Planned for",
+      "plannedTime": "Time",
+      "clearPlanned": "Clear the planned time",
       "whenToDo": "When to do it",
       "details": "Details",
       "linked": "Linked work",
@@ -541,7 +544,7 @@
     "busyAt": "Busy, {time}",
     "resize": "Drag to change the length",
     "toPlan": "To plan",
-    "toPlanHint": "Drag a ticket onto a time. Or open it and pick one of the suggested times.",
+    "toPlanHint": "Drag a ticket onto a time. On a phone, press and hold it first. Or open it and pick one of the suggested times.",
     "allPlanned": "Everything has a time.",
     "connection": {
       "title": "Calendar",
