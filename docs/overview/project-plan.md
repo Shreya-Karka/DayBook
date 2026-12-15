@@ -85,16 +85,26 @@ browser → API route (are you signed in? is the input valid?) → ticket servic
 
 ## 5. Environments
 
-| Environment | Where                          | Used for                                 |
-| ----------- | ------------------------------ | ---------------------------------------- |
-| Local       | A developer's computer         | Building and testing                     |
-| Test env    | Vercel, one per pull request   | Shreya tries a story before it is merged |
-| Production  | Vercel, from the `main` branch | The real app                             |
+Four hosted environments, each with its own Git branch, fixed link and
+database (DB-184). Full table, links and steps: `docs/environments.md` and the
+Confluence page "Environments".
 
-The test env uses its own copy of the database (a Neon branch named
-`test-env`), so trying things there never touches real data.
+| Environment | Branch                 | Used for                                    |
+| ----------- | ---------------------- | ------------------------------------------- |
+| Local       | A developer's computer | Building and testing                        |
+| Dev         | `develop`              | Every finished story lands here first       |
+| QA          | `qa`                   | Testing (manual test cases, nightly tests)  |
+| Staging     | `staging`              | Last check of a release before it goes live |
+| Production  | `main`                 | The real app                                |
 
-Until Google and email sign-in are set up, the test env has a **Try the demo**
+A change moves Dev → QA → Staging → Production, one pull request at a time.
+Each environment uses its own Neon database branch (`dev`, `qa`, `staging`,
+`main`), so testing never touches real data. Pull request previews still get
+their own link and use the Dev database. Before DB-184 there was one "test
+env" (a preview per pull request on the Neon branch `test-env`); that branch
+is now `dev`.
+
+Until Google and email sign-in are set up, Dev, QA and Staging have a **Try the demo**
 button on the sign-in screen (DB-46). It signs in as one shared demo person
 with sample tickets. It needs `DEMO_SIGNIN=true` and only works on a Vercel
 preview, so it can never appear in production. Each deploy runs the database
