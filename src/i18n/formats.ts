@@ -129,9 +129,12 @@ export function formatDuration(minutes: number, locale?: string): string {
     .DurationFormat;
   if (DurationFormat) {
     try {
-      return new DurationFormat(locale, { style: "narrow" }).format(
+      const text = new DurationFormat(locale, { style: "narrow" }).format(
         hours === 0 ? { minutes: mins } : mins === 0 ? { hours } : { hours, minutes: mins },
       );
+      // DurationFormat leaves out zero units, so 0 minutes comes back empty
+      // (DB-257). Use the plain units below for that case.
+      if (text.trim()) return text;
     } catch {
       // Fall through to the units below.
     }
