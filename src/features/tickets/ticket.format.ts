@@ -8,6 +8,7 @@ import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
 } from "./ticket.types";
+import { parseRepeat } from "./repeat";
 
 const isStatus = (v: string | null): v is TicketStatus =>
   (TICKET_STATUSES as readonly (string | null)[]).includes(v);
@@ -143,6 +144,11 @@ export function describeEvent(
         from: formatDuration(Number(e.fromValue), locale),
         to: formatDuration(Number(e.toValue), locale),
       });
+    case "REPEAT_CHANGED":
+      if (!e.toValue) return t("tickets.history.REPEAT_STOPPED");
+      if (!e.fromValue)
+        return t("tickets.history.REPEAT_SET", { to: repeatLabel(e.toValue, t, locale) });
+      return t("tickets.history.REPEAT_CHANGED", { to: repeatLabel(e.toValue, t, locale) });
     case "DUE_DATE_CHANGED":
       if (!e.toValue)
         return t("tickets.history.DUE_REMOVED", { from: dayText(e.fromValue, t, locale) });
@@ -167,4 +173,36 @@ export function timeAgo(iso: string, t: T, now: Date = new Date(), locale?: stri
 /** "Moved 3×" for tickets pushed to a later day at least once. */
 export function movedLabel(ticket: Pick<TicketDto, "rescheduleCount">, t: T): string | null {
   return ticket.rescheduleCount > 0 ? t("tickets.moved", { count: ticket.rescheduleCount }) : null;
+}
+
+/** Weekday name in the reader's language; 0 = Sunday. Jan 4 2026 was a Sunday. */
+function weekdayName(weekday: number, locale?: string): string {
+  return new Date(Date.UTC(2026, 0, 4 + weekday)).toLocaleDateString(locale, {
+    weekday: "long",
+    timeZone: "UTC",
+  });
+}
+
+/**
+ * How a repeat rule reads: "Every day", "Every Monday and Wednesday",
+ * "Every month on day 15". Unknown text reads as "Repeats".
+ */
+export function repeatLabel(text: string | null, t: T, locale?: string): string {
+  const rule = parseRepeat(text);
+  if (!rule) return text ? t("tickets.repeat.chip") : t("tickets.repeat.none");
+  switch (rule.kind) {
+    case "DAILY":
+    case "WEEKDAYS":
+      return t(`tickets.repeat.${rule.kind}`);
+    case "WEEKLY": {
+      // Monday first, Sunday last, as people say it.
+      const ordered = [...rule.days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+      const days = new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(
+        ordered.map((d) => weekdayName(d, locale)),
+      );
+      return t("tickets.repeat.WEEKLY", { days });
+    }
+    case "MONTHLY":
+      return t("tickets.repeat.MONTHLY", { day: rule.day });
+  }
 }

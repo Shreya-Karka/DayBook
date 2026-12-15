@@ -23,8 +23,11 @@ import {
   Field,
   inputClass,
   PriorityPicker,
+  RepeatSelect,
   StatusPicker,
 } from "./TicketFields";
+import { RepeatChip } from "./RepeatChip";
+import { toDayKey } from "@/lib/dates";
 
 /**
  * The side panel for one ticket. Every field saves the moment it changes;
@@ -178,6 +181,7 @@ function PanelBody({
         <span className="text-faint font-mono text-xs">{ticket.key}</span>
         <PriorityPill priority={ticket.priority} />
         <DueChip ticket={ticket} />
+        <RepeatChip ticket={ticket} />
         {movedLabel(ticket, t) && (
           <span
             className="bg-high-soft text-high inline-flex h-6 items-center rounded-full px-2 text-xs font-medium"
@@ -241,6 +245,26 @@ function PanelBody({
             />
           </Field>
         </div>
+        <Field label={t("tickets.fields.repeat")} htmlFor="panel-repeat">
+          <RepeatSelect
+            id="panel-repeat"
+            value={ticket.repeat}
+            anchorDay={
+              ticket.scheduledStart
+                ? toDayKey(new Date(ticket.scheduledStart))
+                : (ticket.dueDate ?? toDayKey(new Date()))
+            }
+            onChange={(repeat) => onChange({ repeat })}
+          />
+          {ticket.repeat && (
+            <p className="text-faint text-xs">
+              {t("tickets.repeat.nextNote")}
+              {ticket.repeat.startsWith("MONTHLY:") &&
+                Number(ticket.repeat.slice(8)) > 28 &&
+                ` ${t("tickets.repeat.monthEndNote")}`}
+            </p>
+          )}
+        </Field>
         <Field label={t("tickets.fields.whenToDo")}>
           <TicketSuggestions
             ticket={ticket}

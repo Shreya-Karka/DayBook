@@ -17,5 +17,12 @@ if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 /** A client or an open transaction. Repositories accept either. */
 export type Db = Pick<
   PrismaClient,
-  "ticket" | "note" | "ticketEvent" | "workspace" | "workspaceMember" | "user" | "account"
+  | "ticket"
+  | "note"
+  | "ticketEvent"
+  | "workspace"
+  | "workspaceMember"
+  | "user"
+  | "account"
+  | "$queryRaw"
 >;

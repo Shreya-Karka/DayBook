@@ -160,6 +160,12 @@ model Ticket {
   // A follow-up ticket points at the ticket it came from.
   parentId String?
 
+  // Repeating tickets (DB-199): the rule as text, like DAILY or WEEKLY:1,3.
+  repeat     String?
+  // The ticket this one was copied from when that one was marked Done.
+  // Unique, so one ticket can only ever make one next copy.
+  repeatOfId String? @unique
+
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -167,6 +173,8 @@ model Ticket {
   workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   parent    Ticket?       @relation("FollowUps", fields: [parentId], references: [id], onDelete: SetNull)
   followUps Ticket[]      @relation("FollowUps")
+  repeatOf  Ticket?       @relation("RepeatSeries", fields: [repeatOfId], references: [id], onDelete: SetNull)
+  nextCopy  Ticket?       @relation("RepeatSeries")
   createdBy User          @relation("TicketCreator", fields: [createdById], references: [id])
   notes     Note[]
   events    TicketEvent[]
@@ -204,6 +212,7 @@ enum TicketEventType {
   UNSCHEDULED
   DURATION_CHANGED
   DUE_DATE_CHANGED
+  REPEAT_CHANGED
 }
 
 // Append-only history: who changed what and when. This is how the app can

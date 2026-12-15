@@ -33,6 +33,7 @@ export function toTicketDto(row: TicketRow): TicketDto {
     rescheduleCount: row.rescheduleCount,
     completedAt: row.completedAt?.toISOString() ?? null,
     parentId: row.parentId,
+    repeat: row.repeat,
     noteCount: row._count.notes,
     followUpCount: row.followUps.length,
     followUpDoneCount: row.followUps.filter((f) => f.status === "DONE").length,

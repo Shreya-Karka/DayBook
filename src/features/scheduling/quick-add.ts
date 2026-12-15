@@ -18,7 +18,12 @@ export interface QuickAddResult {
   day?: Date; // local midnight of the chosen day
   timeMin?: number; // minutes after midnight
   durationMinutes?: number;
+  /** A repeat rule (see tickets/repeat.ts): "every Monday" -> WEEKLY:1. */
+  repeat?: string;
 }
+
+/** What a repeat phrase asked for, before its day is known. */
+type RepeatAsk = "DAILY" | "WEEKDAYS" | "WEEKLY" | "MONTHLY" | { weekday: number };
 
 const PRIORITY_WORDS: Record<string, TicketPriority> = {
   p1: "URGENT",
@@ -116,6 +121,7 @@ export function parseQuickAdd(input: string, now: Date): QuickAddResult {
   const words = input.trim().split(/\s+/).filter(Boolean);
   const keep: string[] = [];
   const result: QuickAddResult = { title: "" };
+  let repeatAsk: RepeatAsk | undefined;
 
   for (let i = 0; i < words.length; i++) {
     const word = words[i]!;
@@ -125,6 +131,30 @@ export function parseQuickAdd(input: string, now: Date): QuickAddResult {
     // A connector like "at" or "for" is dropped only if the next word is understood.
     if (CONNECTORS.has(lower) && next && recognises(next, words[i + 2])) continue;
 
+    // Repeat words: daily, weekdays, weekly, monthly, every day, every
+    // weekday, every Monday, every week, every month (DB-199).
+    if (!repeatAsk) {
+      // A lone word like "weekly" counts only after the title has started,
+      // so "Weekly report" stays a title.
+      const single = REPEAT_WORDS[lower];
+      if (single && keep.length > 0) {
+        repeatAsk = single;
+        continue;
+      }
+      if (lower === "every" && next) {
+        const after = EVERY_WORDS[next];
+        if (after) {
+          repeatAsk = after;
+          i++;
+          continue;
+        }
+        if (weekdayIndex(next) >= 0) {
+          repeatAsk = { weekday: weekdayIndex(next) };
+          i++;
+          continue;
+        }
+      }
+    }
     if (PRIORITY_WORDS[lower] && !result.priority) {
       result.priority = PRIORITY_WORDS[lower];
       continue;
@@ -179,8 +209,57 @@ export function parseQuickAdd(input: string, now: Date): QuickAddResult {
     keep.push(word);
   }
 
+  if (repeatAsk) applyRepeat(result, repeatAsk, today);
   result.title = keep.join(" ").trim() || input.trim();
   return result;
+}
+
+const REPEAT_WORDS: Record<string, RepeatAsk> = {
+  daily: "DAILY",
+  weekdays: "WEEKDAYS",
+  weekly: "WEEKLY",
+  monthly: "MONTHLY",
+};
+const EVERY_WORDS: Record<string, RepeatAsk> = {
+  day: "DAILY",
+  weekday: "WEEKDAYS",
+  week: "WEEKLY",
+  month: "MONTHLY",
+};
+
+/**
+ * Turns the repeat phrase into a rule and makes sure the first ticket lands
+ * on a day the rule allows: "every Friday" with no day means the coming
+ * Friday, "weekly" repeats on the weekday of the day given (or today).
+ */
+function applyRepeat(result: QuickAddResult, ask: RepeatAsk, today: Date): void {
+  if (typeof ask === "object") {
+    result.repeat = `WEEKLY:${ask.weekday}`;
+    if (!result.day || result.day.getDay() !== ask.weekday) {
+      result.day = upcomingWeekday(result.day ?? today, ask.weekday, false);
+    }
+    return;
+  }
+  const day = result.day ?? today;
+  switch (ask) {
+    case "DAILY":
+      result.repeat = "DAILY";
+      break;
+    case "WEEKDAYS": {
+      result.repeat = "WEEKDAYS";
+      const weekday = day.getDay();
+      if (weekday === 6) result.day = addDays(day, 2);
+      else if (weekday === 0) result.day = addDays(day, 1);
+      break;
+    }
+    case "WEEKLY":
+      result.repeat = `WEEKLY:${day.getDay()}`;
+      break;
+    case "MONTHLY":
+      result.repeat = `MONTHLY:${day.getDate()}`;
+      break;
+  }
+  if (!result.day && result.repeat) result.day = day;
 }
 
 function recognises(word: string, after?: string): boolean {
@@ -216,6 +295,7 @@ export interface QuickAddTicketInput {
   /** Only when the text gave a time. */
   scheduledStart?: string;
   durationMinutes?: number;
+  repeat?: string;
 }
 
 /**
@@ -232,5 +312,6 @@ export function toTicketInput(r: QuickAddResult, now: Date): QuickAddTicketInput
     ...(day && { dueDate: toDayKey(day) }),
     ...(start && { scheduledStart: start.toISOString() }),
     ...(r.durationMinutes !== undefined && { durationMinutes: r.durationMinutes }),
+    ...(r.repeat && { repeat: r.repeat }),
   };
 }

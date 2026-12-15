@@ -93,6 +93,23 @@ export async function findUserTimeZone(userId: string, db: Db = prisma): Promise
   return user?.timeZone ?? "UTC";
 }
 
+/**
+ * Holds the ticket's row until the transaction ends, so two requests that
+ * mark it Done at the same moment run one after the other.
+ */
+export async function lockTicket(ticketId: string, db: Db): Promise<void> {
+  await db.$queryRaw`SELECT id FROM "Ticket" WHERE id = ${ticketId} FOR UPDATE`;
+}
+
+/** True when this ticket already made its next repeating copy, even a deleted one. */
+export async function hasRepeatCopy(ticketId: string, db: Db): Promise<boolean> {
+  const copy = await db.ticket.findUnique({
+    where: { repeatOfId: ticketId },
+    select: { id: true },
+  });
+  return copy !== null;
+}
+
 export function insertTicket(data: Prisma.TicketUncheckedCreateInput, db: Db): Promise<TicketRow> {
   return db.ticket.create({ data, include: listInclude });
 }

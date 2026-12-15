@@ -178,7 +178,10 @@
       "DURATION_CHANGED": "Changed the estimate from {from} to {to}",
       "DUE_REMOVED": "Removed the due date (was {from})",
       "DUE_SET": "Set the due date to {to}",
-      "DUE_CHANGED": "Changed the due date from {from} to {to}"
+      "DUE_CHANGED": "Changed the due date from {from} to {to}",
+      "REPEAT_SET": "Set it to repeat: {to}",
+      "REPEAT_CHANGED": "Changed how it repeats: {to}",
+      "REPEAT_STOPPED": "Stopped it repeating"
     },
     "ago": {
       "now": "just now",
@@ -215,7 +218,8 @@
       "details": "Details",
       "linked": "Linked work",
       "notes": "Notes",
-      "history": "History"
+      "history": "History",
+      "repeat": "Repeats"
     },
     "list": {
       "title": "Tickets",
@@ -279,6 +283,19 @@
       "adding": "Adding…",
       "add": "Add follow-up",
       "added": "Added follow-up {key}"
+    },
+    "repeat": {
+      "none": "Doesn't repeat",
+      "chip": "Repeats",
+      "DAILY": "Every day",
+      "WEEKDAYS": "Every weekday",
+      "WEEKLY": "Every {days}",
+      "MONTHLY": "Every month on day {day}",
+      "monthEndNote": "In shorter months it comes on the last day.",
+      "nextNote": "When you mark it Done, the next one is added for you.",
+      "stop": "Stop repeating",
+      "stopped": "It won't repeat any more.",
+      "nextAdded": "Done. The next one is on your list."
     }
   },
   "dates": {
