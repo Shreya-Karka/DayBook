@@ -36,7 +36,8 @@
       "settings": "Ajustes",
       "signIn": "Iniciar sesión",
       "checkEmail": "Revisa tu correo",
-      "review": "Resumen semanal"
+      "review": "Resumen semanal",
+      "insights": "Estadísticas"
     }
   },
   "common": {
@@ -655,6 +656,11 @@
     "summary": {
       "heading": "Semana del {week}",
       "hours": "Trabajo planificado: {planned}. Reuniones: {meetings}."
+    },
+    "views": {
+      "label": "Vistas del resumen",
+      "week": "Semana",
+      "insights": "Estadísticas"
     }
   },
   "legal": {
@@ -735,6 +741,31 @@
         }
       }
     }
+  },
+  "insights": {
+    "title": "Estadísticas",
+    "intro": "En qué se fue tu tiempo planificado, junto a la semana anterior.",
+    "planned": "Planificado",
+    "done": "Hecho",
+    "movedOften": "Movido 2 veces o más",
+    "doneOf": "{percent}% de lo planificado",
+    "upOnLastWeek": "Un {percent}% más que la semana pasada",
+    "downOnLastWeek": "Un {percent}% menos que la semana pasada",
+    "sameAsLastWeek": "Igual que la semana pasada",
+    "noLastWeek": "Nada que comparar con la semana pasada",
+    "plannedVsDone": "Planificado y hecho",
+    "thisWeek": "Esta semana",
+    "lastWeek": "Semana pasada",
+    "weekOf": "Semana del {week}",
+    "doneOfPlanned": "{done} hecho de {planned}",
+    "byPriority": "En qué se fue el tiempo planificado",
+    "byPriorityNote": "Dividido por urgencia.",
+    "nothingPlanned": "No se planificó nada esta semana.",
+    "mostMoved": "Lo más movido",
+    "mostMovedHint": "El trabajo que se sigue moviendo puede ser demasiado grande o ya no hacer falta. Piensa en dividirlo o descartarlo.",
+    "noneMoved": "Nada se movió dos veces. Tus planes se cumplen.",
+    "failed": "No se pudieron cargar las estadísticas. Inténtalo de nuevo en un momento.",
+    "loading": "Cargando estadísticas"
   },
   "pwa": {
     "offline": "Estás sin conexión. Los cambios no se guardarán hasta que vuelvas a estar en línea.",

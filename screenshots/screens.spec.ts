@@ -20,6 +20,7 @@ const APP_SCREENS = [
   { name: "12-calendar", path: "/calendar" },
   { name: "13-tickets", path: "/tickets" },
   { name: "14-review", path: "/review" },
+  { name: "16-insights", path: "/review/insights" },
   { name: "15-settings", path: "/settings" },
 ];
 

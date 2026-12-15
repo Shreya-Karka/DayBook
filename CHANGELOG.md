@@ -17,6 +17,10 @@ a minor bump (0.1 to 0.2) can change behaviour.
   connection drops, pages show a clear "You're offline" message and the app
   shows a banner. The service worker keeps only built files and icons,
   never pages or ticket data, and signing out clears its cache.
+- Insights (DB-226), next to the weekly review: planned hours against the
+  part that got done, for the chosen week and the week before, planned time
+  split by urgency, and the tickets moved twice or more, so they can be
+  split or dropped. Planned hours match the weekly review.
 
 ### Changed
 

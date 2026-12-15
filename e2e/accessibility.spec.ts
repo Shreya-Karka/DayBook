@@ -92,6 +92,17 @@ for (const size of sizes) {
           });
         }
 
+        test("Insights", async ({ page }) => {
+          await openScreen(page, "Review");
+          await page
+            .getByRole("navigation", { name: "Review views" })
+            .getByRole("link", { name: "Insights" })
+            .click();
+          await expect(page.getByRole("heading", { level: 1, name: "Insights" })).toBeVisible();
+          await expect(page.getByRole("heading", { name: "Planned and done" })).toBeVisible();
+          expect(await blockingProblems(page)).toEqual([]);
+        });
+
         test("ticket panel", async ({ page }) => {
           await openScreen(page, "Tickets");
           await page.getByText("Try moving this ticket to Doing").first().click();

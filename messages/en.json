@@ -36,7 +36,8 @@
       "settings": "Settings",
       "signIn": "Sign in",
       "checkEmail": "Check your email",
-      "review": "Weekly review"
+      "review": "Weekly review",
+      "insights": "Insights"
     }
   },
   "common": {
@@ -655,6 +656,11 @@
     "summary": {
       "heading": "Week of {week}",
       "hours": "Planned work: {planned}. Meetings: {meetings}."
+    },
+    "views": {
+      "label": "Review views",
+      "week": "Week",
+      "insights": "Insights"
     }
   },
   "legal": {
@@ -735,6 +741,31 @@
         }
       }
     }
+  },
+  "insights": {
+    "title": "Insights",
+    "intro": "Where your planned time went, next to the week before.",
+    "planned": "Planned",
+    "done": "Done",
+    "movedOften": "Moved twice or more",
+    "doneOf": "{percent}% of planned",
+    "upOnLastWeek": "Up {percent}% on last week",
+    "downOnLastWeek": "Down {percent}% on last week",
+    "sameAsLastWeek": "Same as last week",
+    "noLastWeek": "Nothing to compare with last week",
+    "plannedVsDone": "Planned and done",
+    "thisWeek": "This week",
+    "lastWeek": "Last week",
+    "weekOf": "Week of {week}",
+    "doneOfPlanned": "{done} done of {planned}",
+    "byPriority": "Where planned time went",
+    "byPriorityNote": "Split by urgency.",
+    "nothingPlanned": "Nothing was planned this week.",
+    "mostMoved": "Most moved",
+    "mostMovedHint": "Work that keeps moving may be too big or no longer needed. Think about splitting it or dropping it.",
+    "noneMoved": "Nothing moved twice. Your plans are holding.",
+    "failed": "Couldn't load insights. Try again in a moment.",
+    "loading": "Loading insights"
   },
   "pwa": {
     "offline": "You're offline. Changes won't save until you're back online.",
