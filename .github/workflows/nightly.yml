@@ -1,0 +1,140 @@
+# Nightly test run (DB-144): every test, every night, even on days nobody
+# opens a pull request. Also runs by hand (Actions > Nightly tests > Run
+# workflow) and on pull requests that change the browser tests themselves.
+#
+# Nothing secret lives in this file. The optional test env run reads:
+#   - repository variable TEST_ENV_URL (the test env address)
+#   - repository secret VERCEL_AUTOMATION_BYPASS_SECRET (only if Vercel
+#     deployment protection is on for previews)
+name: Nightly tests
+
+on:
+  schedule:
+    # 08:00 UTC = 2 AM in Chicago in winter (3 AM in summer). GitHub may
+    # start scheduled runs a few minutes late when it is busy.
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "e2e/**"
+      - "playwright.config.ts"
+      - ".github/workflows/nightly.yml"
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    name: All tests on a fresh build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    # A throwaway database, the same as the pull request checks use.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: daybook
+          POSTGRES_PASSWORD: daybook
+          POSTGRES_DB: daybook_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U daybook"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://daybook:daybook@localhost:5432/daybook_test
+      DIRECT_URL: postgresql://daybook:daybook@localhost:5432/daybook_test
+      AUTH_SECRET: ci-only-not-a-real-secret
+      AUTH_TRUST_HOST: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Switch the demo sign-in on for this throwaway build only, so the
+      # browser tests can walk the real journey. Production never has these.
+      DEMO_SIGNIN: "true"
+      VERCEL_ENV: preview
+      E2E_DEMO: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Database migrations
+        run: npx prisma migrate deploy
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Integration tests
+        run: npm run test:int
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install the browser for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run test:e2e
+
+      - name: Save the Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-local
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  test-env:
+    name: Browser tests on the test env
+    # Runs only once the test env address is saved as a repository variable.
+    if: ${{ vars.TEST_ENV_URL != '' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      E2E_BASE_URL: ${{ vars.TEST_ENV_URL }}
+      E2E_DEMO: "true"
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install the browser for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run test:e2e
+
+      - name: Save the Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-test-env
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore

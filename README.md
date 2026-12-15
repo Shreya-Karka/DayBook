@@ -31,10 +31,30 @@ The step-by-step guide for every account and key is the Confluence page
 | `npm run lint`       | ESLint only                                                               |
 | `npm test`           | Unit tests (Vitest)                                                       |
 | `npm run test:int`   | Integration tests on a real database (needs `DATABASE_URL`)               |
-| `npm run test:e2e`   | Browser tests (Playwright)                                                |
+| `npm run test:e2e`   | Browser tests (Playwright); build first with `npm run build`              |
 | `npm run build`      | Production build                                                          |
 | `npm run db:migrate` | Apply database changes locally                                            |
 | `npm run db:studio`  | Browse the database                                                       |
+
+## Nightly tests
+
+Every night at 2 AM Chicago time (3 AM in summer), GitHub Actions runs every
+test on a fresh build: unit tests, integration tests on a throwaway database,
+and the Playwright browser tests in `e2e/`. See
+`.github/workflows/nightly.yml`. You can also start it by hand: **Actions >
+Nightly tests > Run workflow**.
+
+- **A failed run** shows a red cross on the Actions tab, and GitHub emails the
+  person who last changed the schedule.
+- **Reports:** open the run, scroll to **Artifacts**, download
+  `playwright-report-local`, unzip it and open `playwright-report/index.html`.
+  A failed test also has a trace in `test-results/`; open it at
+  [trace.playwright.dev](https://trace.playwright.dev).
+- **Test env:** to also test the test env each night, save its address as the
+  repository variable `TEST_ENV_URL`. If Vercel asks visitors to log in to
+  previews, also save Vercel's "Protection Bypass for Automation" value as the
+  repository secret `VERCEL_AUTOMATION_BYPASS_SECRET`. Until then that job is
+  skipped.
 
 ## How the code is organised
 

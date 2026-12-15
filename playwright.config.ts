@@ -1,21 +1,45 @@
 import { defineConfig, devices } from "@playwright/test";
 
+/**
+ * Browser tests (DB-144). Two ways to run them:
+ *
+ * 1. Local build (default): Playwright starts `next start` on PORT and tests
+ *    it. This is what `npm run test:e2e` does on a laptop and in CI.
+ * 2. A deployed site: set E2E_BASE_URL (for example the test env) and
+ *    Playwright tests that address instead, without starting a server.
+ *    If the site is behind Vercel's deployment protection, also set
+ *    VERCEL_AUTOMATION_BYPASS_SECRET; it is sent as a header, never logged.
+ *
+ * E2E_DEMO=true turns on the "Try the demo" journey, which needs a site where
+ * the demo sign-in is switched on (the test env, or the nightly local build).
+ */
 const PORT = Number(process.env.PORT ?? 3100);
+const remoteUrl = process.env.E2E_BASE_URL?.replace(/\/$/, "");
+const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
-// The smoke test runs against a production build (`next start`), so it checks
-// what Vercel would actually serve. It needs no database: it only visits
-// public pages and checks that protected routes refuse anonymous visitors.
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: `npx next start -p ${PORT}`,
-    url: `http://localhost:${PORT}/api/health`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+  // In CI: annotations on the run page, plus an HTML report saved as a download.
+  reporter: process.env.CI
+    ? [["github"], ["list"], ["html", { open: "never" }]]
+    : [["list"], ["html", { open: "on-failure" }]],
+  use: {
+    baseURL: remoteUrl ?? `http://localhost:${PORT}`,
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    extraHTTPHeaders: bypass
+      ? { "x-vercel-protection-bypass": bypass, "x-vercel-set-bypass-cookie": "true" }
+      : undefined,
   },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: remoteUrl
+    ? undefined
+    : {
+        command: `npx next start -p ${PORT}`,
+        url: `http://localhost:${PORT}/api/health`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+      },
 });
