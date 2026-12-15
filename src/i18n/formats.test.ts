@@ -90,4 +90,23 @@ describe("lengths of time (DB-162)", () => {
   it("uses the language's own units", () => {
     expect(formatDuration(45, "de-DE")).toMatch(/^45\s?min/i);
   });
+
+  it("still says 0m when the browser's formatter drops zero units (DB-257)", () => {
+    const intl = Intl as unknown as { DurationFormat?: unknown };
+    const original = intl.DurationFormat;
+    // Like Chrome: units that are zero are left out, so 0 minutes is "".
+    intl.DurationFormat = class {
+      format(d: { hours?: number; minutes?: number }) {
+        return [d.hours ? `${d.hours}h` : "", d.minutes ? `${d.minutes}m` : ""]
+          .filter(Boolean)
+          .join(" ");
+      }
+    };
+    try {
+      expect(formatDuration(0, "en")).toBe("0m");
+      expect(formatDuration(90, "en")).toBe("1h 30m");
+    } finally {
+      intl.DurationFormat = original;
+    }
+  });
 });

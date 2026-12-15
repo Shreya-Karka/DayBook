@@ -22,6 +22,8 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ### Fixed
 
+- Today's planned-time bar said "of 8h planned" with the amount missing when
+  nothing was planned; it now says "0m of 8h planned" (DB-257).
 - The sign-in page's Terms and Privacy Policy words now link to those pages
   (DB-231), and the line shows on every sign-in screen.
 - The sample day on the home page shows today's date in the visitor's
