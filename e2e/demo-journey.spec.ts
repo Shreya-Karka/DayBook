@@ -18,13 +18,28 @@ test.describe("demo journey", () => {
     await expect(page).toHaveURL(/\/app\/[^/]+$/);
   });
 
-  test("signing in to the demo opens the ticket list with sample work", async ({ page }) => {
-    await expect(page.getByText("Try moving this ticket to Doing")).toBeVisible();
+  test("signing in to the demo opens Today", async ({ page }) => {
+    await expect(
+      page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening)/ }),
+    ).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Add work" })).toBeVisible();
+    // The demo account is shared on the test env, so check the panels, not their contents.
+    await expect(page.getByRole("region", { name: "Needs a time" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Needs a decision" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Your week" })).toBeVisible();
+  });
+
+  test("the Tickets tab lists every open ticket", async ({ page }) => {
+    await page.getByRole("link", { name: "Tickets" }).click();
+    await expect(page).toHaveURL(/\/app\/[^/]+\/tickets$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Tickets" })).toBeVisible();
+    await expect(page.getByText("Try moving this ticket to Doing")).toBeVisible();
   });
 
   test("quick add puts a new ticket on the list", async ({ page }) => {
     test.skip(isRemote, "Writes data, so it runs only against the local build.");
+    await page.getByRole("link", { name: "Tickets" }).click();
+    await expect(page).toHaveURL(/\/tickets$/);
     const title = `Nightly check ${Date.now()}`;
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(title);

@@ -1,4 +1,4 @@
-import type { CalendarStatus } from "@/features/calendar/calendar.types";
+import type { BusyBlockDto, CalendarStatus } from "@/features/calendar/calendar.types";
 import type { TicketDto, TicketPriority } from "@/features/tickets/ticket.types";
 import type { NoSlotReason } from "./suggest";
 
@@ -73,3 +73,17 @@ export interface DayLoadsDto {
 }
 
 export const dayLoadsKey = "/api/me/day-loads";
+
+/** What the Today screen gets from the server (DB-33). */
+export interface TodayDto {
+  /** Today as YYYY-MM-DD in the person's time zone. */
+  day: string;
+  timeZone: string;
+  calendar: CalendarStatus;
+  /** Busy times from the calendar that touch today, earliest first. No titles: free/busy only. */
+  meetings: BusyBlockDto[];
+  /** Today and the next six days. */
+  week: DayLoadDto[];
+}
+
+export const todayKey = "/api/me/today";

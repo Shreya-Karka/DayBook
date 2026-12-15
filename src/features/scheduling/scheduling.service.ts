@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/server/db/prisma";
 import { DAY_MS, MINUTE } from "@/lib/dates";
-import { dayInZone } from "@/lib/zoned-time";
+import { addDayKey, dayInZone, zonedTime } from "@/lib/zoned-time";
 import { NotFoundError } from "@/server/http/errors";
 import { getBusy } from "@/features/calendar/calendar.service";
 import type { CalendarStatus } from "@/features/calendar/calendar.types";
@@ -22,6 +22,7 @@ import type {
   PlanPreviewDto,
   PlanResultDto,
   SuggestionsDto,
+  TodayDto,
 } from "./scheduling.types";
 import * as repo from "./scheduling.repository";
 
@@ -38,6 +39,8 @@ interface BusyContext {
   settings: UserSettingsDto;
   hours: SuggestHours;
   busy: Interval[];
+  /** Only the calendar's busy times, for screens that draw meetings. */
+  meetings: Interval[];
   calendar: CalendarStatus;
 }
 
@@ -49,15 +52,20 @@ async function busyContext(
 ): Promise<BusyContext> {
   const settings = await getSettings(userId);
   // Look a day back too, so work that started yesterday evening and runs
-  // into today still counts as busy.
+  // into today still counts as busy, and this morning's meetings still
+  // count towards today.
   const from = new Date(now.getTime() - DAY_MS);
   const to = new Date(now.getTime() + (horizonDays + 1) * DAY_MS);
 
   const [planned, calendar] = await Promise.all([
     repo.findPlannedWork(userId, from, to, exceptTicketId),
-    getBusy(userId, { from: now.toISOString(), to: to.toISOString() }),
+    getBusy(userId, { from: from.toISOString(), to: to.toISOString() }),
   ]);
 
+  const meetings: Interval[] = calendar.busy.map((b) => ({
+    start: new Date(b.start),
+    end: new Date(b.end),
+  }));
   const busy: Interval[] = [
     ...planned.flatMap((t) =>
       t.scheduledStart
@@ -69,7 +77,7 @@ async function busyContext(
           ]
         : [],
     ),
-    ...calendar.busy.map((b) => ({ start: new Date(b.start), end: new Date(b.end) })),
+    ...meetings,
   ];
 
   return {
@@ -82,6 +90,7 @@ async function busyContext(
       lunchEndMin: settings.lunchEndMin,
     },
     busy,
+    meetings,
     calendar: calendar.status,
   };
 }
@@ -102,6 +111,31 @@ export async function getDayLoads(userId: string, now: Date = new Date()): Promi
     }),
     calendar: ctx.calendar,
     timeZone: ctx.settings.timeZone,
+  };
+}
+
+/**
+ * What the Today screen needs from the server (DB-33): the person's day in
+ * their own time zone, today's meetings and how full the next seven days
+ * are. Tickets come from the workspace's ticket list, which the screen
+ * already has, so edits there show on Today at once.
+ */
+export async function getToday(userId: string, now: Date = new Date()): Promise<TodayDto> {
+  const ctx = await busyContext(userId, now, DAY_LOAD_DAYS);
+  const timeZone = ctx.settings.timeZone;
+  const day = dayInZone(now, timeZone);
+  const dayStart = zonedTime(day, 0, timeZone).getTime();
+  const dayEnd = zonedTime(addDayKey(day, 1), 0, timeZone).getTime();
+
+  return {
+    day,
+    timeZone,
+    calendar: ctx.calendar,
+    meetings: ctx.meetings
+      .filter((m) => m.end.getTime() > dayStart && m.start.getTime() < dayEnd)
+      .sort((a, b) => a.start.getTime() - b.start.getTime())
+      .map((m) => ({ start: m.start.toISOString(), end: m.end.toISOString() })),
+    week: dayLoads({ now, timeZone, hours: ctx.hours, busy: ctx.busy, days: DAY_LOAD_DAYS }),
   };
 }
 

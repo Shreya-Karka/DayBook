@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { TicketList } from "@/features/tickets/components/TicketList";
+import { auth } from "@/server/auth/auth";
+import { TodayScreen } from "@/features/today/components/TodayScreen";
 
-export const metadata: Metadata = { title: "Tickets" };
+export const metadata: Metadata = { title: "Today" };
 
 /**
- * The workspace home: the ticket list. The layout has already checked that
- * the signed-in person belongs to this workspace. Today, Board and Calendar
- * come in Sprint 3.
+ * The workspace home: the Today screen (DB-33). The layout has already
+ * checked that the signed-in person belongs to this workspace. The ticket
+ * list lives at /app/[workspaceId]/tickets.
  */
 export default async function WorkspaceHomePage({
   params,
 }: {
   params: Promise<{ workspaceId: string }>;
 }) {
-  const { workspaceId } = await params;
-  return <TicketList workspaceId={workspaceId} />;
+  const [{ workspaceId }, session] = await Promise.all([params, auth()]);
+  return <TodayScreen workspaceId={workspaceId} userName={session?.user?.name ?? null} />;
 }
