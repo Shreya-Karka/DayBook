@@ -121,7 +121,7 @@ export function WorkspaceSwitcher({
                     placeholder="Name, like Side project"
                     maxLength={60}
                     aria-label="New workspace name"
-                    className="border-line bg-surface-2 focus:border-accent h-11 min-w-0 sm:h-10 flex-1 rounded-xl border px-3 text-sm outline-none"
+                    className="border-line bg-surface-2 focus:border-accent focus:ring-accent h-11 min-w-0 sm:h-10 flex-1 rounded-xl border px-3 text-sm outline-none focus:ring-2"
                   />
                   <button
                     type="submit"

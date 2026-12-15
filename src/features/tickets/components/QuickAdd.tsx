@@ -88,7 +88,7 @@ export function QuickAdd({
   if (draft?.durationMinutes) chips.push({ label: formatDuration(draft.durationMinutes) });
 
   return (
-    <div className="border-line bg-surface shadow-card focus-within:border-accent rounded-2xl border transition-colors">
+    <div className="border-line bg-surface shadow-card focus-within:border-accent focus-within:ring-accent rounded-2xl border transition-colors focus-within:ring-2">
       <div className="flex items-center gap-3 px-4">
         <Icon name="plus" className="text-faint shrink-0" />
         <input
