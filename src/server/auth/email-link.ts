@@ -32,40 +32,47 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
-/** The email itself: short, plain, one button. */
-export function buildSignInEmail(url: string) {
+/** The email's words, from "email" in messages/<lang>.json. */
+export type EmailWords = (
+  key: "subject" | "heading" | "linkIntro" | "expires" | "clickToSignIn" | "button" | "ignore",
+  values?: { minutes: number },
+) => string;
+
+/** The email itself: short, plain, one button, in the person's language. */
+export function buildSignInEmail(url: string, t: EmailWords, lang = "en") {
   const minutes = EMAIL_LINK_MAX_AGE / 60;
-  const subject = "Your Daybook sign-in link";
-  const text = [
-    "Sign in to Daybook with this link:",
-    url,
-    "",
-    `It works once and expires in ${minutes} minutes.`,
-    "If you didn't ask for this, you can ignore this email.",
-  ].join("\n");
+  const subject = t("subject");
+  const text = [t("linkIntro"), url, "", t("expires", { minutes }), t("ignore")].join("\n");
   const safeUrl = escapeHtml(url);
   const html = `<!doctype html>
-<html><body style="margin:0;padding:32px 16px;background:#f6f7f4;font-family:Inter,Arial,sans-serif;color:#151a17">
+<html lang="${lang}"><body style="margin:0;padding:32px 16px;background:#f6f7f4;font-family:Inter,Arial,sans-serif;color:#151a17">
   <table role="presentation" width="100%" style="max-width:440px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px">
     <tr><td>
-      <p style="margin:0 0 8px;font-size:20px;font-weight:700">Sign in to Daybook</p>
-      <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#5b625e">Click the button to sign in. It works once and expires in ${minutes} minutes.</p>
-      <a href="${safeUrl}" style="display:inline-block;background:#00695c;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:12px">Sign in to Daybook</a>
-      <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#5b625e">If you didn't ask for this, you can ignore this email.</p>
+      <p style="margin:0 0 8px;font-size:20px;font-weight:700">${escapeHtml(t("heading"))}</p>
+      <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#5b625e">${escapeHtml(t("clickToSignIn", { minutes }))}</p>
+      <a href="${safeUrl}" style="display:inline-block;background:#00695c;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:12px">${escapeHtml(t("button"))}</a>
+      <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#5b625e">${escapeHtml(t("ignore"))}</p>
     </td></tr>
   </table>
 </body></html>`;
   return { subject, text, html };
 }
 
-type SendParams = { to: string; url: string; from: string; apiKey: string };
+type SendParams = {
+  to: string;
+  url: string;
+  from: string;
+  apiKey: string;
+  t: EmailWords;
+  lang: string;
+};
 
 /** Sends the link through Resend's HTTP API. Throws if Resend says no. */
 export async function sendSignInEmail(
-  { to, url, from, apiKey }: SendParams,
+  { to, url, from, apiKey, t, lang }: SendParams,
   fetchImpl: typeof fetch = fetch,
 ) {
-  const { subject, text, html } = buildSignInEmail(url);
+  const { subject, text, html } = buildSignInEmail(url, t, lang);
   const res = await fetchImpl("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },

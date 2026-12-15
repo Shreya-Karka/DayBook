@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { IconButton } from "./Button";
 import { Icon } from "./Icon";
+import { useTranslations } from "next-intl";
 
 /** Centered modal. Closes on Escape or a click on the backdrop. */
 export function Dialog({
@@ -17,6 +18,7 @@ export function Dialog({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("common");
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -46,7 +48,7 @@ export function Dialog({
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 className="font-display text-xl font-bold">{title}</h2>
-              <IconButton aria-label="Close" size="sm" onClick={onClose}>
+              <IconButton aria-label={t("close")} size="sm" onClick={onClose}>
                 <Icon name="close" />
               </IconButton>
             </div>

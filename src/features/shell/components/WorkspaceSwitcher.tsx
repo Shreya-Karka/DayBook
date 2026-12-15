@@ -11,6 +11,7 @@ import { fetcher } from "@/lib/http-client";
 import { workspaceApi } from "@/features/workspaces/workspace.api";
 import type { WorkspaceDto } from "@/features/workspaces/workspace.types";
 import { useDismiss } from "../use-dismiss";
+import { useTranslations } from "next-intl";
 
 /** The workspace name in the top bar. Opens a list to switch, or add a new one. */
 export function WorkspaceSwitcher({
@@ -22,6 +23,7 @@ export function WorkspaceSwitcher({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useTranslations();
   const { data: workspaces = initial, mutate } = useSWR<WorkspaceDto[]>(
     "/api/workspaces",
     fetcher,
@@ -50,7 +52,7 @@ export function WorkspaceSwitcher({
       router.push(`/app/${ws.id}`);
     } catch (err) {
       toast({
-        message: err instanceof Error ? err.message : "Couldn't add the workspace.",
+        message: err instanceof Error && err.message ? err.message : t("shell.workspace.addFailed"),
         tone: "error",
       });
     } finally {
@@ -65,7 +67,7 @@ export function WorkspaceSwitcher({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`Workspace: ${current.name}. Switch workspace`}
+        aria-label={t("shell.workspace.switch", { name: current.name })}
         className="text-brand-ink flex h-11 max-w-48 items-center sm:h-10 gap-1.5 rounded-xl px-2.5 text-[15px] font-semibold transition hover:bg-white/10"
       >
         <span className="truncate">{current.name}</span>
@@ -83,7 +85,7 @@ export function WorkspaceSwitcher({
             className="border-line bg-surface text-ink shadow-card absolute top-12 left-0 z-50 w-72 rounded-2xl border p-2"
           >
             <p className="text-muted px-2 pt-1 pb-2 text-xs font-semibold tracking-wide uppercase">
-              Workspaces
+              {t("shell.workspace.heading")}
             </p>
             <ul className="max-h-72 overflow-y-auto">
               {workspaces.map((ws) => (
@@ -118,9 +120,9 @@ export function WorkspaceSwitcher({
                     autoFocus
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Name, like Side project"
+                    placeholder={t("shell.workspace.namePlaceholder")}
                     maxLength={60}
-                    aria-label="New workspace name"
+                    aria-label={t("shell.workspace.nameLabel")}
                     className="border-line bg-surface-2 focus:border-accent focus:ring-accent h-11 min-w-0 sm:h-10 flex-1 rounded-xl border px-3 text-sm outline-none focus:ring-2"
                   />
                   <button
@@ -128,7 +130,7 @@ export function WorkspaceSwitcher({
                     disabled={saving || !name.trim()}
                     className="bg-accent text-accent-ink h-11 rounded-xl sm:h-10 px-3 text-sm font-semibold disabled:opacity-50"
                   >
-                    Add
+                    {t("common.add")}
                   </button>
                 </form>
               ) : (
@@ -137,7 +139,7 @@ export function WorkspaceSwitcher({
                   onClick={() => setCreating(true)}
                   className="text-muted hover:bg-surface-2 hover:text-ink flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium transition"
                 >
-                  <Icon name="plus" size={16} /> New workspace
+                  <Icon name="plus" size={16} /> {t("shell.workspace.new")}
                 </button>
               )}
             </div>

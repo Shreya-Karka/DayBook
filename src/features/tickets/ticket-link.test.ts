@@ -5,6 +5,7 @@ import {
   parseTicketParam,
   withTicketParam,
 } from "./ticket-link";
+import { tEn } from "@/i18n/test-utils";
 
 describe("parseTicketParam", () => {
   it("reads the key from the address", () => {
@@ -81,7 +82,7 @@ describe("findTicketByKey", () => {
 
 describe("missingTicketMessage", () => {
   it("names the ticket and the likely reasons", () => {
-    expect(missingTicketMessage("WRK-9")).toBe(
+    expect(missingTicketMessage("WRK-9", tEn)).toBe(
       "Couldn't open WRK-9. It may have been deleted, finished more than two weeks ago, or be in another workspace.",
     );
   });

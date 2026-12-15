@@ -5,6 +5,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/server/db/prisma";
 import { saveGoogleTokens } from "@/features/calendar/calendar.repository";
 import { ensureDefaultWorkspace } from "@/features/workspaces/workspace.service";
+import { getLocale, getTranslations } from "next-intl/server";
 import { EMAIL_LINK_MAX_AGE, isEmailSignInEnabled, sendSignInEmail } from "./email-link";
 import { isGoogleSignInEnabled } from "./sign-in-options";
 
@@ -27,7 +28,11 @@ const providers = [
           from: process.env.AUTH_EMAIL_FROM ?? "Daybook <onboarding@resend.dev>",
           maxAge: EMAIL_LINK_MAX_AGE,
           async sendVerificationRequest({ identifier, url, provider }) {
+            // Written in the language of the page the person signed in from.
+            const [t, lang] = await Promise.all([getTranslations("email"), getLocale()]);
             await sendSignInEmail({
+              t,
+              lang,
               to: identifier,
               url,
               from: provider.from ?? "Daybook <onboarding@resend.dev>",

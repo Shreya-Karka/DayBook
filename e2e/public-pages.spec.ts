@@ -37,3 +37,17 @@ test("an unknown page shows the friendly not-found page", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
 });
+
+test("pages say which language they are in, and the language cookie is kept", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  // A language the app doesn't have falls back to English, not an error.
+  await context.addCookies([{ name: "daybook-locale", value: "xx", url: page.url() }]);
+  await page.goto("/signin");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});

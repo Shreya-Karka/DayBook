@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { MINUTE } from "@/lib/dates";
@@ -81,6 +82,8 @@ export function CalendarGrid({
   onChange: (t: TicketDto, change: TicketChange, how: "drag" | "keys" | "resize") => void;
   onPickDay: (day: string) => void;
 }) {
+  const tr = useTranslations();
+  const locale = useLocale();
   const [hover, setHover] = useState<{ day: string; minute: number } | null>(null);
   const [resize, setResize] = useState<{ id: string; duration: number } | null>(null);
   const resizing = useRef<{ ticket: TicketDto; startMin: number; column: HTMLElement } | null>(
@@ -199,10 +202,10 @@ export function CalendarGrid({
                 key={day}
                 type="button"
                 onClick={() => onPickDay(day)}
-                title="Show this day"
+                title={tr("calendar.showDay")}
                 className="hover:bg-surface-2 flex flex-col items-center py-2 text-xs"
               >
-                <span className="text-muted">{weekdayShort(day)}</span>
+                <span className="text-muted">{weekdayShort(day, locale)}</span>
                 <span
                   className={cn(
                     "mt-0.5 grid size-7 place-items-center rounded-full text-sm font-semibold",
@@ -225,7 +228,7 @@ export function CalendarGrid({
                 className="text-faint absolute right-2 -translate-y-1/2 text-[11px]"
                 style={{ top: h * HOUR_PX }}
               >
-                {hourLabel(h)}
+                {hourLabel(h, locale)}
               </span>
             ))}
           </div>
@@ -240,7 +243,7 @@ export function CalendarGrid({
                 key={day}
                 data-day={day}
                 role="region"
-                aria-label={longDay(day)}
+                aria-label={longDay(day, locale)}
                 className={cn(
                   "bg-surface-2/70 border-line relative border-l",
                   hover?.day === day && "bg-accent/10",
@@ -290,10 +293,12 @@ export function CalendarGrid({
                         key={b.id}
                         className="absolute p-0.5"
                         style={style}
-                        title={`Busy, ${formatTimeRange(b.meeting, timeZone)}`}
+                        title={tr("calendar.busyAt", {
+                          time: formatTimeRange(b.meeting, timeZone, tr, locale),
+                        })}
                       >
                         <div className="busy-hatch text-muted h-full overflow-hidden rounded-lg px-2 py-1 text-[11px]">
-                          Busy
+                          {tr("calendar.busy")}
                         </div>
                       </div>
                     );
@@ -308,6 +313,8 @@ export function CalendarGrid({
                       ).toISOString(),
                     },
                     timeZone,
+                    tr,
+                    locale,
                   );
                   const tall = b.seg.endMin - b.seg.startMin >= 45;
                   return (
@@ -345,7 +352,11 @@ export function CalendarGrid({
                           focusAfter.current = t.id;
                           onChange(t, change, "keys");
                         }}
-                        aria-label={`${t.key}: ${t.title}, ${range}`}
+                        aria-label={tr("calendar.blockLabel", {
+                          key: t.key,
+                          title: t.title,
+                          time: range,
+                        })}
                         aria-describedby="calendar-help"
                         className={cn(
                           "shadow-card flex h-full w-full cursor-grab flex-col overflow-hidden border-l-4 px-2 py-1 text-left text-xs active:cursor-grabbing",
@@ -366,7 +377,7 @@ export function CalendarGrid({
                       {!b.seg.goesOn && t.status !== "DONE" && (
                         <span
                           aria-hidden
-                          title="Drag to change the length"
+                          title={tr("calendar.resize")}
                           onPointerDown={(e) => startResize(e, t, b.seg)}
                           onPointerMove={moveResize}
                           onPointerUp={endResize}
@@ -395,6 +406,8 @@ export function CalendarGrid({
                         ).toISOString(),
                       },
                       timeZone,
+                      tr,
+                      locale,
                     )}
                   </div>
                 )}
@@ -420,10 +433,10 @@ export function CalendarGrid({
 const px = (minutes: number) => (minutes / 60) * HOUR_PX;
 
 const at = (day: string) => new Date(`${day}T12:00:00Z`);
-const weekdayShort = (day: string) =>
-  new Intl.DateTimeFormat(undefined, { timeZone: "UTC", weekday: "short" }).format(at(day));
-const longDay = (day: string) =>
-  new Intl.DateTimeFormat(undefined, {
+const weekdayShort = (day: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short" }).format(at(day));
+const longDay = (day: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",
     weekday: "long",
     month: "short",

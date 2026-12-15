@@ -76,15 +76,6 @@ export const formatDay = (d: Date) => dayFmt.format(d);
 export const formatWeekday = (d: Date) => weekdayFmt.format(d);
 export const formatMonth = (d: Date) => monthFmt.format(d);
 
-/** "Today", "Tomorrow", "Yesterday" or "Tue, Dec 15". */
-export function formatRelativeDay(d: Date, now: Date = new Date()): string {
-  const diff = Math.round((startOfDay(d).getTime() - startOfDay(now).getTime()) / DAY_MS);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
-  return formatDay(d);
-}
-
 /** 90 -> "1h 30m", 45 -> "45m", 120 -> "2h". */
 export function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);

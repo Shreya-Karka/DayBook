@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { groupByStatus } from "../ticket.format";
-import { STATUS_LABEL, TICKET_STATUSES } from "../ticket.types";
+import { TICKET_STATUSES } from "../ticket.types";
 import { PlanDialog } from "@/features/scheduling/components/PlanDialog";
 import { AttentionPanel } from "@/features/warnings/components/AttentionPanel";
 import { useWorkspaceTickets } from "../hooks/useWorkspaceTickets";
@@ -14,6 +14,7 @@ import { NewTicketDialog } from "./NewTicketDialog";
 import { QuickAdd } from "./QuickAdd";
 import { TicketPanelHost } from "./TicketPanelHost";
 import { TicketRow } from "./TicketRow";
+import { useTranslations } from "next-intl";
 
 /**
  * The Tickets screen: every open ticket grouped by status, a "New ticket"
@@ -24,6 +25,7 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
   const data = useWorkspaceTickets(workspaceId);
   const { tickets, error, isLoading, add, update, onPlanned } = data;
   const toast = useToast();
+  const t = useTranslations();
   const [creating, setCreating] = useState(false);
   const [planning, setPlanning] = useState(false);
   const [openId, setOpenId] = useOpenTicket(data);
@@ -33,26 +35,28 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold tracking-tight">Tickets</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          {t("tickets.list.title")}
+        </h1>
         <div className="flex gap-2">
           <Button onClick={() => setPlanning(true)}>
             <Icon name="sparkle" size={18} />
-            Plan it for me
+            {t("tickets.list.plan")}
           </Button>
           <Button variant="primary" onClick={() => setCreating(true)}>
             <Icon name="plus" size={18} />
-            New ticket
+            {t("tickets.list.new")}
           </Button>
         </div>
       </div>
 
       <QuickAdd
         workspaceId={workspaceId}
-        onCreated={(t) => {
-          void add(t);
+        onCreated={(ticket) => {
+          void add(ticket);
           toast({
-            message: `Added ${t.key}`,
-            action: { label: "Open", onClick: () => setOpenId(t.id) },
+            message: t("tickets.toast.added", { key: ticket.key }),
+            action: { label: t("common.open"), onClick: () => setOpenId(ticket.id) },
           });
         }}
         onError={(message) => toast({ message, tone: "error" })}
@@ -62,10 +66,14 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
 
       {error ? (
         <div role="alert" className="bg-urgent-soft text-urgent rounded-2xl px-5 py-4 text-sm">
-          Tickets didn&apos;t load. Check your connection and refresh the page.
+          {t("tickets.list.failed")}
         </div>
       ) : isLoading ? (
-        <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading tickets">
+        <div
+          className="flex flex-col gap-2"
+          aria-busy="true"
+          aria-label={t("tickets.list.loading")}
+        >
           {[0, 1, 2].map((i) => (
             <div key={i} className="bg-surface-2 h-12 animate-pulse rounded-xl" />
           ))}
@@ -76,22 +84,22 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
         TICKET_STATUSES.map((status) => (
           <div key={status} className="flex flex-col gap-2">
             <h2 className="text-muted flex items-center gap-2 text-sm font-semibold">
-              {STATUS_LABEL[status]}
+              {t(`tickets.status.${status}`)}
               <span className="bg-surface-2 rounded-full px-2 py-0.5 text-xs">
                 {groups[status].length}
               </span>
             </h2>
             {groups[status].length === 0 ? (
-              <p className="text-faint px-3 py-2 text-sm">Nothing here.</p>
+              <p className="text-faint px-3 py-2 text-sm">{t("tickets.list.nothing")}</p>
             ) : (
               <ul className="flex flex-col gap-1.5">
-                {groups[status].map((t) => (
+                {groups[status].map((ticket) => (
                   <TicketRow
-                    key={t.id}
-                    ticket={t}
-                    selected={t.id === openId}
-                    onOpen={() => setOpenId(t.id)}
-                    onStatus={(s) => void update(t, { status: s })}
+                    key={ticket.id}
+                    ticket={ticket}
+                    selected={ticket.id === openId}
+                    onOpen={() => setOpenId(ticket.id)}
+                    onStatus={(s) => void update(ticket, { status: s })}
                   />
                 ))}
               </ul>
@@ -104,9 +112,9 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
         workspaceId={workspaceId}
         open={creating}
         onClose={() => setCreating(false)}
-        onCreated={(t) => {
-          void add(t);
-          toast({ message: `Added ${t.key}` });
+        onCreated={(ticket) => {
+          void add(ticket);
+          toast({ message: t("tickets.toast.added", { key: ticket.key }) });
         }}
       />
 
@@ -123,18 +131,17 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
 }
 
 function EmptyState({ onAdd }: { onAdd: () => void }) {
+  const t = useTranslations("tickets.list");
   return (
     <div className="border-line bg-surface flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-16 text-center">
       <span className="bg-surface-2 text-muted grid size-12 place-items-center rounded-2xl">
         <Icon name="board" size={22} />
       </span>
-      <p className="font-semibold">No tickets yet</p>
-      <p className="text-muted max-w-sm text-sm">
-        Add your first piece of work. You can set its urgency and due date.
-      </p>
+      <p className="font-semibold">{t("emptyTitle")}</p>
+      <p className="text-muted max-w-sm text-sm">{t("emptyText")}</p>
       <Button variant="primary" onClick={onAdd}>
         <Icon name="plus" size={18} />
-        New ticket
+        {t("new")}
       </Button>
     </div>
   );

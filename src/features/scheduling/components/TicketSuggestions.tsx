@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
@@ -9,11 +10,6 @@ import { dayInZone } from "@/lib/zoned-time";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { formatSlot, loadWord } from "../scheduling.format";
 import { suggestionsKey, type SuggestionsDto } from "../scheduling.types";
-
-const NO_SLOT_TEXT = {
-  too_long: "This is longer than any stretch of your workday. Try a shorter estimate, or split it.",
-  no_free_time: "No free time in the next two weeks. Try a shorter estimate, or move something.",
-} as const;
 
 /**
  * "When to do it" in the ticket panel (DB-30): the planned time, if any,
@@ -27,6 +23,8 @@ export function TicketSuggestions({
   ticket: TicketDto;
   onPlan: (scheduledStart: string | null) => void;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const { data, error, mutate } = useSWR<SuggestionsDto>(suggestionsKey(ticket.id), fetcher);
 
   useEffect(() => {
@@ -46,7 +44,9 @@ export function TicketSuggestions({
             day: dayInZone(new Date(ticket.scheduledStart), timeZone),
           },
           timeZone,
+          t,
           now,
+          locale,
         )
       : null;
 
@@ -55,55 +55,57 @@ export function TicketSuggestions({
       {planned && (
         <div className="bg-medium-soft text-ink flex items-center gap-2 rounded-xl px-3 py-2 text-sm">
           <Icon name="calendar" size={16} />
-          <span className="flex-1">Planned: {planned}</span>
+          <span className="flex-1">{t("scheduling.suggest.planned", { time: planned })}</span>
           <Button variant="ghost" size="sm" onClick={() => onPlan(null)}>
-            Clear
+            {t("tickets.fields.clear")}
           </Button>
         </div>
       )}
 
       {error ? (
-        <p className="text-muted text-sm">Free times didn&apos;t load.</p>
+        <p className="text-muted text-sm">{t("scheduling.suggest.failed")}</p>
       ) : !data ? (
         <div
           className="bg-surface-2 h-24 animate-pulse rounded-xl"
-          aria-label="Finding free times"
+          aria-label={t("scheduling.suggest.finding")}
         />
       ) : data.slots.length === 0 ? (
-        <p className="text-muted text-sm">{data.reason ? NO_SLOT_TEXT[data.reason] : null}</p>
+        <p className="text-muted text-sm">
+          {data.reason ? t(`scheduling.suggest.noSlot.${data.reason}`) : null}
+        </p>
       ) : (
         <>
           <p className="text-faint text-xs">
-            {planned ? "Or move it to one of these free times:" : "Best free times for this:"}
+            {planned ? t("scheduling.suggest.orMove") : t("scheduling.suggest.best")}
           </p>
-          <ul className="flex flex-col gap-2" aria-label="Suggested times">
+          <ul className="flex flex-col gap-2" aria-label={t("scheduling.suggest.list")}>
             {data.slots.map((s) => (
               <li
                 key={s.start}
                 className="border-line flex items-center gap-3 rounded-xl border px-3 py-2"
               >
                 <div className="flex-1">
-                  <p className="text-sm font-medium">{formatSlot(s, data.timeZone, now)}</p>
+                  <p className="text-sm font-medium">
+                    {formatSlot(s, data.timeZone, t, now, locale)}
+                  </p>
                   <p className={s.afterDue ? "text-urgent text-xs" : "text-faint text-xs"}>
-                    {s.afterDue ? "After the due date" : loadWord(s.dayLoad)}
+                    {s.afterDue ? t("scheduling.suggest.afterDue") : loadWord(s.dayLoad, t)}
                   </p>
                 </div>
                 <Button variant="primary" size="sm" onClick={() => onPlan(s.start)}>
-                  Plan
+                  {t("scheduling.suggest.plan")}
                 </Button>
               </li>
             ))}
           </ul>
           {data.slots.some((s) => s.afterDue) && (
-            <p className="text-muted text-xs">
-              Nothing fits before the due date, so these are the earliest times after it.
-            </p>
+            <p className="text-muted text-xs">{t("scheduling.suggest.allAfterDue")}</p>
           )}
           {data.calendar !== "connected" && (
             <p className="text-faint text-xs">
               {data.calendar === "not_connected"
-                ? "Meetings aren't included until you connect your calendar."
-                : "Your calendar didn't answer, so meetings aren't included right now."}
+                ? t("scheduling.suggest.notConnected")
+                : t("scheduling.suggest.unavailable")}
             </p>
           )}
         </>

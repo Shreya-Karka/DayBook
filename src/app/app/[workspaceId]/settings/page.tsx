@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { SettingsForm } from "@/features/settings/components/SettingsForm";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Settings" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta.titles");
+  return { title: t("settings") };
+}
 
 /** Your working days, hours and time zone. They belong to you, not the workspace. */
 export default function SettingsPage() {
