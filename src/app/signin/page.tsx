@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/server/auth/auth";
 import { safeNextPath } from "@/server/auth/redirect";
@@ -76,9 +77,20 @@ export default async function SignInPage({ searchParams }: Props) {
       {googleEnabled && <GoogleButton next={target} />}
       {demoEnabled && (emailEnabled || googleEnabled) && <OrDivider />}
       {demoEnabled && <DemoButton />}
-      {(emailEnabled || googleEnabled) && (
-        <p className="text-muted text-xs leading-relaxed">{t("terms")}</p>
-      )}
+      <p className="text-muted text-xs leading-relaxed">
+        {t.rich("terms", {
+          terms: (chunks) => (
+            <Link href="/terms" className="text-brand-text underline underline-offset-2">
+              {chunks}
+            </Link>
+          ),
+          privacy: (chunks) => (
+            <Link href="/privacy" className="text-brand-text underline underline-offset-2">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
       <LanguagePicker />
     </AuthShell>
   );

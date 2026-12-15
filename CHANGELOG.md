@@ -20,6 +20,13 @@ a minor bump (0.1 to 0.2) can change behaviour.
   icon and the home-screen icon, and Daybook can now be added to a phone's
   home screen with its own name and icon.
 
+### Fixed
+
+- The sign-in page's Terms and Privacy Policy words now link to those pages
+  (DB-231), and the line shows on every sign-in screen.
+- The sample day on the home page shows today's date in the visitor's
+  language, not a fixed "Tue 15" (DB-232).
+
 ## [1.1.1] - 2026-12-15
 
 A hotfix for two scheduling bugs found on v1.1.0.
