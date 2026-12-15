@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * Smoke tests (DB-144): the public pages load and the private ones stay
+ * private. They need no account and change no data, so they are safe to run
+ * against any site, the test env and production included.
+ */
+
+test("health check answers ok", async ({ request }) => {
+  const res = await request.get("/api/health");
+  expect(res.status()).toBe(200);
+  expect(await res.json()).toEqual({ ok: true });
+});
+
+test("landing page shows the product and a way to sign in", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Daybook/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.getByRole("link", { name: "Sign in" }).first().click();
+  await expect(page).toHaveURL(/\/signin/);
+  await expect(page).toHaveTitle(/Sign in/);
+});
+
+test("a signed-out visitor to the planner is sent to sign in", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/signin\?next=%2Fapp/);
+});
+
+test("the API refuses a signed-out visitor", async ({ request }) => {
+  const res = await request.get("/api/workspaces");
+  expect(res.status()).toBe(401);
+});
+
+test("an unknown page shows the friendly not-found page", async ({ page }) => {
+  const res = await page.goto("/this-page-does-not-exist");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
+});
