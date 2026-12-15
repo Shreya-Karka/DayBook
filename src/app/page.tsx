@@ -4,6 +4,7 @@ import { Wordmark } from "@/components/ui/Logo";
 import { auth } from "@/server/auth/auth";
 import { DayPreview } from "@/features/marketing/components/DayPreview";
 import { getTranslations } from "next-intl/server";
+import { LanguagePicker } from "@/features/auth/components/LanguagePicker";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("landing");
@@ -111,8 +112,9 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="text-muted mx-auto max-w-6xl px-6 pb-10 text-xs sm:px-10">
-        {t("footer", { year: new Date().getFullYear() })}
+      <footer className="text-muted mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 pb-10 text-xs sm:px-10">
+        <span>{t("footer", { year: new Date().getFullYear() })}</span>
+        <LanguagePicker />
       </footer>
     </div>
   );

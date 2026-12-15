@@ -46,7 +46,8 @@
     "delete": "Delete",
     "edit": "Edit",
     "open": "Open",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "language": "Language"
   },
   "landing": {
     "title": "Daybook: know what to work on, and when",
