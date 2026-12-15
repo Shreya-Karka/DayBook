@@ -38,3 +38,11 @@ export function clearGoogleTokens(providerAccountId: string) {
     data: { refresh_token: null, access_token: null, expires_at: null },
   });
 }
+
+/** Forgets every token and the calendar scope. The account stays, so Google sign-in still works. */
+export function removeCalendarAccess(providerAccountId: string, scope: string | null) {
+  return prisma.account.update({
+    where: { provider_providerAccountId: { provider: "google", providerAccountId } },
+    data: { refresh_token: null, access_token: null, expires_at: null, scope },
+  });
+}

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo } from "react";
 import useSWR from "swr";
+import { CALENDAR_REFRESH_MS } from "@/features/calendar/calendar.types";
 import { Icon } from "@/components/ui/Icon";
 import { fetcher } from "@/lib/http-client";
 import { dayLoadsKey, type DayLoadsDto } from "@/features/scheduling/scheduling.types";
@@ -35,7 +36,9 @@ export function AttentionPanel({
 
   // How full each day is comes from the server (it knows all workspaces and
   // the calendar). Ask again whenever a ticket changes.
-  const { data: loads, mutate } = useSWR<DayLoadsDto>(dayLoadsKey, fetcher);
+  const { data: loads, mutate } = useSWR<DayLoadsDto>(dayLoadsKey, fetcher, {
+    refreshInterval: CALENDAR_REFRESH_MS,
+  });
   const version = useMemo(() => tickets.map((t) => `${t.id}:${t.updatedAt}`).join("|"), [tickets]);
   useEffect(() => {
     void mutate();
