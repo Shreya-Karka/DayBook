@@ -7,6 +7,7 @@ import type { TicketDto, TicketStatus } from "../ticket.types";
 import { isMovedOften, isPlannedTimePassed, needsTime } from "@/features/warnings/warnings";
 import { movedTimes } from "@/features/warnings/warnings.format";
 import { DueChip } from "./DueChip";
+import { RepeatChip } from "./RepeatChip";
 import { PriorityDot } from "./PriorityPill";
 import { useTranslations } from "next-intl";
 import { useFormats } from "@/features/settings/hooks/useFormats";
@@ -120,7 +121,8 @@ export function TicketRow({
         {needsTime(ticket) && (
           <span className={cn(WARNING_CHIP, "inline-flex")}>{t("tickets.needsTime")}</span>
         )}
-        <span className="hidden sm:inline-flex">
+        <span className="hidden gap-1 sm:inline-flex">
+          <RepeatChip ticket={ticket} />
           <DueChip ticket={ticket} />
         </span>
         <span className="text-muted hidden w-14 shrink-0 text-right text-xs md:inline">

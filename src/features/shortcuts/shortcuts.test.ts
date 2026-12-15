@@ -87,6 +87,7 @@ function ticket(title: string, more: Partial<TicketDto> = {}): TicketDto {
     rescheduleCount: 0,
     completedAt: null,
     parentId: null,
+    repeat: null,
     noteCount: 0,
     followUpCount: 0,
     followUpDoneCount: 0,

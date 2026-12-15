@@ -88,9 +88,13 @@ export function useWorkspaceTickets(workspaceId: string) {
       try {
         const saved = await ticketApi.update(before.id, patch);
         await replace(saved);
+        // Finishing a repeating ticket adds its next copy on the server (DB-199).
+        const madeCopy =
+          Boolean(before.repeat) && before.status !== "DONE" && saved.status === "DONE";
+        if (madeCopy) void mutate();
         if (withUndo) {
           toast({
-            message: t("common.saved"),
+            message: madeCopy ? t("tickets.repeat.nextAdded") : t("common.saved"),
             action: {
               label: t("common.undo"),
               onClick: () => void update(saved, inversePatch(before, patch), false),
@@ -102,7 +106,7 @@ export function useWorkspaceTickets(workspaceId: string) {
         toast({ message: errorText(err, t), tone: "error" });
       }
     },
-    [replace, toast, t],
+    [replace, mutate, toast, t],
   );
 
   const remove = useCallback(

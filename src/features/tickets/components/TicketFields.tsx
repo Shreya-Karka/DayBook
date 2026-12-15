@@ -1,7 +1,7 @@
 "use client";
 
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
-import { ESTIMATE_OPTIONS, estimateLabel } from "../ticket.format";
+import { ESTIMATE_OPTIONS, estimateLabel, repeatLabel } from "../ticket.format";
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
@@ -141,6 +141,45 @@ export function EstimateSelect({
       {options.map((m) => (
         <option key={m} value={m}>
           {estimateLabel(m, locale)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/**
+ * How a ticket repeats (DB-199). The weekly and monthly choices follow the
+ * ticket's own day, so "Every Tuesday" is offered for a Tuesday ticket.
+ */
+export function RepeatSelect({
+  id,
+  value,
+  anchorDay,
+  onChange,
+}: {
+  id: string;
+  value: string | null;
+  /** The ticket's day as YYYY-MM-DD: planned day, else due day, else today. */
+  anchorDay: string;
+  onChange: (v: string | null) => void;
+}) {
+  const t = useTranslations();
+  const { locale } = useFormats();
+  const weekday = new Date(`${anchorDay}T00:00:00Z`).getUTCDay();
+  const dayOfMonth = Number(anchorDay.slice(8, 10));
+  const choices = ["DAILY", "WEEKDAYS", `WEEKLY:${weekday}`, `MONTHLY:${dayOfMonth}`];
+  if (value && !choices.includes(value)) choices.push(value);
+  return (
+    <select
+      id={id}
+      className={inputClass}
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value || null)}
+    >
+      <option value="">{t("tickets.repeat.none")}</option>
+      {choices.map((rule) => (
+        <option key={rule} value={rule}>
+          {repeatLabel(rule, t, locale)}
         </option>
       ))}
     </select>

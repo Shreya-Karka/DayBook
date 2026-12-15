@@ -133,4 +133,27 @@ test.describe("demo journey", () => {
     await box.press("Enter");
     await expect(page.getByText(title).first()).toBeVisible();
   });
+  test("finishing a repeating ticket adds the next one (DB-199)", async ({ page }) => {
+    test.skip(isRemote, "Writes data, so it runs only against the local build.");
+    await page.getByRole("link", { name: "Tickets" }).click();
+    await expect(page).toHaveURL(/\/tickets$/);
+    const title = `Repeat check ${Date.now()}`;
+    const box = page.getByRole("textbox", { name: "Add work" });
+    await box.fill(`${title} every day`);
+    await box.press("Enter");
+    await page.getByText(title).first().click();
+
+    const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("combobox", { name: "Repeats" })).toHaveValue("DAILY");
+
+    await panel
+      .getByRole("radiogroup", { name: "Status" })
+      .getByRole("radio", { name: "Done" })
+      .click();
+    await expect(page.getByText("Done. The next one is on your list.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    // The finished one and its next copy.
+    await expect(page.getByText(title)).toHaveCount(2);
+  });
 });

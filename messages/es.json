@@ -178,7 +178,10 @@
       "DURATION_CHANGED": "Cambió la estimación de {from} a {to}",
       "DUE_REMOVED": "Quitó la fecha límite (era {from})",
       "DUE_SET": "Puso la fecha límite en {to}",
-      "DUE_CHANGED": "Cambió la fecha límite de {from} a {to}"
+      "DUE_CHANGED": "Cambió la fecha límite de {from} a {to}",
+      "REPEAT_SET": "Lo puso a repetirse: {to}",
+      "REPEAT_CHANGED": "Cambió cómo se repite: {to}",
+      "REPEAT_STOPPED": "Dejó de repetirse"
     },
     "ago": {
       "now": "ahora mismo",
@@ -215,7 +218,8 @@
       "details": "Detalles",
       "linked": "Trabajo vinculado",
       "notes": "Notas",
-      "history": "Historial"
+      "history": "Historial",
+      "repeat": "Se repite"
     },
     "list": {
       "title": "Tickets",
@@ -279,6 +283,19 @@
       "adding": "Añadiendo…",
       "add": "Añadir seguimiento",
       "added": "Seguimiento {key} añadido"
+    },
+    "repeat": {
+      "none": "No se repite",
+      "chip": "Se repite",
+      "DAILY": "Cada día",
+      "WEEKDAYS": "Cada día laborable",
+      "WEEKLY": "Cada {days}",
+      "MONTHLY": "Cada mes el día {day}",
+      "monthEndNote": "En los meses más cortos llega el último día.",
+      "nextNote": "Cuando la marques como Hecha, se añade la siguiente.",
+      "stop": "Dejar de repetir",
+      "stopped": "Ya no se repetirá.",
+      "nextAdded": "Hecho. La siguiente ya está en tu lista."
     }
   },
   "dates": {

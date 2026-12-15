@@ -7,7 +7,14 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- Repeating tickets (DB-199): a ticket can repeat every day, every weekday,
+  every week on its day, or every month on its date. Marking it Done adds the
+  next one, at the same time of day in your time zone. Quick add understands
+  "every day", "every weekday", "every Friday", "weekly" and "monthly". A
+  repeat mark shows on rows, cards and the ticket panel, and the history
+  records when a repeat is set, changed or stopped.
 
 ## [1.0.0] - 2026-12-15
 

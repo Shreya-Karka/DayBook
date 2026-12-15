@@ -22,6 +22,7 @@ export const TICKET_EVENT_TYPES = [
   "UNSCHEDULED",
   "DURATION_CHANGED",
   "DUE_DATE_CHANGED",
+  "REPEAT_CHANGED",
 ] as const;
 export type TicketEventType = (typeof TICKET_EVENT_TYPES)[number];
 
@@ -42,6 +43,8 @@ export interface TicketDto {
   rescheduleCount: number;
   completedAt: string | null;
   parentId: string | null;
+  /** How the ticket repeats, like DAILY or WEEKLY:1,3 (see repeat.ts), or null. */
+  repeat: string | null;
   noteCount: number;
   followUpCount: number;
   followUpDoneCount: number;

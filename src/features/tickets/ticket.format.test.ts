@@ -5,6 +5,7 @@ import {
   dueLabel,
   groupByStatus,
   movedLabel,
+  repeatLabel,
   timeAgo,
 } from "./ticket.format";
 import { applyPatch, inversePatch } from "./ticket.optimistic";
@@ -29,6 +30,7 @@ function ticket(over: Partial<TicketDto> = {}): TicketDto {
     rescheduleCount: 0,
     completedAt: null,
     parentId: null,
+    repeat: null,
     noteCount: 0,
     followUpCount: 0,
     followUpDoneCount: 0,
@@ -153,5 +155,30 @@ describe("history lines", () => {
   it("shows the moved count only once a ticket has been pushed back", () => {
     expect(movedLabel(ticket(), tt)).toBeNull();
     expect(movedLabel(ticket({ rescheduleCount: 3 }), tt)).toBe("Moved 3×");
+  });
+});
+
+describe("repeatLabel (DB-199)", () => {
+  it("says how a ticket repeats in plain words", () => {
+    expect(repeatLabel("DAILY", tt, "en-US")).toBe("Every day");
+    expect(repeatLabel("WEEKDAYS", tt, "en-US")).toBe("Every weekday");
+    expect(repeatLabel("WEEKLY:0,1,3", tt, "en-US")).toBe("Every Monday, Wednesday, and Sunday");
+    expect(repeatLabel("MONTHLY:15", tt, "en-US")).toBe("Every month on day 15");
+    expect(repeatLabel(null, tt, "en-US")).toBe("Doesn't repeat");
+  });
+
+  it("describes repeat changes in the history", () => {
+    const e = (fromValue: string | null, toValue: string | null): TicketEventDto => ({
+      id: "e",
+      type: "REPEAT_CHANGED",
+      fromValue,
+      toValue,
+      actorName: "Asha",
+      createdAt: "2026-12-14T10:00:00Z",
+    });
+    expect(describeEvent(e(null, "WEEKLY:1"), tt, new Date(), "en-US")).toBe(
+      "Set it to repeat: Every Monday",
+    );
+    expect(describeEvent(e("WEEKLY:1", null), tt)).toBe("Stopped it repeating");
   });
 });

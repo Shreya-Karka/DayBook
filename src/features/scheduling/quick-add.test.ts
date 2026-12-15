@@ -98,3 +98,60 @@ function toDay(iso: string | undefined): string {
   const d = new Date(iso ?? "");
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+describe("repeat words (DB-199)", () => {
+  it("reads every day, every weekday and every month", () => {
+    expect(parseQuickAdd("Stand-up every day 9am", now)).toMatchObject({
+      title: "Stand-up",
+      repeat: "DAILY",
+      day: new Date(2026, 11, 14),
+      timeMin: 9 * 60,
+    });
+    expect(parseQuickAdd("Inbox zero every weekday", now)).toMatchObject({
+      title: "Inbox zero",
+      repeat: "WEEKDAYS",
+    });
+    expect(parseQuickAdd("Pay rent every month", now)).toMatchObject({
+      title: "Pay rent",
+      repeat: "MONTHLY:14",
+    });
+  });
+
+  it("puts 'every Friday' on the coming Friday", () => {
+    expect(parseQuickAdd("Weekly report every fri 4pm", now)).toMatchObject({
+      title: "Weekly report",
+      repeat: "WEEKLY:5",
+      day: new Date(2026, 11, 18),
+      timeMin: 16 * 60,
+    });
+  });
+
+  it("repeats weekly on the day that was given", () => {
+    expect(parseQuickAdd("1:1 with Sam wed weekly", now)).toMatchObject({
+      title: "1:1 with Sam",
+      repeat: "WEEKLY:3",
+      day: new Date(2026, 11, 16),
+    });
+  });
+
+  it("keeps a lone repeat word at the start as part of the title", () => {
+    expect(parseQuickAdd("Weekly report", now)).toEqual({ title: "Weekly report" });
+    expect(parseQuickAdd("Daily notes", now).repeat).toBeUndefined();
+  });
+
+  it("moves a weekday repeat that starts on a weekend to Monday", () => {
+    const saturday = new Date(2026, 11, 19, 10, 0);
+    expect(parseQuickAdd("Check alerts weekdays", saturday)).toMatchObject({
+      repeat: "WEEKDAYS",
+      day: new Date(2026, 11, 21),
+    });
+  });
+
+  it("sends the rule with the new ticket", () => {
+    expect(toTicketInput(parseQuickAdd("Water plants every sunday", now), now)).toEqual({
+      title: "Water plants",
+      repeat: "WEEKLY:0",
+      dueDate: "2026-12-20",
+    });
+  });
+});
