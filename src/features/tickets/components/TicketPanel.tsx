@@ -1,9 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/Toast";
+import { withTicketParam } from "../ticket-link";
 import type { UpdateTicketInput } from "../ticket.schemas";
 import type { TicketDto } from "../ticket.types";
 import { movedLabel } from "../ticket.format";
@@ -45,12 +47,35 @@ export function TicketPanel({
   onOpen: (ticketId: string) => void;
   onFollowUpCreated: (followUp: TicketDto) => void;
 }) {
+  const panelRef = useRef<HTMLElement>(null);
+  const isOpen = Boolean(ticket);
+
+  // Esc closes the panel. A dialog on top (like "Delete this ticket?") closes
+  // first. A field you are typing in is left first, so its change is saved.
   useEffect(() => {
-    if (!ticket) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && panelRef.current?.contains(active)) active.blur();
+      onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ticket, onClose]);
+  }, [isOpen, onClose]);
+
+  // Focus moves into the panel when it opens and back to what opened it when
+  // it closes, so keyboard and screen reader users keep their place.
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const frame = requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
+    return () => {
+      cancelAnimationFrame(frame);
+      if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
@@ -65,13 +90,15 @@ export function TicketPanel({
           />
           <motion.aside
             key="panel"
+            ref={panelRef}
+            tabIndex={-1}
             role="dialog"
             aria-label={`${ticket.key}: ${ticket.title}`}
             initial={{ x: 40, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 36 }}
-            className="bg-surface border-line shadow-card fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l"
+            className="bg-surface border-line shadow-card fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l outline-none"
           >
             <PanelBody
               key={ticket.id}
@@ -107,6 +134,7 @@ function PanelBody({
   onOpen: (ticketId: string) => void;
   onFollowUpCreated: (followUp: TicketDto) => void;
 }) {
+  const toast = useToast();
   const [title, setTitle] = useState(ticket.title);
   const [description, setDescription] = useState(ticket.description);
 
@@ -121,6 +149,20 @@ function PanelBody({
       return;
     }
     if (next !== ticket.title) onChange({ title: next });
+  }
+  async function copyLink() {
+    const link = withTicketParam(window.location.href, ticket.key);
+    try {
+      await navigator.clipboard.writeText(link);
+      toast({
+        message: `Link to ${ticket.key} copied. It opens for anyone signed in to this workspace.`,
+      });
+    } catch {
+      toast({
+        message: "Couldn't copy the link. You can copy it from the address bar.",
+        tone: "error",
+      });
+    }
   }
   function saveDescription() {
     if (description !== ticket.description) onChange({ description });
@@ -141,6 +183,13 @@ function PanelBody({
           </span>
         )}
         <span className="flex-1" />
+        <IconButton
+          aria-label={`Copy link to ${ticket.key}`}
+          size="sm"
+          onClick={() => void copyLink()}
+        >
+          <Icon name="link" />
+        </IconButton>
         <IconButton aria-label="Close ticket" size="sm" onClick={onClose}>
           <Icon name="close" />
         </IconButton>

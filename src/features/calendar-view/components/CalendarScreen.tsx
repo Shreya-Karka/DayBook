@@ -12,6 +12,7 @@ import { formatTimeRange } from "@/features/scheduling/scheduling.format";
 import { settingsKey, type UserSettingsDto } from "@/features/settings/settings.types";
 import { TicketPanelHost } from "@/features/tickets/components/TicketPanelHost";
 import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTickets";
+import { useOpenTicket } from "@/features/tickets/hooks/useOpenTicket";
 import { compareByUrgency } from "@/features/tickets/ticket.rules";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { rangeLabel, stepFocus, visibleDays, type CalendarMode } from "../calendar-view";
@@ -46,7 +47,7 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
   const { data: settings } = useSWR<UserSettingsDto>(settingsKey, fetcher);
   const [mode, setMode] = useState<CalendarMode>("week");
   const [focus, setFocus] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useOpenTicket(data);
   const [drag, setDrag] = useState<DragInfo | null>(null);
   const [announcement, setAnnouncement] = useState("");
 

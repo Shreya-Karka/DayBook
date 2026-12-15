@@ -109,6 +109,7 @@ export function QuickAdd({
               void submit();
             }
             if (e.key === "Escape") {
+              e.preventDefault(); // clears the box only; an open ticket panel stays open
               setText("");
               e.currentTarget.blur();
             }

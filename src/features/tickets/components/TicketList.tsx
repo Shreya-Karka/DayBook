@@ -9,6 +9,7 @@ import { STATUS_LABEL, TICKET_STATUSES } from "../ticket.types";
 import { PlanDialog } from "@/features/scheduling/components/PlanDialog";
 import { AttentionPanel } from "@/features/warnings/components/AttentionPanel";
 import { useWorkspaceTickets } from "../hooks/useWorkspaceTickets";
+import { useOpenTicket } from "../hooks/useOpenTicket";
 import { NewTicketDialog } from "./NewTicketDialog";
 import { QuickAdd } from "./QuickAdd";
 import { TicketPanelHost } from "./TicketPanelHost";
@@ -25,7 +26,7 @@ export function TicketList({ workspaceId }: { workspaceId: string }) {
   const toast = useToast();
   const [creating, setCreating] = useState(false);
   const [planning, setPlanning] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useOpenTicket(data);
 
   const groups = useMemo(() => groupByStatus(tickets), [tickets]);
 
