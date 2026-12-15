@@ -21,7 +21,19 @@ const themes = ["light", "dark"] as const;
 /** Scans the page and returns one readable line per serious or critical problem. */
 async function blockingProblems(page: Page) {
   // Let slide and fade animations finish, so colours are read at full strength.
+  // Slower phones (Safari on iPhone) need longer than a fixed pause (DB-258).
   await page.waitForTimeout(400);
+  await page
+    .waitForFunction(
+      () =>
+        document.getAnimations().every((a) => a.playState !== "running") &&
+        [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].every(
+          (d) => getComputedStyle(d).opacity === "1",
+        ),
+      undefined,
+      { timeout: 3_000 },
+    )
+    .catch(() => undefined);
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   return violations
     .filter((v) => BLOCKING.has(v.impact ?? ""))

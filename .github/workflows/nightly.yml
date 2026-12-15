@@ -203,8 +203,11 @@ jobs:
 
   environments:
     # DB-258: smoke, security and speed checks on each deployed site. They
-    # read pages and change nothing. Production is checked by hand after each
-    # release, because it may still run the previous version.
+    # read pages and change nothing. Dev, QA and Staging sit behind Vercel's
+    # login, so they run only once VERCEL_AUTOMATION_BYPASS_SECRET is saved
+    # (see docs/environments.md); until then those steps are skipped with a
+    # notice. Production is public. It gets the smoke tests only, because the
+    # security and speed checks include pages that arrive with v1.2.0.
     name: Smoke tests on ${{ matrix.env }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -214,33 +217,60 @@ jobs:
         include:
           - env: Dev
             url: https://daybook-git-develop-shreyas-projects-4f4275e2.vercel.app
+            private: true
+            specs: e2e/public-pages.spec.ts e2e/security-and-speed.spec.ts
           - env: QA
             url: https://daybook-git-qa-shreyas-projects-4f4275e2.vercel.app
+            private: true
+            specs: e2e/public-pages.spec.ts e2e/security-and-speed.spec.ts
           - env: Staging
             url: https://daybook-git-staging-shreyas-projects-4f4275e2.vercel.app
+            private: true
+            specs: e2e/public-pages.spec.ts e2e/security-and-speed.spec.ts
+          - env: Prod
+            url: https://daybook-plan-everyday-tasks.vercel.app
+            private: false
+            specs: e2e/public-pages.spec.ts
     env:
       E2E_BASE_URL: ${{ matrix.url }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
 
     steps:
+      - name: Check the site can be reached
+        id: gate
+        env:
+          PRIVATE: ${{ matrix.private }}
+        run: |
+          if [ "$PRIVATE" = "true" ] && [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::notice::${{ matrix.env }} is behind Vercel's login and no bypass secret is saved, so its checks were skipped."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install
+        if: steps.gate.outputs.run == 'true'
         run: npm ci
 
       - name: Install the browser for Playwright
+        if: steps.gate.outputs.run == 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Smoke, security and speed checks
-        run: npx playwright test e2e/public-pages.spec.ts e2e/security-and-speed.spec.ts
+        if: steps.gate.outputs.run == 'true'
+        run: npx playwright test ${{ matrix.specs }}
 
       - name: Save the Playwright report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.gate.outputs.run == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ matrix.env }}

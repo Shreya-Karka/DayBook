@@ -42,7 +42,8 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     ...(allBrowsers
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          // Firefox has no phone mode, so phone tests run on the two phones instead.
+          { name: "firefox", use: { ...devices["Desktop Firefox"] }, grepInvert: /phone/ },
           { name: "webkit", use: { ...devices["Desktop Safari"] } },
           { name: "iphone-safari", use: { ...devices["iPhone 13"] } },
           { name: "android-chrome", use: { ...devices["Pixel 7"] } },
