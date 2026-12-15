@@ -22,6 +22,11 @@ const themes = ["light", "dark"] as const;
 async function blockingProblems(page: Page) {
   // Let slide and fade animations finish, so colours are read at full strength.
   // Slower phones (Safari on iPhone) need longer than a fixed pause (DB-258).
+  // Colour changes also fade (a tab turning lime as you open it). Turn those
+  // fades off so axe reads the final colours, not a mix half-way (DB-264).
+  await page.addStyleTag({
+    content: "*, *::before, *::after { transition: none !important; }",
+  });
   await page.waitForTimeout(400);
   await page
     .waitForFunction(
