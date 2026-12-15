@@ -85,9 +85,12 @@ test.describe("phone layout", () => {
       .getByRole("navigation", { name: "Screens" })
       .getByRole("link", { name: "Board" })
       .click();
+    // The demo account is shared by every browser test, and the desktop demo
+    // test moves "Try moving this ticket to Doing" while this one runs. Use a
+    // sample ticket that no test moves, so the two can't clash.
     const card = page
       .getByRole("region", { name: "To do column" })
-      .getByRole("button", { name: /Try moving this ticket to Doing/ });
+      .getByRole("button", { name: /^Add a follow-up to a ticket/ });
     await expect(card).toBeVisible();
     const box = await card.boundingBox();
     if (!box) throw new Error("The card has no size.");

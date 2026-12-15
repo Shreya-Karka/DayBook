@@ -655,5 +655,84 @@
       "heading": "Week of {week}",
       "hours": "Planned work: {planned}. Meetings: {meetings}."
     }
+  },
+  "legal": {
+    "updated": "Last updated {date}",
+    "back": "Back to Daybook",
+    "contactFallback": "the support email shown on Google's sign-in screen for Daybook",
+    "contact": "Questions? Email {contact}.",
+    "privacyLink": "Privacy",
+    "termsLink": "Terms",
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "What Daybook stores, why, and how to delete it.",
+      "intro": "This page explains what Daybook keeps about you and why. We keep as little as we can.",
+      "policyLink": "Read Google's policy",
+      "sections": {
+        "collect": {
+          "title": "What Daybook stores",
+          "text": "Your name, email address and profile picture from Google, or only your email address if you sign in with an email link. Then the work you add: workspaces, tickets, notes, checklists, planned times, and settings such as your time zone and language."
+        },
+        "calendar": {
+          "title": "Google Calendar",
+          "text": "If you connect Google Calendar, Daybook asks only for permission to see when you're busy. It uses those busy times to suggest open time for your work. Daybook can't see event titles, descriptions, places or guests, never creates or changes calendar events, and doesn't save your busy times. You can disconnect in Daybook at any time, which also removes Daybook's access on Google's side."
+        },
+        "google": {
+          "title": "Google user data",
+          "text": "Daybook's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
+        },
+        "use": {
+          "title": "How your data is used",
+          "text": "Only to run Daybook for you: to sign you in, show your plan and suggest times. There are no ads, and no tracking or analytics tools."
+        },
+        "share": {
+          "title": "Who can see it",
+          "text": "Daybook doesn't sell your data or share it with anyone for their own use. A few services run Daybook for us: Vercel hosts the app, Neon stores the database, and Resend sends sign-in emails. If you share a workspace, its members can see that workspace's tickets."
+        },
+        "delete": {
+          "title": "Deleting your data",
+          "text": "Your data stays while you have an account. To delete your account and everything in it, email {contact}. We'll delete it and confirm by email."
+        },
+        "security": {
+          "title": "Security",
+          "text": "Everything is sent over HTTPS. Google access tokens stay on Daybook's server and are never sent to your browser."
+        },
+        "changes": {
+          "title": "Changes",
+          "text": "If this policy changes, we'll update this page and the date at the top."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of service",
+      "description": "The simple rules for using Daybook.",
+      "intro": "By using Daybook you agree to these terms. They're short on purpose.",
+      "sections": {
+        "use": {
+          "title": "Using Daybook",
+          "text": "Daybook is a planner for your own work. It's free while in beta. Use it lawfully and don't try to break it, overload it or get into other people's accounts."
+        },
+        "content": {
+          "title": "Your content",
+          "text": "What you add to Daybook stays yours. You let Daybook store and show it to you, and to the members of any workspace you share, so the app can work."
+        },
+        "account": {
+          "title": "Your account",
+          "text": "Keep your sign-in safe. You can stop using Daybook at any time and ask us to delete your account, as the privacy policy explains."
+        },
+        "service": {
+          "title": "The service",
+          "text": "Daybook is offered as it is, without warranties. It may change, pause or stop, and we can't promise it will always be available or free of mistakes. Keep your own copy of anything important."
+        },
+        "liability": {
+          "title": "Liability",
+          "text": "As far as the law allows, Daybook isn't responsible for indirect losses, such as missed deadlines or lost work, that come from using it."
+        },
+        "changes": {
+          "title": "Changes",
+          "text": "If these terms change, we'll update this page and the date at the top. Using Daybook after a change means you accept the new terms."
+        }
+      }
+    }
   }
 }
