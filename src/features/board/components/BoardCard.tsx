@@ -70,7 +70,6 @@ export function BoardCard({
         onClick={tapped(onOpen)}
         onKeyDown={onKeyDown}
         aria-describedby="board-help"
-        aria-label={`${t.key}: ${t.title}`}
         className="flex w-full flex-col gap-2 rounded-xl px-3 pt-2.5 pb-14 text-left sm:pb-9"
       >
         <span className="flex items-start justify-between gap-2">

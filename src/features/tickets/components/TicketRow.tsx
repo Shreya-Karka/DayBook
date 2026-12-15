@@ -64,7 +64,6 @@ export function TicketRow({
         type="button"
         onClick={onOpen}
         className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left sm:min-h-0"
-        aria-label={`Open ${ticket.key}: ${ticket.title}`}
       >
         <PriorityDot priority={ticket.priority} />
         <span className="text-faint w-16 shrink-0 font-mono text-xs">{ticket.key}</span>
