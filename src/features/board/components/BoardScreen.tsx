@@ -1,0 +1,284 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import useSWR from "swr";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/cn";
+import { fetcher } from "@/lib/http-client";
+import { settingsKey, type UserSettingsDto } from "@/features/settings/settings.types";
+import { NewTicketDialog } from "@/features/tickets/components/NewTicketDialog";
+import { TicketPanelHost } from "@/features/tickets/components/TicketPanelHost";
+import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTickets";
+import { useToast } from "@/components/ui/Toast";
+import {
+  PRIORITY_LABEL,
+  STATUS_LABEL,
+  TICKET_PRIORITIES,
+  TICKET_STATUSES,
+  type TicketDto,
+  type TicketStatus,
+} from "@/features/tickets/ticket.types";
+import {
+  BOARD_SORTS,
+  boardColumns,
+  DEFAULT_VIEW,
+  hiddenCount,
+  neighbourStatus,
+  SORT_LABEL,
+  togglePriority,
+  type BoardView,
+} from "../board";
+import { BoardCard } from "./BoardCard";
+
+const VIEW_STORAGE = "daybook.board.view";
+
+/**
+ * The board (DB-34): To do, Doing and Done as columns. Drag a card to
+ * another column, or focus it and press the left or right arrow, to change
+ * its status. It saves at once and the toast has Undo. The filter and sort
+ * are kept on this device.
+ */
+export function BoardScreen({ workspaceId }: { workspaceId: string }) {
+  const data = useWorkspaceTickets(workspaceId);
+  const { tickets, error, isLoading, add, update } = data;
+  const toast = useToast();
+  const { data: settings } = useSWR<UserSettingsDto>(settingsKey, fetcher);
+  const [view, setView] = useState<BoardView>(DEFAULT_VIEW);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overColumn, setOverColumn] = useState<TicketStatus | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const focusAfterMove = useRef<string | null>(null);
+  const cardRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  // The view is saved per device. Read it after the first render, so the
+  // server's render and the browser's first render match.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VIEW_STORAGE) ?? "null") as BoardView | null;
+      if (saved && BOARD_SORTS.includes(saved.sort) && Array.isArray(saved.priorities)) {
+        setView({
+          sort: saved.sort,
+          priorities: saved.priorities.filter((p) => TICKET_PRIORITIES.includes(p)),
+        });
+      }
+    } catch {
+      // A broken saved view just means the default one.
+    }
+  }, []);
+  const changeView = (next: BoardView) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_STORAGE, JSON.stringify(next));
+    } catch {
+      // Private mode: the view lasts until the page closes.
+    }
+  };
+
+  const columns = useMemo(() => boardColumns(tickets, view), [tickets, view]);
+  const hidden = hiddenCount(tickets, view);
+
+  // After a keyboard move, keep focus on the card in its new column.
+  useEffect(() => {
+    const id = focusAfterMove.current;
+    if (!id) return;
+    focusAfterMove.current = null;
+    cardRefs.current.get(id)?.focus();
+  }, [columns]);
+
+  function move(ticket: TicketDto, status: TicketStatus, how: "drag" | "keys") {
+    if (ticket.status === status) return;
+    if (how === "keys") focusAfterMove.current = ticket.id;
+    setAnnouncement(`Moved ${ticket.key} to ${STATUS_LABEL[status]}`);
+    void update(ticket, { status });
+  }
+
+  function onCardKey(e: React.KeyboardEvent, ticket: TicketDto) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const next = neighbourStatus(ticket.status, e.key === "ArrowLeft" ? -1 : 1);
+    if (next) move(ticket, next, "keys");
+    else setAnnouncement(`${ticket.key} is already in ${STATUS_LABEL[ticket.status]}`);
+  }
+
+  function onDrop(e: React.DragEvent, status: TicketStatus) {
+    e.preventDefault();
+    const id = e.dataTransfer.getData("text/plain") || dragId;
+    setOverColumn(null);
+    setDragId(null);
+    const ticket = tickets.find((t) => t.id === id);
+    if (ticket) move(ticket, status, "drag");
+  }
+
+  return (
+    <section className="flex flex-col gap-5" aria-labelledby="board-title">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 id="board-title" className="font-display text-2xl font-bold tracking-tight">
+          Board
+        </h1>
+        <Button variant="primary" onClick={() => setCreating(true)}>
+          <Icon name="plus" size={18} />
+          New ticket
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div role="group" aria-label="Show urgency" className="flex flex-wrap items-center gap-1.5">
+          <span className="text-muted mr-1 text-sm">Show</span>
+          <Chip
+            pressed={view.priorities.length === 0}
+            onClick={() => changeView({ ...view, priorities: [] })}
+          >
+            All
+          </Chip>
+          {TICKET_PRIORITIES.map((p) => (
+            <Chip
+              key={p}
+              pressed={view.priorities.includes(p)}
+              onClick={() => changeView(togglePriority(view, p))}
+            >
+              {PRIORITY_LABEL[p]}
+            </Chip>
+          ))}
+        </div>
+        <div role="group" aria-label="Sort cards by" className="flex items-center gap-1.5">
+          <span className="text-muted mr-1 text-sm">Sort by</span>
+          {BOARD_SORTS.map((s) => (
+            <Chip
+              key={s}
+              pressed={view.sort === s}
+              onClick={() => changeView({ ...view, sort: s })}
+            >
+              {SORT_LABEL[s]}
+            </Chip>
+          ))}
+        </div>
+        {hidden > 0 && (
+          <p className="text-faint text-xs">
+            {hidden} {hidden === 1 ? "ticket is" : "tickets are"} hidden by the filter.
+          </p>
+        )}
+      </div>
+
+      <p id="board-help" className="sr-only">
+        Press the left or right arrow to move this ticket to another column. Press Enter to open it.
+      </p>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
+
+      {error ? (
+        <div role="alert" className="bg-urgent-soft text-urgent rounded-2xl px-5 py-4 text-sm">
+          The board didn&apos;t load. Check your connection and refresh the page.
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-3">
+          {TICKET_STATUSES.map((status) => (
+            <div
+              key={status}
+              role="region"
+              aria-label={`${STATUS_LABEL[status]} column`}
+              onDragOver={(e) => {
+                if (!dragId) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (overColumn !== status) setOverColumn(status);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverColumn(null);
+              }}
+              onDrop={(e) => onDrop(e, status)}
+              className={cn(
+                "bg-surface-2/60 flex min-h-48 flex-col gap-2 rounded-2xl border-2 border-transparent p-3 transition",
+                overColumn === status && "border-accent bg-accent/10",
+              )}
+            >
+              <h2 className="text-muted flex items-center gap-2 px-1 text-sm font-semibold">
+                {STATUS_LABEL[status]}
+                <span className="bg-surface rounded-full px-2 py-0.5 text-xs">
+                  {isLoading ? "…" : columns[status].length}
+                </span>
+              </h2>
+              {isLoading ? (
+                [0, 1].map((i) => (
+                  <div key={i} className="bg-surface h-20 animate-pulse rounded-xl" />
+                ))
+              ) : columns[status].length === 0 ? (
+                <p className="text-faint border-line rounded-xl border border-dashed px-3 py-6 text-center text-sm">
+                  {dragId ? "Drop here" : "Nothing here"}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {columns[status].map((t) => (
+                    <BoardCard
+                      key={t.id}
+                      ticket={t}
+                      timeZone={settings?.timeZone ?? null}
+                      selected={t.id === openId}
+                      dragging={t.id === dragId}
+                      buttonRef={(el) => {
+                        if (el) cardRefs.current.set(t.id, el);
+                        else cardRefs.current.delete(t.id);
+                      }}
+                      onOpen={() => setOpenId(t.id)}
+                      onKeyDown={(e) => onCardKey(e, t)}
+                      onMove={(s) => move(t, s, "drag")}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("text/plain", t.id);
+                        e.dataTransfer.effectAllowed = "move";
+                        setDragId(t.id);
+                      }}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setOverColumn(null);
+                      }}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <NewTicketDialog
+        workspaceId={workspaceId}
+        open={creating}
+        onClose={() => setCreating(false)}
+        onCreated={(t) => {
+          void add(t);
+          toast({ message: `Added ${t.key}` });
+        }}
+      />
+      <TicketPanelHost data={data} openId={openId} onOpen={setOpenId} />
+    </section>
+  );
+}
+
+function Chip({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        "h-8 rounded-full border px-3 text-sm font-medium transition",
+        pressed
+          ? "border-brand bg-brand text-brand-ink"
+          : "border-line bg-surface text-muted hover:text-ink",
+      )}
+    >
+      {children}
+    </button>
+  );
+}

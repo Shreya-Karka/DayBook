@@ -36,6 +36,34 @@ test.describe("demo journey", () => {
     await expect(page.getByText("Try moving this ticket to Doing")).toBeVisible();
   });
 
+  test("the Board tab shows the three columns", async ({ page }) => {
+    await page.getByRole("link", { name: "Board" }).click();
+    await expect(page).toHaveURL(/\/app\/[^/]+\/board$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Board" })).toBeVisible();
+    for (const column of ["To do", "Doing", "Done"]) {
+      await expect(page.getByRole("region", { name: `${column} column` })).toBeVisible();
+    }
+    await expect(page.getByRole("group", { name: "Show urgency" })).toBeVisible();
+  });
+
+  test("a card moves between columns with the arrow keys", async ({ page }) => {
+    test.skip(isRemote, "Writes data, so it runs only against the local build.");
+    await page.getByRole("link", { name: "Board" }).click();
+    const todo = page.getByRole("region", { name: "To do column" });
+    const doing = page.getByRole("region", { name: "Doing column" });
+    const card = todo.getByRole("button", { name: /Try moving this ticket to Doing/ });
+    await card.focus();
+    await page.keyboard.press("ArrowRight");
+    const moved = doing.getByRole("button", { name: /Try moving this ticket to Doing/ });
+    await expect(moved).toBeVisible();
+    await expect(moved).toBeFocused();
+    // Put it back so the demo stays the same for the next run.
+    await page.keyboard.press("ArrowLeft");
+    await expect(
+      todo.getByRole("button", { name: /Try moving this ticket to Doing/ }),
+    ).toBeVisible();
+  });
+
   test("quick add puts a new ticket on the list", async ({ page }) => {
     test.skip(isRemote, "Writes data, so it runs only against the local build.");
     await page.getByRole("link", { name: "Tickets" }).click();
