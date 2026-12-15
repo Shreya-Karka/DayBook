@@ -7,6 +7,13 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
+### Changed
+
+- New Daybook logo (DB-219): a green D holding a lime block of time, with a
+  coral clock, on a soft sage square. It is the header mark, the browser tab
+  icon and the home-screen icon, and Daybook can now be added to a phone's
+  home screen with its own name and icon.
+
 ## [1.1.1] - 2026-12-15
 
 A hotfix for two scheduling bugs found on v1.1.0.
