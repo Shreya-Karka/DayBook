@@ -18,6 +18,7 @@ export function NavTabs({ workspaceId }: { workspaceId: string }) {
             key={item.segment || "home"}
             href={workspaceHref(workspaceId, item.segment)}
             aria-current={active ? "page" : undefined}
+            aria-label={item.label}
             className={cn(
               "flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition",
               active

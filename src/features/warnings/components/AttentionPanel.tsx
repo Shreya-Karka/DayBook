@@ -16,7 +16,8 @@ const SHOW = 4;
 /**
  * "Needs attention" (DB-32): overdue tickets, urgent tickets with no time,
  * and coming days planned past the workday. Hidden when all is well. Used
- * on Tickets now and on the Today screen (DB-33).
+ * on the Tickets screen; Today has its own "Needs a time" and "Needs a
+ * decision" panels (DB-33).
  */
 export function AttentionPanel({
   tickets,
