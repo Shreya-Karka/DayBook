@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Installing Daybook on a phone (DB-227): the web app manifest, the service
- * worker, and the "You're offline" page it shows when the connection drops.
+ * Installing Daybook on a phone (DB-227): the web app manifest and the service
+ * worker, which shows a "You're offline" page when the connection drops.
  * They need no account and change no data.
  */
 
@@ -20,25 +20,23 @@ test("the service worker is always checked for a newer version", async ({ reques
   expect(res.headers()["cache-control"]).toContain("no-cache");
 });
 
-test("with no connection, pages show a clear offline message", async ({ page, context }) => {
+// The "You're offline" page itself is checked in
+// src/features/pwa/service-worker.test.ts: Playwright's offline switch cuts
+// the page's network but not the service worker's, so a browser test can't
+// show it.
+test("the service worker takes charge of pages after the first visit", async ({ page }) => {
   await page.goto("/");
-  // The worker installs on the first visit; wait until it controls the page.
-  await page.evaluate(async () => {
+  const controlled = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise((resolve) =>
         navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }),
       );
     }
+    return navigator.serviceWorker.controller?.scriptURL ?? null;
   });
-
-  await context.setOffline(true);
-  await page.goto("/privacy").catch(() => undefined);
-  await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-
-  await context.setOffline(false);
-  await page.getByRole("button", { name: "Try again" }).click();
+  expect(controlled).toMatch(/\/sw\.js$/);
+  await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
 });
 
