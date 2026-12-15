@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { signOutAction } from "@/server/auth/actions";
+import { SHOW_SHORTCUTS_EVENT } from "@/features/shortcuts/shortcut-events";
 import { initialOf, type ShellUser } from "../shell.types";
 import { useDismiss } from "../use-dismiss";
 
@@ -51,6 +52,18 @@ export function UserMenu({ user }: { user: ShellUser }) {
               <p className="truncate text-sm font-semibold">{user.name ?? "Signed in"}</p>
               {user.email && <p className="text-muted truncate text-xs">{user.email}</p>}
             </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                close();
+                window.dispatchEvent(new Event(SHOW_SHORTCUTS_EVENT));
+              }}
+              className="hover:bg-surface-2 border-line hidden min-h-11 w-full items-center gap-3 rounded-xl border-t px-3 py-2.5 text-left text-sm transition sm:flex"
+            >
+              <Icon name="keyboard" size={18} className="text-muted" /> Keyboard shortcuts
+              <span className="text-faint ml-auto text-xs">?</span>
+            </button>
             <form action={signOutAction} className="border-line border-t pt-1">
               <button
                 type="submit"

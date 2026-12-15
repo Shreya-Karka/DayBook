@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { ApiError } from "@/lib/http-client";
 import { formatDuration, formatRelativeDay, formatTime, fromDayKey } from "@/lib/dates";
 import { parseQuickAdd, toTicketInput } from "@/features/scheduling/quick-add";
+import { ADD_PARAM } from "@/features/shortcuts/shortcut-events";
 import { ticketApi } from "../ticket.api";
 import { PRIORITY_STYLE } from "../ticket.format";
 import { PRIORITY_LABEL, type TicketDto } from "../ticket.types";
@@ -17,17 +18,12 @@ function dueWord(day: Date): string {
   return label === "Today" || label === "Tomorrow" ? label.toLowerCase() : label;
 }
 
-/** True when the key press happened while typing somewhere else. */
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
-}
-
 /**
  * One line to add work, typed like a sentence:
  * "Prep interview tomorrow 4pm 90m p1". As you type, small chips show how
  * the line was understood, so nothing surprises you when you press Enter.
- * Press N anywhere on the page to jump here.
+ * Press C (or N) anywhere on the page to jump here: the shortcut lives in
+ * KeyboardShortcuts, which finds this box by its data-quick-add mark.
  */
 export function QuickAdd({
   workspaceId,
@@ -42,16 +38,13 @@ export function QuickAdd({
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // "C" on a screen with no quick add brings you to Today with ?add=1 (DB-38).
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "n" && e.key !== "N") return;
-      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
-      if (document.querySelector("[role='dialog']")) return;
-      e.preventDefault();
-      inputRef.current?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(ADD_PARAM)) return;
+    inputRef.current?.focus();
+    url.searchParams.delete(ADD_PARAM);
+    window.history.replaceState(null, "", url.toString());
   }, []);
 
   const draft = useMemo(() => {
@@ -115,12 +108,13 @@ export function QuickAdd({
             }
           }}
           aria-label="Add work"
+          data-quick-add=""
           aria-describedby="quick-add-hint"
           placeholder="Add work… try “Prep interview tomorrow 4pm 90m p1”"
           className="placeholder:text-faint h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none"
         />
-        <span className="hidden sm:inline-flex" title="Press N to jump here">
-          <Kbd>N</Kbd>
+        <span className="hidden sm:inline-flex" title="Press C to jump here">
+          <Kbd>C</Kbd>
         </span>
       </div>
       {draft ? (
