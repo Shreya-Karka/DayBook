@@ -6,6 +6,7 @@ import { formatLocale } from "@/i18n/formats";
 import { RegionProvider } from "@/i18n/RegionProvider";
 import { Inter, Inter_Tight } from "next/font/google";
 import { MotionProvider } from "@/components/ui/MotionProvider";
+import { ServiceWorkerRegister } from "@/features/pwa/components/ServiceWorkerRegister";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider>
           <RegionProvider region={region}>
             <MotionProvider>{children}</MotionProvider>
+            <ServiceWorkerRegister />
           </RegionProvider>
         </NextIntlClientProvider>
       </body>

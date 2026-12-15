@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { LocaleSync } from "@/features/settings/components/LocaleSync";
 import { TimeZoneSync } from "@/features/settings/components/TimeZoneSync";
+import { InstallHint } from "@/features/pwa/components/InstallHint";
+import { OfflineBanner } from "@/features/pwa/components/OfflineBanner";
 import { KeyboardShortcuts } from "@/features/shortcuts/components/KeyboardShortcuts";
 import type { WorkspaceDto } from "@/features/workspaces/workspace.types";
 import type { ShellUser } from "../shell.types";
@@ -61,11 +63,13 @@ export function AppShell({
         </div>
         {/* A thin band in the logo's colours under the bar (DB-224). */}
         <div aria-hidden className="from-accent via-sage to-coral h-1 bg-gradient-to-r" />
+        <OfflineBanner />
       </header>
       <main
         id="main"
         className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-6 pb-28 sm:px-6 sm:py-8"
       >
+        <InstallHint />
         {children}
       </main>
       <BottomTabs workspaceId={workspace.id} />
