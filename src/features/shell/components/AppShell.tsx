@@ -40,7 +40,7 @@ export function AppShell({
           <Link
             href={`/app/${workspace.id}`}
             aria-label="Daybook home"
-            className="shrink-0 rounded-xl p-1"
+            className="grid size-11 shrink-0 place-items-center rounded-xl sm:size-auto sm:p-1"
           >
             <Logo size={30} />
           </Link>

@@ -1,9 +1,9 @@
 import "server-only";
-import { prisma } from "@/server/db/prisma";
+import { prisma, type Db } from "@/server/db/prisma";
 import { NotFoundError, ValidationError } from "@/server/http/errors";
 import { assertMember } from "@/features/workspaces/workspace.service";
 import { allocateTicketNumber } from "@/features/workspaces/workspace.repository";
-import { toNoteDto, toTicketDetailDto, toTicketDto } from "./ticket.mapper";
+import { toNoteDto, toTicketDetailDto, toTicketDto, type TicketRow } from "./ticket.mapper";
 import { fromIsoDay, planTicketUpdate } from "./ticket.rules";
 import type {
   AddNoteInput,
@@ -58,40 +58,51 @@ export async function createTicket(
     }
   }
 
-  const now = new Date();
-  const status = input.status ?? "TODO";
-
   // Number allocation, ticket insert and the "created" event commit together
   // or not at all.
-  const row = await prisma.$transaction(async (tx) => {
-    const number = await allocateTicketNumber(workspaceId, tx);
-    const ticket = await repo.insertTicket(
-      {
-        workspaceId,
-        number,
-        title: input.title,
-        description: input.description ?? "",
-        status,
-        priority: input.priority ?? "MEDIUM",
-        scheduledStart: input.scheduledStart ? new Date(input.scheduledStart) : null,
-        durationMinutes: input.durationMinutes ?? 60,
-        dueDate: fromIsoDay(input.dueDate ?? null),
-        completedAt: status === "DONE" ? now : null,
-        parentId: input.parentId ?? null,
-        createdById: userId,
-      },
-      tx,
-    );
-    await repo.insertEvents(
-      ticket.id,
-      userId,
-      [{ type: "CREATED", fromValue: null, toValue: null }],
-      tx,
-    );
-    return ticket;
-  });
+  const row = await prisma.$transaction((tx) => insertNewTicket(tx, userId, workspaceId, input));
 
   return toTicketDto(row);
+}
+
+/**
+ * Writes one new ticket, with its number and "created" event, inside a
+ * transaction the caller opened. Checks nothing: createTicket checks access
+ * first. The demo sign-in uses it to add its samples under its own lock.
+ */
+export async function insertNewTicket(
+  tx: Db,
+  userId: string,
+  workspaceId: string,
+  input: CreateTicketInput,
+): Promise<TicketRow> {
+  const now = new Date();
+  const status = input.status ?? "TODO";
+  const number = await allocateTicketNumber(workspaceId, tx);
+  const ticket = await repo.insertTicket(
+    {
+      workspaceId,
+      number,
+      title: input.title,
+      description: input.description ?? "",
+      status,
+      priority: input.priority ?? "MEDIUM",
+      scheduledStart: input.scheduledStart ? new Date(input.scheduledStart) : null,
+      durationMinutes: input.durationMinutes ?? 60,
+      dueDate: fromIsoDay(input.dueDate ?? null),
+      completedAt: status === "DONE" ? now : null,
+      parentId: input.parentId ?? null,
+      createdById: userId,
+    },
+    tx,
+  );
+  await repo.insertEvents(
+    ticket.id,
+    userId,
+    [{ type: "CREATED", fromValue: null, toValue: null }],
+    tx,
+  );
+  return ticket;
 }
 
 export async function createFollowUp(
