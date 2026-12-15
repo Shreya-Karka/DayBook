@@ -20,7 +20,7 @@ vi.mock("@/features/calendar/google-calendar.client", async () => {
   return {
     GoogleAuthRevokedError,
     GoogleUnavailableError,
-    refreshAccessToken: async () => ({ accessToken: "fresh", expiresAt: 4_000_000_000 }),
+    refreshAccessToken: async () => ({ accessToken: "fresh", expiresAt: 2_000_000_000 }),
     queryFreeBusy: async () => {
       if (google.freeBusyFails) throw new GoogleUnavailableError("down");
       return google.busy;
@@ -63,7 +63,7 @@ async function personWithGoogle(scope: string, refreshToken: string | null = "re
       scope,
       refresh_token: refreshToken,
       access_token: "access-1",
-      expires_at: 4_000_000_000,
+      expires_at: 2_000_000_000,
     },
   });
   session.userId = user.id;
