@@ -297,7 +297,9 @@
     "title": "Needs attention",
     "urgentNoTime": "Urgent, needs a time",
     "moreOverdue": "and {count} more overdue",
-    "moreUrgent": "and {count} more urgent with no time"
+    "moreUrgent": "and {count} more urgent with no time",
+    "clash": "Clashes with a meeting {day}, {time}",
+    "moreClashes": "and {count} more that clash with meetings"
   },
   "scheduling": {
     "load": {
@@ -514,11 +516,28 @@
     "showDay": "Show this day",
     "busy": "Busy",
     "busyAt": "Busy, {time}",
-    "blockLabel": "{key}: {title}, {time}",
     "resize": "Drag to change the length",
     "toPlan": "To plan",
     "toPlanHint": "Drag a ticket onto a time. Or open it and pick one of the suggested times.",
-    "allPlanned": "Everything has a time."
+    "allPlanned": "Everything has a time.",
+    "connection": {
+      "title": "Calendar",
+      "hint": "Connect Google Calendar so plans go around your meetings. Daybook only sees when you're busy, never what the meetings are or who is in them.",
+      "loading": "Checking your calendar…",
+      "failed": "We couldn't check your calendar. Refresh the page to try again.",
+      "state": {
+        "connected": "Google Calendar is connected. Busy times update every 5 minutes.",
+        "not_connected": "Google Calendar isn't connected.",
+        "reconnect_needed": "Google Calendar stopped sharing busy times. Connect it again."
+      },
+      "connect": "Connect Google Calendar",
+      "reconnect": "Connect again",
+      "disconnect": "Disconnect",
+      "disconnecting": "Disconnecting…",
+      "disconnected": "Google Calendar is disconnected. Meetings no longer show.",
+      "disconnectFailed": "Disconnecting didn't work. Try again.",
+      "notSetUp": "Google sign-in isn't set up on this site yet, so the calendar can't be connected."
+    }
   },
   "settings": {
     "failed": "Settings didn't load. Check your connection and refresh the page.",

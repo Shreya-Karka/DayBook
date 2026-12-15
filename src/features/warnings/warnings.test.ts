@@ -5,10 +5,11 @@ import {
   isMovedOften,
   isPastDue,
   isPlannedTimePassed,
+  meetingClash,
   MOVED_OFTEN,
   needsTime,
 } from "./warnings";
-import { dayLoadWarning, movedTimes, overdueReason } from "./warnings.format";
+import { clashNote, dayLoadWarning, movedTimes, overdueReason } from "./warnings.format";
 import { tEn } from "@/i18n/test-utils";
 
 const now = new Date(2026, 11, 15, 10, 0); // Tue Dec 15, 10:00 on this machine (Chicago in tests)
@@ -100,6 +101,7 @@ describe("attentionList", () => {
     expect(attentionList([ticket({ dueDate: "2026-12-20" })], now)).toEqual({
       overdue: [],
       needsTime: [],
+      clashes: [],
     });
   });
 });
@@ -145,6 +147,67 @@ describe("warning words", () => {
     expect(overdueReason(ticket({ dueDate: "2026-12-12" }), tEn, now)).toBe("Was due Sat, Dec 12");
     expect(overdueReason(ticket({ scheduledStart: "2026-12-15T14:00:00.000Z" }), tEn, now)).toBe(
       "Planned time passed",
+    );
+  });
+});
+
+describe("meetings that clash with planned work (DB-40)", () => {
+  // Wed Dec 16, 2:00 to 3:00 PM on this machine.
+  const planned = ticket({
+    scheduledStart: new Date(2026, 11, 16, 14, 0).toISOString(),
+    durationMinutes: 60,
+  });
+  const meeting = (h: number, m: number, minutes: number) => ({
+    start: new Date(2026, 11, 16, h, m).toISOString(),
+    end: new Date(2026, 11, 16, h, m + minutes).toISOString(),
+  });
+
+  it("finds a meeting that overlaps the planned time", () => {
+    const m = meeting(14, 30, 60);
+    expect(meetingClash(planned, [m], now)).toEqual(m);
+  });
+
+  it("ignores meetings that only touch the edges", () => {
+    expect(meetingClash(planned, [meeting(13, 0, 60), meeting(15, 0, 30)], now)).toBeNull();
+  });
+
+  it("returns the earliest of several clashes", () => {
+    const early = meeting(13, 30, 60);
+    expect(meetingClash(planned, [meeting(14, 45, 30), early], now)).toEqual(early);
+  });
+
+  it("doesn't nag about done, unplanned or finished work", () => {
+    const m = meeting(14, 0, 60);
+    expect(meetingClash({ ...planned, status: "DONE" }, [m], now)).toBeNull();
+    expect(meetingClash({ ...planned, scheduledStart: null }, [m], now)).toBeNull();
+    const later = new Date(2026, 11, 16, 15, 0);
+    expect(meetingClash(planned, [m], later)).toBeNull();
+  });
+
+  it("lists clashes in the attention panel, but not twice for overdue work", () => {
+    const m = meeting(14, 0, 30);
+    const second = ticket({
+      id: "t2",
+      scheduledStart: new Date(2026, 11, 16, 9, 0).toISOString(),
+    });
+    const out = attentionList([planned, second], now, [m, meeting(9, 30, 15)]);
+    expect(out.clashes.map((c) => c.ticket.id)).toEqual(["t2", "t1"]);
+
+    const late = ticket({
+      id: "t3",
+      dueDate: "2026-12-14",
+      scheduledStart: new Date(2026, 11, 16, 14, 0).toISOString(),
+    });
+    expect(attentionList([late], now, [m]).clashes).toEqual([]);
+  });
+
+  it("has no clashes without a calendar", () => {
+    expect(attentionList([planned], now).clashes).toEqual([]);
+  });
+
+  it("says when the clashing meeting is", () => {
+    expect(clashNote(meeting(14, 30, 60), tEn, "en-US")).toBe(
+      "Clashes with a meeting Wed, Dec 16, 2:30 PM",
     );
   });
 });

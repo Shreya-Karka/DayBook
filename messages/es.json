@@ -297,7 +297,9 @@
     "title": "Necesita atención",
     "urgentNoTime": "Urgente, necesita una hora",
     "moreOverdue": "y {count} vencidos más",
-    "moreUrgent": "y {count} urgentes más sin hora"
+    "moreUrgent": "y {count} urgentes más sin hora",
+    "clash": "Choca con una reunión el {day}, {time}",
+    "moreClashes": "y {count} más que chocan con reuniones"
   },
   "scheduling": {
     "load": {
@@ -514,11 +516,28 @@
     "showDay": "Mostrar este día",
     "busy": "Ocupado",
     "busyAt": "Ocupado, {time}",
-    "blockLabel": "{key}: {title}, {time}",
     "resize": "Arrastra para cambiar la duración",
     "toPlan": "Por planificar",
     "toPlanHint": "Arrastra un ticket a una hora. O ábrelo y elige una de las horas sugeridas.",
-    "allPlanned": "Todo tiene una hora."
+    "allPlanned": "Todo tiene una hora.",
+    "connection": {
+      "title": "Calendario",
+      "hint": "Conecta Google Calendar para que los planes eviten tus reuniones. Daybook solo ve cuándo estás ocupado, nunca de qué tratan las reuniones ni quién asiste.",
+      "loading": "Revisando tu calendario…",
+      "failed": "No pudimos revisar tu calendario. Actualiza la página para intentarlo de nuevo.",
+      "state": {
+        "connected": "Google Calendar está conectado. Las horas ocupadas se actualizan cada 5 minutos.",
+        "not_connected": "Google Calendar no está conectado.",
+        "reconnect_needed": "Google Calendar dejó de compartir tus horas ocupadas. Vuelve a conectarlo."
+      },
+      "connect": "Conectar Google Calendar",
+      "reconnect": "Volver a conectar",
+      "disconnect": "Desconectar",
+      "disconnecting": "Desconectando…",
+      "disconnected": "Google Calendar está desconectado. Ya no se muestran las reuniones.",
+      "disconnectFailed": "No se pudo desconectar. Inténtalo de nuevo.",
+      "notSetUp": "El inicio de sesión con Google aún no está configurado en este sitio, así que no se puede conectar el calendario."
+    }
   },
   "settings": {
     "failed": "Los ajustes no se cargaron. Revisa tu conexión y recarga la página.",

@@ -7,6 +7,7 @@ import "server-only";
  */
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const FREEBUSY_URL = "https://www.googleapis.com/calendar/v3/freeBusy";
 const TIMEOUT_MS = 8_000;
 
@@ -56,4 +57,20 @@ export async function queryFreeBusy(accessToken: string, from: Date, to: Date) {
     calendars?: Record<string, { busy?: { start: string; end: string }[] }>;
   };
   return body.calendars?.primary?.busy ?? [];
+}
+
+/**
+ * Asks Google to forget the grant. Best effort: if Google doesn't answer, the
+ * caller still forgets the tokens, so Daybook can't use them either way.
+ */
+export async function revokeToken(token: string) {
+  const res = await fetch(REVOKE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  // 400 means the token was already invalid, which is the outcome we want.
+  if (!res.ok && res.status !== 400)
+    throw new GoogleUnavailableError(`Revoke failed: ${res.status}`);
 }
