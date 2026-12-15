@@ -10,6 +10,7 @@ import { DueChip } from "@/features/tickets/components/DueChip";
 import { RepeatChip } from "@/features/tickets/components/RepeatChip";
 import { ChecklistBadge } from "@/features/checklists/components/TicketChecklist";
 import { PriorityPill } from "@/features/tickets/components/PriorityPill";
+import { PRIORITY_STYLE } from "@/features/tickets/ticket.format";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { isMovedOften } from "@/features/warnings/warnings";
 import type { TicketStatus } from "@/features/tickets/ticket.types";
@@ -66,18 +67,22 @@ export function BoardCard({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       className={cn(
-        "group bg-surface shadow-card relative cursor-grab rounded-xl border transition select-none [-webkit-touch-callout:none] active:cursor-grabbing",
+        "group bg-surface shadow-card relative cursor-grab overflow-hidden rounded-2xl border transition select-none [-webkit-touch-callout:none] hover:-translate-y-0.5 active:cursor-grabbing",
         selected ? "border-accent" : "border-line hover:border-faint",
         dragging && "opacity-40",
       )}
     >
+      <span
+        aria-hidden
+        className={cn("absolute inset-y-0 left-0 w-1.5", PRIORITY_STYLE[t.priority].stripe)}
+      />
       <button
         ref={buttonRef}
         type="button"
         onClick={tapped(onOpen)}
         onKeyDown={onKeyDown}
         aria-describedby="board-help"
-        className="flex w-full flex-col gap-2 rounded-xl px-3 pt-2.5 pb-14 text-left sm:pb-9"
+        className="flex w-full flex-col gap-2 rounded-2xl pt-3 pr-3 pb-14 pl-4.5 text-left sm:pb-9"
       >
         <span className="flex items-start justify-between gap-2">
           <span className={cn("min-w-0 font-medium", done && "text-muted line-through")}>
