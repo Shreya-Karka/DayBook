@@ -24,7 +24,15 @@
     "didntSave": "No se guardó. Vuelve a intentarlo.",
     "missingTicket": "No se pudo abrir {key}. Puede que se haya eliminado, que se terminara hace más de dos semanas o que esté en otro espacio de trabajo.",
     "checklistFull": "Una lista puede tener hasta {max} elementos.",
-    "checklistChanged": "La lista cambió mientras tanto. Actualiza e inténtalo de nuevo."
+    "checklistChanged": "La lista cambió mientras tanto. Actualiza e inténtalo de nuevo.",
+    "import": {
+      "tooBig": "Ese archivo pesa más de 2 MB. Exporta menos incidencias e inténtalo de nuevo.",
+      "empty": "Ese archivo no tiene incidencias.",
+      "notJira": "No parece una exportación de Jira. Necesita las columnas Summary e Issue key.",
+      "tooManyRows": "Ese archivo tiene más de 500 incidencias. Exporta menos e inténtalo de nuevo.",
+      "badQuotes": "No se pudo leer ese archivo: unas comillas nunca se cierran. Vuelve a exportarlo desde Jira.",
+      "changed": "Algunos de estos tickets se importaron mientras tanto, así que no se guardó nada. Inténtalo de nuevo."
+    }
   },
   "meta": {
     "description": "Tus tickets y tu tiempo en un solo lugar: un tablero para lo importante y un calendario para cuándo ocurre.",
@@ -735,5 +743,41 @@
         }
       }
     }
+  },
+  "import": {
+    "title": "Importar desde Jira",
+    "hint": "Trae tus tickets desde una exportación CSV de Jira, hasta 500 incidencias y 2 MB. Verás lo que se añadirá antes de guardar nada.",
+    "howTo": "En Jira, abre tu lista de incidencias, elige Exportar y luego Exportar CSV (todos los campos).",
+    "choose": "Elegir un archivo CSV",
+    "reading": "Leyendo el archivo…",
+    "failed": "No se pudo leer ese archivo. Inténtalo de nuevo.",
+    "newTickets": "{count, plural, one {# ticket nuevo para añadir} other {# tickets nuevos para añadir}}",
+    "nothingNew": "No hay nada nuevo que añadir de este archivo.",
+    "alreadyHere": "{count, plural, one {# incidencia ya se importó} other {# incidencias ya se importaron}} antes y se dejarán como están.",
+    "problemsTitle": "{count, plural, one {# fila no se puede leer} other {# filas no se pueden leer}} y se dejarán fuera",
+    "line": "Línea {line}",
+    "problems": {
+      "noSummary": "No tiene resumen.",
+      "noKey": "No tiene clave de incidencia.",
+      "badKey": "La clave no tiene la forma ABC-12.",
+      "badDueDate": "Daybook no puede leer la fecha de vencimiento.",
+      "duplicateKey": "La misma clave aparece en una línea anterior."
+    },
+    "columns": {
+      "key": "Clave",
+      "title": "Resumen",
+      "priority": "Prioridad",
+      "status": "Estado",
+      "due": "Vence"
+    },
+    "noDue": "Ninguna",
+    "more": "Y {count} más.",
+    "labelsNote": "Daybook aún no tiene etiquetas, así que las etiquetas van al final de cada descripción.",
+    "save": "Añadir {count, plural, one {# ticket} other {# tickets}}",
+    "saving": "Añadiendo…",
+    "another": "Elegir otro archivo",
+    "added": "{count, plural, one {# ticket añadido} other {# tickets añadidos}} desde Jira.",
+    "openBoard": "Abrir el tablero",
+    "saveFailed": "No se añadió nada. Inténtalo de nuevo."
   }
 }

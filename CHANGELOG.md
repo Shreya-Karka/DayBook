@@ -12,6 +12,13 @@ a minor bump (0.1 to 0.2) can change behaviour.
 - A privacy policy at /privacy and terms of service at /terms (DB-220), open
   to everyone and linked from the home page footer. Google needs both before
   Daybook's Google sign-in can be published.
+- Import from Jira in Settings (DB-228). Pick a Jira CSV export (up to 500
+  issues and 2 MB) and see what will be added before anything is saved.
+  Summary, description, priority, status and due date come across; labels go
+  at the end of the description, since Daybook has no labels yet. Rows that
+  can't be read are listed with the reason and left out, the rest are added
+  all at once or not at all, and importing the same file again skips issues
+  already brought in, matched on the Jira key.
 
 ### Changed
 

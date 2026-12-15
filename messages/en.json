@@ -24,7 +24,15 @@
     "didntSave": "That didn't save. Please try again.",
     "missingTicket": "Couldn't open {key}. It may have been deleted, finished more than two weeks ago, or be in another workspace.",
     "checklistFull": "A checklist can have up to {max} items.",
-    "checklistChanged": "The checklist changed meanwhile. Refresh and try again."
+    "checklistChanged": "The checklist changed meanwhile. Refresh and try again.",
+    "import": {
+      "tooBig": "That file is over 2 MB. Export fewer issues and try again.",
+      "empty": "That file has no issues in it.",
+      "notJira": "That doesn't look like a Jira export. It needs Summary and Issue key columns.",
+      "tooManyRows": "That file has more than 500 issues. Export fewer and try again.",
+      "badQuotes": "That file couldn't be read: a quote mark is never closed. Export it from Jira again.",
+      "changed": "Some of these tickets were imported meanwhile, so nothing was saved. Please try again."
+    }
   },
   "meta": {
     "description": "Your tickets and your time in one place: a board for what matters, a calendar for when it happens.",
@@ -735,5 +743,41 @@
         }
       }
     }
+  },
+  "import": {
+    "title": "Import from Jira",
+    "hint": "Bring your tickets over from a Jira CSV export, up to 500 issues and 2 MB. You'll see what will be added before anything is saved.",
+    "howTo": "In Jira, open your issue list, choose Export, then Export CSV (all fields).",
+    "choose": "Choose a CSV file",
+    "reading": "Reading the file…",
+    "failed": "That file couldn't be read. Please try again.",
+    "newTickets": "{count, plural, one {# new ticket to add} other {# new tickets to add}}",
+    "nothingNew": "There's nothing new to add from this file.",
+    "alreadyHere": "{count, plural, one {# issue was} other {# issues were}} imported before and will be left as they are.",
+    "problemsTitle": "{count, plural, one {# row can't be read} other {# rows can't be read}} and will be left out",
+    "line": "Line {line}",
+    "problems": {
+      "noSummary": "It has no summary.",
+      "noKey": "It has no issue key.",
+      "badKey": "The issue key isn't like ABC-12.",
+      "badDueDate": "The due date isn't one Daybook can read.",
+      "duplicateKey": "The same issue key is on an earlier line."
+    },
+    "columns": {
+      "key": "Key",
+      "title": "Summary",
+      "priority": "Priority",
+      "status": "Status",
+      "due": "Due"
+    },
+    "noDue": "None",
+    "more": "And {count} more.",
+    "labelsNote": "Daybook has no labels yet, so labels go at the end of each description.",
+    "save": "Add {count, plural, one {# ticket} other {# tickets}}",
+    "saving": "Adding…",
+    "another": "Choose another file",
+    "added": "{count, plural, one {# ticket was} other {# tickets were}} added from Jira.",
+    "openBoard": "Open the board",
+    "saveFailed": "Nothing was added. Please try again."
   }
 }
