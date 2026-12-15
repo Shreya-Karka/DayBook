@@ -1,10 +1,10 @@
 import type { DayLoadDto } from "@/features/scheduling/scheduling.types";
 import { formatDayWord } from "@/features/scheduling/scheduling.format";
 import type { TicketDto } from "@/features/tickets/ticket.types";
-import { formatDay, formatDuration, fromDayKey } from "@/lib/dates";
+import { formatDay, formatDuration, formatTime, fromDayKey } from "@/lib/dates";
 import { zonedTime } from "@/lib/zoned-time";
 import type { T } from "@/i18n/translate";
-import { isPastDue } from "./warnings";
+import { isPastDue, type MeetingBlock } from "./warnings";
 
 /** Words for the warnings (DB-32). Pure, so the wording is tested too. */
 
@@ -42,3 +42,9 @@ export function overdueReason(
 
 /** "Moved 4 times", for the hover text on the "Moved often" pill. */
 export const movedTimes = (n: number, t: T) => t("warnings.movedTimes", { count: n });
+
+/** "Meeting Dec 17, 3:00 PM": when the clashing meeting starts (DB-40). */
+export const clashNote = (meeting: MeetingBlock, t: T, locale?: string) => {
+  const at = new Date(meeting.start);
+  return t("warnings.clash", { day: formatDay(at, locale), time: formatTime(at, locale) });
+};
