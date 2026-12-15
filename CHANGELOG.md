@@ -7,7 +7,18 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
-Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
+Nothing yet.
+
+## [1.0.0] - 2026-12-15
+
+The first release (DB-43), at the end of Sprint 5. Daybook brings tickets and
+time together: track work with urgency, status, notes and follow-ups, then
+plan it into your day around your meetings. It works in English and Spanish,
+with a keyboard, on a phone and with a screen reader.
+
+Still to come: real Google and email sign-in on production needs the owner's
+Google and Resend keys (DB-22), and separate QA and Staging databases need two
+Neon branches (DB-184).
 
 ### Added
 
@@ -52,3 +63,6 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - The testing environment is now called **test env** everywhere: Vercel preview with its own Neon branch `test-env` (DB-45).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
+
+[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Shreya-Karka/DayBook/releases/tag/v1.0.0
