@@ -19,7 +19,7 @@ export function BottomTabs({ workspaceId }: { workspaceId: string }) {
   return (
     <nav
       aria-label={t("screens")}
-      className="bg-surface border-line fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] sm:hidden"
+      className="bg-surface/95 border-line fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.18)] backdrop-blur sm:hidden"
     >
       <ul className="flex">
         {NAV_ITEMS.map((item) => {

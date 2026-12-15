@@ -5,89 +5,111 @@
  * bg-surface or text-muted, so light and dark themes come from one place.
  * The theme is "system" by default; a toggle sets data-theme on <html>.
  *
+ * Colours come from the logo (DB-222): deep green, sage, lime, coral and
+ * cream. Coral and sage are for shapes (dots, bars, lines, panels), never for
+ * small text; use --urgent for coral-coloured words.
+ *
  * Every text colour meets WCAG AA (4.5:1) on canvas, surface, surface-2 and
- * its own "-soft" background, in both themes (DB-159). Check a new colour
- * before adding it; the accessibility scan in e2e/ fails the build if not.
+ * its own "-soft" background, in both themes (DB-159). theme-contrast.test.ts
+ * checks this, and the accessibility scan in e2e/ checks the real pages.
  */
 :root {
   color-scheme: light;
-  --canvas: #f3f5f1;
-  --surface: #ffffff;
-  --surface-2: #edf1eb;
-  --surface-3: #e2e8df;
-  --line: #d9e1d6;
-  --ink: #0f1f1a;
-  --muted: #5b6b64;
-  --faint: #5f6e68;
+  --canvas: #f6f3ea;
+  --surface: #fffdf8;
+  --surface-2: #efeadb;
+  --surface-3: #e4ddc9;
+  --line: #e2dbc8;
+  --ink: #15241e;
+  --muted: #57625a;
+  --faint: #5b655d;
   --brand: #00463c;
-  --brand-ink: #e6f5c8;
+  --brand-ink: #e8f5cf;
   --brand-text: #00463c;
   --accent: #b6e04a;
   --accent-ink: #13300f;
-  --urgent: #c03520;
-  --high: #8f5600;
-  --medium: #146d61;
-  --low: #5f6f68;
-  --urgent-soft: #fde6e1;
-  --high-soft: #fcefd9;
-  --medium-soft: #dcf1ed;
-  --low-soft: #eaefec;
-  --busy: #dfe5dc;
-  --shadow: 0 1px 2px rgb(15 31 26 / 0.06), 0 8px 24px -12px rgb(15 31 26 / 0.18);
+  --coral: #ff6b4a;
+  --coral-ink: #2a0b03;
+  --sage: #c9dcb5;
+  --urgent: #b83218;
+  --high: #8a5200;
+  --medium: #14695c;
+  --low: #5a645d;
+  --success: #2d6a1f;
+  --urgent-soft: #ffe2d8;
+  --high-soft: #fbecd2;
+  --medium-soft: #dcefe6;
+  --low-soft: #ebe8df;
+  --success-soft: #e2efcf;
+  --busy: #e9e3d3;
+  --glow: linear-gradient(135deg, #e3eed2 0%, #f6f3ea 55%, #ffe9df 100%);
+  --shadow: 0 1px 2px rgb(21 36 30 / 0.05), 0 10px 28px -14px rgb(21 36 30 / 0.22);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #0b1412;
-  --surface: #111d1a;
-  --surface-2: #172622;
-  --surface-3: #1f312c;
-  --line: #243a34;
-  --ink: #e6efea;
-  --muted: #93a8a0;
-  --faint: #869a92;
+  --canvas: #0d1513;
+  --surface: #14201c;
+  --surface-2: #1a2824;
+  --surface-3: #23342e;
+  --line: #2a3d36;
+  --ink: #eef2e7;
+  --muted: #a2b1a7;
+  --faint: #96a69b;
   --brand: #0f4d42;
-  --brand-ink: #e6f5c8;
+  --brand-ink: #e8f5cf;
   --brand-text: #c3ec63;
   --accent: #c3ec63;
   --accent-ink: #10260b;
-  --urgent: #ff7a66;
-  --high: #f0a83c;
-  --medium: #3cc2ae;
-  --low: #8fa39b;
-  --urgent-soft: #3a1d19;
-  --high-soft: #352816;
-  --medium-soft: #12322d;
-  --low-soft: #1c2925;
-  --busy: #1b2b27;
+  --coral: #ff7a5c;
+  --coral-ink: #2a0b03;
+  --sage: #2f4434;
+  --urgent: #ff8a70;
+  --high: #f2ac45;
+  --medium: #4fc8b3;
+  --low: #97a89e;
+  --success: #93d97a;
+  --urgent-soft: #3d1f18;
+  --high-soft: #362915;
+  --medium-soft: #13332d;
+  --low-soft: #1d2a26;
+  --success-soft: #1d331a;
+  --busy: #1c2a26;
+  --glow: linear-gradient(135deg, #17302a 0%, #14201c 55%, #2c1d17 100%);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --canvas: #0b1412;
-    --surface: #111d1a;
-    --surface-2: #172622;
-    --surface-3: #1f312c;
-    --line: #243a34;
-    --ink: #e6efea;
-    --muted: #93a8a0;
-    --faint: #869a92;
+    --canvas: #0d1513;
+    --surface: #14201c;
+    --surface-2: #1a2824;
+    --surface-3: #23342e;
+    --line: #2a3d36;
+    --ink: #eef2e7;
+    --muted: #a2b1a7;
+    --faint: #96a69b;
     --brand: #0f4d42;
-    --brand-ink: #e6f5c8;
+    --brand-ink: #e8f5cf;
     --brand-text: #c3ec63;
     --accent: #c3ec63;
     --accent-ink: #10260b;
-    --urgent: #ff7a66;
-    --high: #f0a83c;
-    --medium: #3cc2ae;
-    --low: #8fa39b;
-    --urgent-soft: #3a1d19;
-    --high-soft: #352816;
-    --medium-soft: #12322d;
-    --low-soft: #1c2925;
-    --busy: #1b2b27;
+    --coral: #ff7a5c;
+    --coral-ink: #2a0b03;
+    --sage: #2f4434;
+    --urgent: #ff8a70;
+    --high: #f2ac45;
+    --medium: #4fc8b3;
+    --low: #97a89e;
+    --success: #93d97a;
+    --urgent-soft: #3d1f18;
+    --high-soft: #362915;
+    --medium-soft: #13332d;
+    --low-soft: #1d2a26;
+    --success-soft: #1d331a;
+    --busy: #1c2a26;
+    --glow: linear-gradient(135deg, #17302a 0%, #14201c 55%, #2c1d17 100%);
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
   }
 }
@@ -108,6 +130,11 @@
   --color-brand-text: var(--brand-text);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-coral: var(--coral);
+  --color-coral-ink: var(--coral-ink);
+  --color-sage: var(--sage);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-urgent: var(--urgent);
   --color-high: var(--high);
   --color-medium: var(--medium);
@@ -118,6 +145,7 @@
   --color-low-soft: var(--low-soft);
   --color-busy: var(--busy);
   --shadow-card: var(--shadow);
+  --radius-card: 1.25rem;
 }
 
 html,
@@ -168,4 +196,9 @@ select {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The soft sage-to-coral wash behind page headers (DB-224). */
+.bg-glow {
+  background: var(--glow);
 }

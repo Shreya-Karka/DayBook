@@ -59,6 +59,8 @@ export function AppShell({
             <UserMenu user={user} />
           </div>
         </div>
+        {/* A thin band in the logo's colours under the bar (DB-224). */}
+        <div aria-hidden className="from-accent via-sage to-coral h-1 bg-gradient-to-r" />
       </header>
       <main
         id="main"
