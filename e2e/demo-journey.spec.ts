@@ -98,6 +98,8 @@ test.describe("demo journey", () => {
     await expect(page).toHaveURL(/\/app\/[^/]+\/calendar$/);
     await expect(page.getByRole("heading", { level: 1, name: "Calendar" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "To plan" })).toBeVisible();
+    // Phones open on one day, so pick the week first (DB-258).
+    await page.getByRole("radio", { name: "Week" }).click();
     await expect(page.locator("[data-day]")).toHaveCount(7);
     await page.getByRole("radio", { name: "Day" }).click();
     await expect(page.locator("[data-day]")).toHaveCount(1);

@@ -29,6 +29,12 @@ import {
 
 /** Height of one hour on screen. */
 export const HOUR_PX = 48;
+/**
+ * Shortest a planned block is drawn: its button is then at least 24px tall,
+ * the smallest tap target WCAG 2.5.8 allows (DB-262). A 15-minute ticket
+ * would otherwise be a 10px sliver that a finger can't hit.
+ */
+export const MIN_BLOCK_PX = 28;
 
 export interface DragInfo {
   ticket: TicketDto;
@@ -360,7 +366,7 @@ export function CalendarGrid({
                   const laid = lanes.get(b.id) ?? { lane: 0, lanes: 1 };
                   const style = {
                     top: px(b.seg.startMin),
-                    height: Math.max(px(b.seg.endMin - b.seg.startMin), 14),
+                    height: Math.max(px(b.seg.endMin - b.seg.startMin), MIN_BLOCK_PX),
                     left: `${(laid.lane / laid.lanes) * 100}%`,
                     width: `${100 / laid.lanes}%`,
                   };

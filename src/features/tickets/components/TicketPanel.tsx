@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useRef, useState } from "react";
@@ -56,6 +56,9 @@ export function TicketPanel({
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const isOpen = Boolean(ticket);
+  // With "reduce motion" on, the panel only fades: no slide. Safari could
+  // otherwise leave it at its starting place for a moment (DB-263).
+  const slide = useReducedMotion() ? 0 : 40;
 
   // Esc closes the panel. A dialog on top (like "Delete this ticket?") closes
   // first. A field you are typing in is left first, so its change is saved.
@@ -101,9 +104,9 @@ export function TicketPanel({
             tabIndex={-1}
             role="dialog"
             aria-label={`${ticket.key}: ${ticket.title}`}
-            initial={{ x: 40, opacity: 0 }}
+            initial={{ x: slide, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            exit={{ x: 40, opacity: 0 }}
+            exit={{ x: slide, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 36 }}
             className="bg-surface border-line shadow-card fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l outline-none"
           >
