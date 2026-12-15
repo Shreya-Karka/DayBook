@@ -51,9 +51,11 @@ through the same path, starting again at Dev.
   - `AUTH_SECRET`: one for Production, one for all previews.
   - `DEMO_SIGNIN=true` for Preview only, so the **Try the demo** button shows
     on Dev, QA and Staging but never in production.
-- **Neon** (project `daybook`): branches `main`, `dev`, `qa`, `staging`. Each
-  deploy runs the database migrations first (`npm run vercel-build`), so every
-  database is always up to date with its branch.
+- **Neon** (project `daybook`): branches `main`, `dev`, `qa`, `staging`. `qa`
+  and `staging` were made on 15 December 2026 from test data, never from
+  production, so no real person's data is in a test database. Each deploy runs
+  the database migrations first (`npm run vercel-build`), so every database is
+  always up to date with its branch.
 - **GitHub Actions:** the checks run on pull requests to every branch and on
   pushes to all four. The nightly browser tests also run against the QA link
   when the repository variable `QA_URL` is set.
@@ -89,6 +91,9 @@ through the same path, starting again at Dev.
 - On Vercel's free plan, Dev, QA and Staging are "previews": Vercel asks
   visitors to log in to Vercel before opening them, unless that protection is
   turned off in Vercel's **Deployment Protection** settings.
-- Until Google and email sign-in are set up (DB-22), Staging also uses the
-  demo sign-in. Once real sign-in exists, Staging should switch it off so it
-  matches production.
+- Google and email sign-in are set up (DB-22), but Staging still shows the
+  demo sign-in. To make Staging match production, set `DEMO_SIGNIN` to
+  `false` for the `staging` Git branch in Vercel.
+- The QA browser tests need `QA_URL`. If Vercel's Deployment Protection is on
+  for previews, they also need the repository secret
+  `VERCEL_AUTOMATION_BYPASS_SECRET`, or the QA job stops at Vercel's login.
