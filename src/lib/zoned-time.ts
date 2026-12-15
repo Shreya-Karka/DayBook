@@ -113,6 +113,18 @@ export function addDayKey(day: string, days: number): string {
   return new Date(Date.UTC(y, m, d + days)).toISOString().slice(0, 10);
 }
 
+/**
+ * Minutes after midnight that the clock in `timeZone` shows at `instant`,
+ * from 0 to 1439. On a clock-change day this is the wall clock, not the
+ * time since midnight: 9:00 AM is always 540.
+ */
+export function minuteInZone(instant: Date, timeZone: string): number {
+  const zone = isKnownTimeZone(timeZone) ? timeZone : "UTC";
+  const wall = instant.getTime() + offsetMs(instant, zone);
+  const ms = ((wall % 86_400_000) + 86_400_000) % 86_400_000;
+  return Math.floor(ms / 60_000);
+}
+
 /** 0 = Sunday ... 6 = Saturday, for a calendar day. */
 export function weekdayOfDayKey(day: string): number {
   const [y, m, d] = parseDayKey(day);

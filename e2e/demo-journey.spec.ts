@@ -64,6 +64,36 @@ test.describe("demo journey", () => {
     ).toBeVisible();
   });
 
+  test("the Calendar tab shows the week and the day", async ({ page }) => {
+    await page.getByRole("link", { name: "Calendar" }).click();
+    await expect(page).toHaveURL(/\/app\/[^/]+\/calendar$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Calendar" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "To plan" })).toBeVisible();
+    await expect(page.locator("[data-day]")).toHaveCount(7);
+    await page.getByRole("radio", { name: "Day" }).click();
+    await expect(page.locator("[data-day]")).toHaveCount(1);
+    await page.getByRole("radio", { name: "Week" }).click();
+    await expect(page.locator("[data-day]")).toHaveCount(7);
+  });
+
+  test("a planned ticket moves on the calendar with the arrow keys", async ({ page }) => {
+    test.skip(isRemote, "Writes data, so it runs only against the local build.");
+    const title = `Calendar check ${Date.now()}`;
+    const box = page.getByRole("textbox", { name: "Add work" });
+    await box.fill(`${title} today 3pm 30m`);
+    await box.press("Enter");
+    await expect(page.getByText(title).first()).toBeVisible();
+
+    await page.getByRole("link", { name: "Calendar" }).click();
+    const block = page.getByRole("button", { name: new RegExp(`^[A-Z]+-\\d+: ${title}, 3:00`) });
+    await expect(block).toBeVisible();
+    await block.focus();
+    await page.keyboard.press("ArrowDown");
+    const moved = page.getByRole("button", { name: new RegExp(`^[A-Z]+-\\d+: ${title}, 3:15`) });
+    await expect(moved).toBeVisible();
+    await expect(moved).toBeFocused();
+  });
+
   test("quick add puts a new ticket on the list", async ({ page }) => {
     test.skip(isRemote, "Writes data, so it runs only against the local build.");
     await page.getByRole("link", { name: "Tickets" }).click();
