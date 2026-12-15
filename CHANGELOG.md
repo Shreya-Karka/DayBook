@@ -29,6 +29,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Plan it for me on Tickets: one button places your unplanned work into the next 7 days, most urgent and soonest due first, around what is already busy; a preview shows each time and what didn't fit and why, nothing changes until you press Plan, and one Undo takes the whole plan back (DB-31).
 - Warnings on Tickets: a "Needs attention" panel lists overdue tickets, urgent tickets with no time, days planned past your working hours and work planned on a day off; rows show red "Planned time passed", "Needs a time" and "Moved often" (3 or more moves) badges; new `GET /api/me/day-loads` gives how full each of the next 7 days is in your time zone (DB-32).
 - Nightly test run on GitHub Actions: every night at 2 AM Chicago time, and by hand, it runs the unit, integration and new Playwright browser tests (landing page, sign-in, private pages stay private, the demo journey with quick add) on a fresh build, keeps the Playwright report and traces for 14 days, and can also test the test env once its address is saved (DB-144).
+- Guide for running the browser tests in VS Code, IntelliJ or the command line (DB-145).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
 
