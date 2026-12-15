@@ -59,7 +59,6 @@ export function PlanList({
               <button
                 type="button"
                 onClick={() => onOpen(t.id)}
-                aria-label={`${t.key}: ${t.title}. ${formatDuration(t.durationMinutes)}. Open to plan it.`}
                 className={cn(
                   "border-line hover:border-faint bg-surface-2/40 flex w-full flex-col gap-1.5 rounded-xl border px-3 py-2 text-left transition",
                 )}

@@ -349,16 +349,19 @@ export function CalendarGrid({
                         aria-describedby="calendar-help"
                         className={cn(
                           "shadow-card flex h-full w-full cursor-grab flex-col overflow-hidden border-l-4 px-2 py-1 text-left text-xs active:cursor-grabbing",
-                          PRIORITY_STYLE[t.priority].pill,
+                          // Done work is greyed with a line through, not faded, so
+                          // its text still meets contrast (DB-159).
+                          t.status === "DONE"
+                            ? "bg-surface-2 text-muted line-through"
+                            : PRIORITY_STYLE[t.priority].pill,
                           EDGE[t.priority],
                           b.seg.fromBefore ? "rounded-t-none" : "rounded-t-lg",
                           b.seg.goesOn ? "rounded-b-none" : "rounded-b-lg",
-                          t.status === "DONE" && "opacity-60 line-through",
                           openId === t.id && "ring-accent ring-2",
                         )}
                       >
                         <span className="text-ink truncate font-semibold">{t.title}</span>
-                        {tall && <span className="truncate opacity-80">{range}</span>}
+                        {tall && <span className="truncate">{range}</span>}
                       </button>
                       {!b.seg.goesOn && t.status !== "DONE" && (
                         <span

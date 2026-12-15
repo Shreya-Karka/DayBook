@@ -277,12 +277,7 @@ function PlannedRow({
         {time}
         <span className="text-faint block text-xs">{formatDuration(t.durationMinutes)}</span>
       </span>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="min-h-11 min-w-0 flex-1 text-left"
-        aria-label={`Open ${t.key}: ${t.title}`}
-      >
+      <button type="button" onClick={onOpen} className="min-h-11 min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">
           <PriorityDot priority={t.priority} />
           <span className={cn("truncate font-medium", done && "text-muted line-through")}>
@@ -370,7 +365,6 @@ function Line({
         type="button"
         onClick={() => onOpen(ticket.id)}
         className="hover:bg-surface-2 flex min-h-11 w-full flex-col justify-center rounded-lg px-2 py-1.5 text-left transition sm:min-h-0"
-        aria-label={`Open ${ticket.key}: ${ticket.title}. ${note}`}
       >
         <span className="flex items-center gap-2">
           <PriorityDot priority={ticket.priority} />

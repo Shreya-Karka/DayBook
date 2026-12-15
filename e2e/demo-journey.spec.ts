@@ -66,7 +66,7 @@ test.describe("demo journey", () => {
 
   test("a ticket has its own link that opens its panel", async ({ page }) => {
     await page.getByRole("link", { name: "Board" }).click();
-    const card = page.getByRole("button", { name: /: Open a ticket and add a note$/ });
+    const card = page.getByRole("button", { name: /^Open a ticket and add a note/ });
     const panel = page.getByRole("dialog", { name: /: Open a ticket and add a note$/ });
 
     // Opening puts the ticket in the address and moves focus into the panel.
