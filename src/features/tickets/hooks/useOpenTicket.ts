@@ -8,6 +8,7 @@ import {
   parseTicketParam,
   withTicketParam,
 } from "../ticket-link";
+import { OPEN_TICKET_EVENT, type OpenTicketDetail } from "@/features/shortcuts/shortcut-events";
 import type { WorkspaceTickets } from "./useWorkspaceTickets";
 
 /** Writes the address without a new history entry, so Back leaves the screen as before. */
@@ -77,6 +78,19 @@ export function useOpenTicket(data: Pick<WorkspaceTickets, "tickets" | "isLoadin
     const key = ticketId ? (ticketsRef.current.find((t) => t.id === ticketId)?.key ?? null) : null;
     writeAddress(key);
   }, []);
+
+  // "Find a ticket" (DB-38) asks the screen that is showing to open a ticket.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const key = (e as CustomEvent<OpenTicketDetail>).detail?.key;
+      if (!key) return;
+      const found = findTicketByKey(ticketsRef.current, key);
+      if (found) setOpenId(found.id);
+      else toast({ message: missingTicketMessage(key), tone: "error" });
+    };
+    window.addEventListener(OPEN_TICKET_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_TICKET_EVENT, onOpen);
+  }, [setOpenId, toast]);
 
   return [openId, setOpenId] as const;
 }

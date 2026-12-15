@@ -18,6 +18,7 @@ import type { TicketDto } from "@/features/tickets/ticket.types";
 import { rangeLabel, stepFocus, visibleDays, type CalendarMode } from "../calendar-view";
 import { CalendarGrid, type DragInfo, type TicketChange } from "./CalendarGrid";
 import { PlanList } from "./PlanList";
+import { CALENDAR_WEEK_EVENT } from "@/features/shortcuts/shortcut-events";
 
 const MODE_STORAGE = "daybook.calendar.mode";
 /** Narrower than Tailwind's sm breakpoint (640px). */
@@ -58,6 +59,10 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
     if (saved === "week" || saved === "day") setMode(saved);
     // A week is too wide for a phone, so phones start on one day (DB-37).
     else if (window.matchMedia(PHONE_QUERY).matches) setMode("day");
+    // The W shortcut (DB-38) asks for the week, also when the Calendar is already showing.
+    const toWeek = () => setMode("week");
+    window.addEventListener(CALENDAR_WEEK_EVENT, toWeek);
+    return () => window.removeEventListener(CALENDAR_WEEK_EVENT, toWeek);
   }, []);
   const changeMode = (next: CalendarMode) => {
     setMode(next);

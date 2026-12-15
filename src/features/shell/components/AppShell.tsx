@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { TimeZoneSync } from "@/features/settings/components/TimeZoneSync";
+import { KeyboardShortcuts } from "@/features/shortcuts/components/KeyboardShortcuts";
 import type { WorkspaceDto } from "@/features/workspaces/workspace.types";
 import type { ShellUser } from "../shell.types";
 import { BottomTabs } from "./BottomTabs";
@@ -29,6 +30,7 @@ export function AppShell({
   return (
     <div className="flex min-h-dvh flex-col">
       <TimeZoneSync />
+      <KeyboardShortcuts workspaceId={workspace.id} />
       <a
         href="#main"
         className="bg-accent text-accent-ink sr-only z-50 rounded-xl px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
