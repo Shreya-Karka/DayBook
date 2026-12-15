@@ -113,6 +113,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(`${title} today 3pm 30m`);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await expect(page.getByText(title).first()).toBeVisible();
 
     await page.getByRole("link", { name: "Calendar" }).click();
@@ -133,6 +136,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(title);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await expect(page.getByText(title).first()).toBeVisible();
   });
   test("finishing a repeating ticket adds the next one (DB-199)", async ({ page }) => {
@@ -143,6 +149,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(`${title} every day`);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await page.getByText(title).first().click();
 
     const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
@@ -167,6 +176,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(title);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await page.getByText(title).first().click();
 
     const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
