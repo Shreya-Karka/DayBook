@@ -12,10 +12,15 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * E2E_DEMO=true turns on the "Try the demo" journey, which needs a site where
  * the demo sign-in is switched on (the test env, or the nightly local build).
+ *
+ * E2E_ALL_BROWSERS=true (DB-258) also runs every test in Firefox, Safari's
+ * engine (WebKit) and on two phones: an iPhone (Safari) and a Pixel (Chrome).
+ * Without it only desktop Chrome runs, which keeps pull requests quick.
  */
 const PORT = Number(process.env.PORT ?? 3100);
 const remoteUrl = process.env.E2E_BASE_URL?.replace(/\/$/, "");
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+const allBrowsers = process.env.E2E_ALL_BROWSERS === "true";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -33,7 +38,17 @@ export default defineConfig({
       ? { "x-vercel-protection-bypass": bypass, "x-vercel-set-bypass-cookie": "true" }
       : undefined,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    ...(allBrowsers
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          { name: "webkit", use: { ...devices["Desktop Safari"] } },
+          { name: "iphone-safari", use: { ...devices["iPhone 13"] } },
+          { name: "android-chrome", use: { ...devices["Pixel 7"] } },
+        ]
+      : []),
+  ],
   webServer: remoteUrl
     ? undefined
     : {

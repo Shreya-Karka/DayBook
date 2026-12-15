@@ -85,6 +85,11 @@ Nightly tests > Run workflow**.
   visitors to log in to previews, also save Vercel's "Protection Bypass for
   Automation" value as the repository secret `VERCEL_AUTOMATION_BYPASS_SECRET`.
   Until then that job is skipped.
+- **Other browsers and phones (DB-258):** the same run repeats every browser
+  test in Firefox, Safari's engine (WebKit), on an iPhone and on an Android
+  phone. Locally: `E2E_ALL_BROWSERS=true npm run test:e2e`.
+- **Each environment (DB-258):** smoke, security-header and speed checks run
+  against Dev, QA and Staging. They read pages and change nothing.
 
 ## Run browser tests in your editor
 
