@@ -30,7 +30,7 @@ permissions:
 jobs:
   full:
     name: All tests on a fresh build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
 
     # A throwaway database, the same as the pull request checks use.
@@ -104,7 +104,7 @@ jobs:
     name: Browser tests on the test env
     # Runs only once the test env address is saved as a repository variable.
     if: ${{ vars.TEST_ENV_URL != '' && github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       E2E_BASE_URL: ${{ vars.TEST_ENV_URL }}
