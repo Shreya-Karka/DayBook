@@ -206,4 +206,33 @@ test.describe("demo journey", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
   });
+
+  test("Insights compares this week with the last one (DB-226)", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Screens" })
+      .getByRole("link", { name: "Review", exact: true })
+      .click();
+    await page
+      .getByRole("navigation", { name: "Review views" })
+      .getByRole("link", { name: "Insights" })
+      .click();
+    await expect(page).toHaveURL(/\/review\/insights$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Insights" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Planned and done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Most moved" })).toBeVisible();
+    // Review stays the active screen in the menu while Insights is open.
+    await expect(
+      page
+        .getByRole("navigation", { name: "Screens" })
+        .getByRole("link", { name: "Review", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+
+    await page.getByRole("button", { name: "Previous week" }).click();
+    await expect(page.getByText(/^This week, /)).toHaveCount(0);
+    await page
+      .getByRole("navigation", { name: "Review views" })
+      .getByRole("link", { name: "Week" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "Weekly review" })).toBeVisible();
+  });
 });

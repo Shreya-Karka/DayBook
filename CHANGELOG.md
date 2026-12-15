@@ -12,6 +12,10 @@ a minor bump (0.1 to 0.2) can change behaviour.
 - A privacy policy at /privacy and terms of service at /terms (DB-220), open
   to everyone and linked from the home page footer. Google needs both before
   Daybook's Google sign-in can be published.
+- Insights (DB-226), next to the weekly review: planned hours against the
+  part that got done, for the chosen week and the week before, planned time
+  split by urgency, and the tickets moved twice or more, so they can be
+  split or dropped. Planned hours match the weekly review.
 
 ### Changed
 

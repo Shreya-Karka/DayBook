@@ -53,7 +53,8 @@ const PRIORITY_ORDER = { URGENT: 0, HIGH: 1, MEDIUM: 2, LOW: 3 } as const;
 const byUrgency = (a: ReviewTicketDto, b: ReviewTicketDto) =>
   PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || a.key.localeCompare(b.key);
 
-const inWeek = (iso: string | null, from: Date, to: Date) => {
+/** True when the instant falls inside [from, to). */
+export const inWeek = (iso: string | null, from: Date, to: Date) => {
   if (!iso) return false;
   const t = new Date(iso).getTime();
   return t >= from.getTime() && t < to.getTime();
