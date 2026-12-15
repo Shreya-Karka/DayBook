@@ -90,7 +90,6 @@ function TicketLine({
         type="button"
         onClick={() => onOpen(ticket.id)}
         className="hover:bg-surface flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition sm:min-h-0"
-        aria-label={`Open ${ticket.key}: ${ticket.title}. ${note}`}
       >
         <PriorityDot priority={ticket.priority} />
         <span className="text-faint w-14 shrink-0 font-mono text-xs">{ticket.key}</span>

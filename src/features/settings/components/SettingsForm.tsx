@@ -122,7 +122,7 @@ export function SettingsForm() {
                 key={d.value}
                 type="button"
                 aria-pressed={on}
-                aria-label={d.long}
+                title={d.long}
                 onClick={() => toggleDay(d.value)}
                 className={cn(
                   "h-11 min-w-14 rounded-xl border px-3 text-sm font-semibold transition",
