@@ -12,6 +12,7 @@ const paths = {
   chevronDown: "M6 9l6 6 6-6",
   chevronUp: "M6 15l6-6 6 6",
   edit: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4",
+  review: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   checklist: "M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9",
   check: "M5 12.5l4.5 4.5L19 7.5",
   clock: "M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",

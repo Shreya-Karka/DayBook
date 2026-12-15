@@ -9,6 +9,13 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ### Added
 
+- Weekly review (DB-201): a new Review tab looks back on one week at a time,
+  in your time zone and with your first day of the week. It lists what you
+  finished, what moved to a later day and how often, and what is still open
+  or overdue, with planned hours next to meeting hours. "Plan open work"
+  runs Plan it for me on the open work, including work missed on an earlier
+  day (Undo puts that back at its old time), and "Copy summary" copies a
+  plain-text summary for a standup or status update.
 - Checklists inside a ticket (DB-200): break a ticket into up to 50 small
   steps. Tick them, rename them, move them up or down with buttons (works
   from the keyboard and on a phone), delete one with Undo, or turn one into

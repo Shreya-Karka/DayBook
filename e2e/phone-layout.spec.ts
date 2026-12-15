@@ -48,7 +48,7 @@ test.describe("phone layout", () => {
   test("the screens are tabs at the bottom", async ({ page }) => {
     const tabs = page.getByRole("navigation", { name: "Screens" });
     await expect(tabs).toBeVisible();
-    for (const name of ["Today", "Tickets", "Board", "Calendar", "Settings"]) {
+    for (const name of ["Today", "Tickets", "Board", "Calendar", "Review", "Settings"]) {
       await expect(tabs.getByRole("link", { name })).toBeVisible();
     }
     await expect(tabs.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
@@ -62,6 +62,7 @@ test.describe("phone layout", () => {
     { tab: "Today", heading: /^Good (morning|afternoon|evening)/ },
     { tab: "Board", heading: "Board" },
     { tab: "Calendar", heading: "Calendar" },
+    { tab: "Review", heading: "Weekly review" },
   ]) {
     test(`${screen.tab} fits the screen and its buttons are easy to tap`, async ({ page }) => {
       await page
