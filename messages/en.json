@@ -35,7 +35,8 @@
       "board": "Board",
       "settings": "Settings",
       "signIn": "Sign in",
-      "checkEmail": "Check your email"
+      "checkEmail": "Check your email",
+      "review": "Weekly review"
     }
   },
   "common": {
@@ -450,7 +451,8 @@
     "calendar": "Calendar",
     "settings": "Settings",
     "screens": "Screens",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "review": "Review"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -619,5 +621,36 @@
     "followUpMade": "Made {key} from the item.",
     "full": "This checklist has {max} items, the most it can hold.",
     "openOnDone": "{count, plural, one {# checklist item is} other {# checklist items are}} still open."
+  },
+  "review": {
+    "title": "Weekly review",
+    "thisWeek": "This week, {week}",
+    "previous": "Previous week",
+    "next": "Next week",
+    "backToThisWeek": "This week",
+    "copy": "Copy summary",
+    "copied": "Summary copied. Paste it into your standup or status update.",
+    "copyFailed": "Couldn't copy. Your browser blocked the clipboard.",
+    "planOpen": "Plan open work",
+    "finished": "Finished",
+    "moved": "Moved",
+    "open": "Still open",
+    "overdue": "Overdue",
+    "missed": "Missed its time",
+    "noneFinished": "Nothing finished yet.",
+    "noneMoved": "Nothing moved. Nice and steady.",
+    "noneOpen": "Nothing left open.",
+    "empty": "A quiet week. Nothing was finished, moved or left open.",
+    "emptyThisWeek": "Nothing yet this week. Finished, moved and open work will show up here as the week goes on.",
+    "hours": "Hours",
+    "plannedHours": "Planned work",
+    "meetingHours": "Meetings",
+    "noCalendar": "Connect Google Calendar in Settings to see meeting hours.",
+    "failed": "Couldn't load this week. Try again in a moment.",
+    "loading": "Loading the week",
+    "summary": {
+      "heading": "Week of {week}",
+      "hours": "Planned work: {planned}. Meetings: {meetings}."
+    }
   }
 }

@@ -186,4 +186,24 @@ test.describe("demo journey", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByText("1 of 2 checklist items done").first()).toBeAttached();
   });
+
+  test("the weekly review shows this week and goes back a week (DB-201)", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Screens" })
+      .getByRole("link", { name: "Review", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/review$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Weekly review" })).toBeVisible();
+    await expect(page.getByText(/^This week, /)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hours" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Previous week" }).click();
+    await expect(page.getByText(/^This week, /)).toHaveCount(0);
+    await page.getByRole("button", { name: "This week", exact: true }).click();
+    await expect(page.getByText(/^This week, /)).toBeVisible();
+
+    await page.getByRole("button", { name: "Plan open work" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
 });

@@ -35,7 +35,8 @@
       "board": "Tablero",
       "settings": "Ajustes",
       "signIn": "Iniciar sesión",
-      "checkEmail": "Revisa tu correo"
+      "checkEmail": "Revisa tu correo",
+      "review": "Resumen semanal"
     }
   },
   "common": {
@@ -450,7 +451,8 @@
     "calendar": "Calendario",
     "settings": "Ajustes",
     "screens": "Pantallas",
-    "skip": "Saltar al contenido"
+    "skip": "Saltar al contenido",
+    "review": "Resumen"
   },
   "shortcuts": {
     "title": "Atajos de teclado",
@@ -619,5 +621,36 @@
     "followUpMade": "Se creó {key} a partir del elemento.",
     "full": "Esta lista tiene {max} elementos, el máximo posible.",
     "openOnDone": "{count, plural, one {# elemento de la lista sigue} other {# elementos de la lista siguen}} sin hacer."
+  },
+  "review": {
+    "title": "Resumen semanal",
+    "thisWeek": "Esta semana, {week}",
+    "previous": "Semana anterior",
+    "next": "Semana siguiente",
+    "backToThisWeek": "Esta semana",
+    "copy": "Copiar resumen",
+    "copied": "Resumen copiado. Pégalo en tu reunión diaria o informe de estado.",
+    "copyFailed": "No se pudo copiar. Tu navegador bloqueó el portapapeles.",
+    "planOpen": "Planificar lo pendiente",
+    "finished": "Terminado",
+    "moved": "Movido",
+    "open": "Sigue abierto",
+    "overdue": "Vencido",
+    "missed": "Se pasó su hora",
+    "noneFinished": "Aún no hay nada terminado.",
+    "noneMoved": "Nada se movió. Bien constante.",
+    "noneOpen": "No queda nada abierto.",
+    "empty": "Una semana tranquila. No se terminó, movió ni quedó abierto nada.",
+    "emptyThisWeek": "Aún no hay nada esta semana. Lo terminado, movido y abierto aparecerá aquí a lo largo de la semana.",
+    "hours": "Horas",
+    "plannedHours": "Trabajo planificado",
+    "meetingHours": "Reuniones",
+    "noCalendar": "Conecta Google Calendar en Ajustes para ver las horas de reuniones.",
+    "failed": "No se pudo cargar esta semana. Inténtalo de nuevo en un momento.",
+    "loading": "Cargando la semana",
+    "summary": {
+      "heading": "Semana del {week}",
+      "hours": "Trabajo planificado: {planned}. Reuniones: {meetings}."
+    }
   }
 }

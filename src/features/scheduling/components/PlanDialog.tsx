@@ -24,8 +24,11 @@ export function PlanDialog({
   open,
   onClose,
   onPlanned,
+  missed = false,
 }: {
   workspaceId: string;
+  /** Also plan again work missed on an earlier day (the weekly review, DB-201). */
+  missed?: boolean;
   open: boolean;
   onClose: () => void;
   onPlanned: (result: PlanResultDto, plan: PlanItemsInput) => void;
@@ -42,18 +45,22 @@ export function PlanDialog({
     setPreview(null);
     setError(null);
     planApi
-      .preview(workspaceId)
+      .preview(workspaceId, missed)
       .then((p) => live && setPreview(p))
       .catch(() => live && setError(t("scheduling.plan.loadFailed")));
     return () => {
       live = false;
     };
-  }, [open, workspaceId, t]);
+  }, [open, workspaceId, missed, t]);
 
   async function accept() {
     if (!preview || preview.placed.length === 0) return;
     const plan: PlanItemsInput = {
-      items: preview.placed.map((p) => ({ ticketId: p.ticketId, scheduledStart: p.start })),
+      items: preview.placed.map((p) => ({
+        ticketId: p.ticketId,
+        scheduledStart: p.start,
+        ...(p.from ? { from: p.from } : {}),
+      })),
     };
     setSaving(true);
     setError(null);

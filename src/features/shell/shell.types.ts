@@ -11,13 +11,13 @@ export interface NavItem {
   /** Path inside the workspace: "" is the workspace home, "settings" is /app/[id]/settings. */
   segment: string;
   /** Its name, under "nav" in messages/<lang>.json. */
-  name: "today" | "tickets" | "board" | "calendar" | "settings";
+  name: "today" | "tickets" | "board" | "calendar" | "review" | "settings";
   icon: IconName;
 }
 
 /**
  * The screens in the top menu. Today is the workspace home (DB-33), Board
- * came with DB-34 and Calendar with DB-35. Every screen lives under /app/[workspaceId]
+ * came with DB-34, Calendar with DB-35 and Review with DB-201. Every screen lives under /app/[workspaceId]
  * so the menu needs no other state.
  */
 export const NAV_ITEMS: NavItem[] = [
@@ -25,6 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
   { segment: "tickets", name: "tickets", icon: "list" },
   { segment: "board", name: "board", icon: "board" },
   { segment: "calendar", name: "calendar", icon: "calendar" },
+  { segment: "review", name: "review", icon: "review" },
   { segment: "settings", name: "settings", icon: "settings" },
 ];
 
