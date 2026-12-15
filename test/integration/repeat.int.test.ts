@@ -4,7 +4,7 @@ import { prisma } from "@/server/db/prisma";
 import * as ticketsRoute from "@/app/api/workspaces/[workspaceId]/tickets/route";
 import * as ticketRoute from "@/app/api/tickets/[ticketId]/route";
 import { ensureDefaultWorkspace } from "@/features/workspaces/workspace.service";
-import { dayInZone } from "@/lib/zoned-time";
+import { dayInZone, zonedTime } from "@/lib/zoned-time";
 import type { TicketDetailDto, TicketDto } from "@/features/tickets/ticket.types";
 
 afterEach(async () => {
@@ -35,23 +35,10 @@ const patch = (ticketId: string, body: Record<string, unknown>) =>
 
 const copiesOf = (ticketId: string) => prisma.ticket.findMany({ where: { repeatOfId: ticketId } });
 
-/** A planned start a few days ahead at 9 AM Chicago, so "today" never gets in the way. */
+/** 9 AM Chicago a few days ahead, so "today" never gets in the way. */
 function nineAmIn(days: number): Date {
-  const d = new Date(Date.now() + days * 86_400_000);
-  const day = dayInZone(d, ZONE);
-  // 9 AM Chicago is 15:00 UTC in winter and 14:00 in summer; ask the zone.
-  for (const hour of [14, 15]) {
-    const at = new Date(`${day}T${String(hour).padStart(2, "0")}:00:00Z`);
-    if (
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: ZONE,
-        hour: "numeric",
-        hourCycle: "h23",
-      }).format(at) === "9"
-    )
-      return at;
-  }
-  throw new Error("no 9 AM");
+  const day = dayInZone(new Date(Date.now() + days * 86_400_000), ZONE);
+  return zonedTime(day, 9 * 60, ZONE);
 }
 
 describe("repeating tickets (DB-199)", () => {
