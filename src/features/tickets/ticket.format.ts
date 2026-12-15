@@ -20,12 +20,14 @@ const isPriority = (v: string | null): v is TicketPriority =>
  * test. The words come from "tickets" in messages/<lang>.json (DB-161).
  */
 
-export const PRIORITY_STYLE: Record<TicketPriority, { dot: string; pill: string }> = {
-  URGENT: { dot: "bg-urgent", pill: "bg-urgent-soft text-urgent" },
-  HIGH: { dot: "bg-high", pill: "bg-high-soft text-high" },
-  MEDIUM: { dot: "bg-medium", pill: "bg-medium-soft text-medium" },
-  LOW: { dot: "bg-low", pill: "bg-low-soft text-low" },
-};
+/** stripe: the coloured edge on cards and rows; urgent work is coral (DB-224). */
+export const PRIORITY_STYLE: Record<TicketPriority, { dot: string; pill: string; stripe: string }> =
+  {
+    URGENT: { dot: "bg-urgent", pill: "bg-urgent-soft text-urgent", stripe: "bg-coral" },
+    HIGH: { dot: "bg-high", pill: "bg-high-soft text-high", stripe: "bg-high" },
+    MEDIUM: { dot: "bg-medium", pill: "bg-medium-soft text-medium", stripe: "bg-medium" },
+    LOW: { dot: "bg-low", pill: "bg-low-soft text-low", stripe: "bg-sage" },
+  };
 
 export const STATUS_DOT: Record<TicketStatus, string> = {
   TODO: "border-2 border-faint",
