@@ -2,8 +2,8 @@
 # opens a pull request. Also runs by hand (Actions > Nightly tests > Run
 # workflow) and on pull requests that change the browser tests themselves.
 #
-# Nothing secret lives in this file. The optional test env run reads:
-#   - repository variable TEST_ENV_URL (the test env address)
+# Nothing secret lives in this file. The optional QA run (DB-184) reads:
+#   - repository variable QA_URL (the QA address, see docs/environments.md)
 #   - repository secret VERCEL_AUTOMATION_BYPASS_SECRET (only if Vercel
 #     deployment protection is on for previews)
 name: Nightly tests
@@ -100,14 +100,14 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  test-env:
-    name: Browser tests on the test env
-    # Runs only once the test env address is saved as a repository variable.
-    if: ${{ vars.TEST_ENV_URL != '' && github.event_name != 'pull_request' }}
+  qa:
+    name: Browser tests on QA
+    # Runs only once the QA address is saved as a repository variable.
+    if: ${{ vars.QA_URL != '' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      E2E_BASE_URL: ${{ vars.TEST_ENV_URL }}
+      E2E_BASE_URL: ${{ vars.QA_URL }}
       E2E_DEMO: "true"
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
 
@@ -132,7 +132,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-test-env
+          name: playwright-report-qa
           path: |
             playwright-report/
             test-results/
