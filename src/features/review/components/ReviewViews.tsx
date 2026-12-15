@@ -29,7 +29,7 @@ export function ReviewViews({
           href={v.href}
           aria-current={current === v.name ? "page" : undefined}
           className={cn(
-            "flex min-h-9 items-center rounded-full px-4 text-sm font-semibold transition",
+            "flex min-h-11 items-center rounded-full px-4 sm:min-h-9 text-sm font-semibold transition",
             current === v.name ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink",
           )}
         >

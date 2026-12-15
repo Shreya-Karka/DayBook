@@ -80,6 +80,20 @@ test.describe("phone layout", () => {
     });
   }
 
+  test("Insights fits the screen and its buttons are easy to tap", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Screens" })
+      .getByRole("link", { name: "Review" })
+      .click();
+    await page
+      .getByRole("navigation", { name: "Review views" })
+      .getByRole("link", { name: "Insights" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "Insights" })).toBeVisible();
+    expect(await pageScrollsSideways(page)).toBe(false);
+    expect(await smallTapTargets(page)).toEqual([]);
+  });
+
   test("touch and hold a card to choose its column", async ({ page }) => {
     await page
       .getByRole("navigation", { name: "Screens" })
