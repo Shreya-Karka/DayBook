@@ -2,14 +2,19 @@ import { describe, expect, it } from "vitest";
 import {
   daySegments,
   dropMinute,
+  EDGE_MAX_STEP,
+  EDGE_PX,
+  edgeScrollStep,
   hourLabel,
   keyChange,
   layoutLanes,
+  movedBeyondSlop,
   nowLine,
   rangeLabel,
   resizedDuration,
   snap,
   stepFocus,
+  TOUCH_SLOP_PX,
   visibleDays,
   weekStart,
   workBands,
@@ -272,5 +277,32 @@ describe("minuteInZone", () => {
   it("reads the wall clock", () => {
     expect(minuteInZone(new Date("2027-03-14T14:00:00Z"), CHICAGO)).toBe(540);
     expect(minuteInZone(new Date("2027-01-05T15:00:00Z"), TOKYO)).toBe(0);
+  });
+});
+
+describe("touch dragging (DB-218)", () => {
+  it("treats a small wobble as resting and a longer move as a scroll", () => {
+    expect(movedBeyondSlop({ x: 100, y: 100 }, { x: 104, y: 106 })).toBe(false);
+    expect(movedBeyondSlop({ x: 100, y: 100 }, { x: 100, y: 100 + TOUCH_SLOP_PX + 1 })).toBe(true);
+    expect(movedBeyondSlop({ x: 100, y: 100 }, { x: 130, y: 100 })).toBe(true);
+  });
+
+  it("scrolls up near the top edge and down near the bottom edge", () => {
+    expect(edgeScrollStep(300, 0, 600)).toBe(0);
+    expect(edgeScrollStep(0, 0, 600)).toBe(-EDGE_MAX_STEP);
+    expect(edgeScrollStep(600, 0, 600)).toBe(EDGE_MAX_STEP);
+    const slow = edgeScrollStep(EDGE_PX - 4, 0, 600);
+    expect(slow).toBeLessThan(0);
+    expect(slow).toBeGreaterThan(-EDGE_MAX_STEP);
+    expect(edgeScrollStep(600 - EDGE_PX + 4, 0, 600)).toBeGreaterThan(0);
+  });
+
+  it("never scrolls faster than the cap, even past the edge", () => {
+    expect(edgeScrollStep(-50, 0, 600)).toBe(-EDGE_MAX_STEP);
+    expect(edgeScrollStep(900, 0, 600)).toBe(EDGE_MAX_STEP);
+  });
+
+  it("doesn't scroll a box too short to have a middle", () => {
+    expect(edgeScrollStep(10, 0, EDGE_PX)).toBe(0);
   });
 });
