@@ -6,10 +6,10 @@ import { expect, test } from "@playwright/test";
  * against any site, the test env and production included.
  */
 
-test("health check answers ok", async ({ request }) => {
+test("health check says the app and the database are up", async ({ request }) => {
   const res = await request.get("/api/health");
   expect(res.status()).toBe(200);
-  expect(await res.json()).toEqual({ ok: true });
+  expect(await res.json()).toMatchObject({ ok: true, app: "up", database: "up" });
 });
 
 test("landing page shows the product and a way to sign in", async ({ page }) => {
