@@ -7,6 +7,21 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
+A hotfix for two scheduling bugs found on v1.1.0.
+
+### Fixed
+
+- You can now set the time a ticket is planned for (DB-217). New ticket and
+  the ticket panel both have a "Planned for" date and time, with a button to
+  clear it. Before, the only way to pick a time was a suggested slot or a drag
+  on the calendar.
+- Dragging a ticket to a time now works on a phone (DB-218). Press and hold a
+  ticket in the calendar or in the "To plan" list, then slide it to a time;
+  the calendar scrolls when your finger nears its top or bottom. The browser's
+  own drag and drop only works with a mouse, so phones could not drag at all.
+
 ## [1.1.0] - 2026-12-15
 
 The second release (DB-202), at the end of Sprint 6. It adds three things
@@ -94,6 +109,7 @@ Neon branches (DB-184).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
 
-[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Shreya-Karka/DayBook/releases/tag/v1.0.0

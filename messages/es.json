@@ -218,6 +218,9 @@
       "title": "Título",
       "dueDate": "Fecha límite",
       "estimate": "Estimación",
+      "plannedFor": "Planificado para",
+      "plannedTime": "Hora",
+      "clearPlanned": "Quitar la hora planificada",
       "whenToDo": "Cuándo hacerlo",
       "details": "Detalles",
       "linked": "Trabajo vinculado",
@@ -541,7 +544,7 @@
     "busyAt": "Ocupado, {time}",
     "resize": "Arrastra para cambiar la duración",
     "toPlan": "Por planificar",
-    "toPlanHint": "Arrastra un ticket a una hora. O ábrelo y elige una de las horas sugeridas.",
+    "toPlanHint": "Arrastra un ticket a una hora. En el móvil, mantenlo pulsado primero. O ábrelo y elige una de las horas sugeridas.",
     "allPlanned": "Todo tiene una hora.",
     "connection": {
       "title": "Calendario",

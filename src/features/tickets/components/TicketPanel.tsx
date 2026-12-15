@@ -22,6 +22,7 @@ import {
   EstimateSelect,
   Field,
   inputClass,
+  PlannedTimeInput,
   PriorityPicker,
   RepeatSelect,
   StatusPicker,
@@ -265,6 +266,13 @@ function PanelBody({
                 ` ${t("tickets.repeat.monthEndNote")}`}
             </p>
           )}
+        </Field>
+        <Field label={t("tickets.fields.plannedFor")} htmlFor="panel-planned">
+          <PlannedTimeInput
+            id="panel-planned"
+            value={ticket.scheduledStart}
+            onChange={(scheduledStart) => onChange({ scheduledStart })}
+          />
         </Field>
         <Field label={t("tickets.fields.whenToDo")}>
           <TicketSuggestions

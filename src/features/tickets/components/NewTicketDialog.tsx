@@ -12,6 +12,7 @@ import {
   EstimateSelect,
   Field,
   inputClass,
+  PlannedTimeInput,
   PriorityPicker,
   StatusPicker,
 } from "./TicketFields";
@@ -22,6 +23,7 @@ const EMPTY = {
   priority: "MEDIUM" as TicketPriority,
   dueDate: null as string | null,
   durationMinutes: 60,
+  scheduledStart: null as string | null,
 };
 
 /** The "New ticket" form. Only the title is required. */
@@ -103,6 +105,13 @@ export function NewTicketDialog({
             />
           </Field>
         </div>
+        <Field label={t("tickets.fields.plannedFor")} htmlFor="new-planned">
+          <PlannedTimeInput
+            id="new-planned"
+            value={form.scheduledStart}
+            onChange={(v) => set("scheduledStart", v)}
+          />
+        </Field>
         {error && (
           <p id="new-error" role="alert" className="text-urgent text-sm">
             {error}
