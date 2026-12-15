@@ -277,11 +277,7 @@ function PlannedRow({
         {time}
         <span className="text-faint block text-xs">{formatDuration(t.durationMinutes)}</span>
       </span>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="min-h-11 min-w-0 flex-1 text-left"
-      >
+      <button type="button" onClick={onOpen} className="min-h-11 min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">
           <PriorityDot priority={t.priority} />
           <span className={cn("truncate font-medium", done && "text-muted line-through")}>
