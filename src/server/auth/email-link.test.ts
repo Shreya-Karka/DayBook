@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { createTranslator } from "next-intl";
+import en from "../../../messages/en.json";
 import { buildSignInEmail, isEmailSignInEnabled, parseEmail, sendSignInEmail } from "./email-link";
 
 describe("parseEmail", () => {
@@ -23,19 +25,22 @@ describe("isEmailSignInEnabled", () => {
   });
 });
 
+const t = createTranslator({ locale: "en", messages: en, namespace: "email" });
+
 describe("buildSignInEmail", () => {
   const url = "https://daybook.app/api/auth/callback/resend?token=abc&email=a%40b.com";
 
   it("puts the link in both versions and says when it expires", () => {
-    const mail = buildSignInEmail(url);
+    const mail = buildSignInEmail(url, t);
     expect(mail.subject).toBe("Your Daybook sign-in link");
     expect(mail.text).toContain(url);
     expect(mail.text).toContain("10 minutes");
     expect(mail.html).toContain("token=abc&amp;email=a%40b.com");
+    expect(mail.html).toContain('lang="en"');
   });
 
   it("escapes anything that could break out of the link", () => {
-    const mail = buildSignInEmail('https://x.test/?a="><script>');
+    const mail = buildSignInEmail('https://x.test/?a="><script>', t);
     expect(mail.html).not.toContain("<script>");
     expect(mail.html).toContain("&quot;&gt;&lt;script&gt;");
   });
@@ -47,6 +52,8 @@ describe("sendSignInEmail", () => {
     url: "https://x.test/l",
     from: "Daybook <x@y.z>",
     apiKey: "re_secret",
+    t,
+    lang: "en",
   };
 
   it("posts to Resend with the key and the email", async () => {

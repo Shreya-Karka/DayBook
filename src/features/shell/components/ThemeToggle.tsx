@@ -2,17 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useTranslations } from "next-intl";
 
 export type ThemeChoice = "system" | "light" | "dark";
 export const THEME_STORAGE_KEY = "daybook-theme";
 
 const NEXT: Record<ThemeChoice, ThemeChoice> = { system: "light", light: "dark", dark: "system" };
 const ICON = { system: "monitor", light: "sun", dark: "moon" } as const;
-const LABEL: Record<ThemeChoice, string> = {
-  system: "Theme follows your device",
-  light: "Light theme",
-  dark: "Dark theme",
-};
 
 /** Applies a theme by setting data-theme on <html>; "system" removes it. */
 function applyTheme(choice: ThemeChoice) {
@@ -26,6 +22,7 @@ function applyTheme(choice: ThemeChoice) {
  * The root layout applies it before the first paint, so there is no flash.
  */
 export function ThemeToggle() {
+  const t = useTranslations("shell.theme");
   const [choice, setChoice] = useState<ThemeChoice>("system");
 
   useEffect(() => {
@@ -45,8 +42,8 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={cycle}
-      aria-label={`${LABEL[choice]}. Change theme`}
-      title={LABEL[choice]}
+      aria-label={t("change", { current: t(choice) })}
+      title={t(choice)}
       className="text-brand-ink/80 hover:text-brand-ink grid size-11 place-items-center rounded-xl sm:size-10 transition hover:bg-white/10"
     >
       <Icon name={ICON[choice]} size={20} />

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS, isActivePath, workspaceHref } from "../shell.types";
+import { useTranslations } from "next-intl";
 
 /**
  * The screens as a tab bar fixed to the bottom of a phone screen (DB-37),
@@ -14,9 +15,10 @@ import { NAV_ITEMS, isActivePath, workspaceHref } from "../shell.types";
  */
 export function BottomTabs({ workspaceId }: { workspaceId: string }) {
   const pathname = usePathname();
+  const t = useTranslations("nav");
   return (
     <nav
-      aria-label="Screens"
+      aria-label={t("screens")}
       className="bg-surface border-line fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
       <ul className="flex">
@@ -40,7 +42,7 @@ export function BottomTabs({ workspaceId }: { workspaceId: string }) {
                 >
                   <Icon name={item.icon} size={18} />
                 </span>
-                {item.label}
+                {t(item.name)}
               </Link>
             </li>
           );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, fetcher } from "@/lib/http-client";
@@ -11,9 +12,11 @@ import { ticketApi, ticketKeys } from "../ticket.api";
 import { applyPatch, inversePatch } from "../ticket.optimistic";
 import type { UpdateTicketInput } from "../ticket.schemas";
 import type { TicketDto } from "../ticket.types";
+import type { T } from "@/i18n/translate";
 
-export const errorText = (err: unknown) =>
-  err instanceof ApiError ? err.message : "That didn't save. Please try again.";
+/** The server's words for a failed change, or a general "didn't save" in the person's language. */
+export const errorText = (err: unknown, t: T) =>
+  err instanceof ApiError && err.message ? err.message : t("errors.didntSave");
 
 /**
  * A workspace's open tickets and the changes you can make to them, shared
@@ -25,6 +28,7 @@ export function useWorkspaceTickets(workspaceId: string) {
   const key = ticketKeys.active(workspaceId);
   const { data, error, isLoading, mutate } = useSWR<TicketDto[]>(key, fetcher);
   const toast = useToast();
+  const t = useTranslations();
   const tickets = useMemo(() => data ?? [], [data]);
 
   const replace = useCallback(
@@ -55,29 +59,27 @@ export function useWorkspaceTickets(workspaceId: string) {
       const n = result.tickets.length;
       const skipped = result.skipped.length;
       toast({
-        message:
-          `Planned ${n} ${n === 1 ? "ticket" : "tickets"}` +
-          (skipped
-            ? `. ${skipped} changed meanwhile and ${skipped === 1 ? "was" : "were"} left alone.`
-            : ""),
+        message: skipped
+          ? t("tickets.toast.plannedSkipped", { count: n, skipped })
+          : t("tickets.toast.planned", { count: n }),
         action:
           n > 0
             ? {
-                label: "Undo",
+                label: t("common.undo"),
                 onClick: async () => {
                   try {
                     const back = await planApi.undo(workspaceId, plan);
                     await replaceMany(back.tickets);
-                    toast({ message: "Plan taken back" });
+                    toast({ message: t("tickets.toast.planUndone") });
                   } catch (err) {
-                    toast({ message: errorText(err), tone: "error" });
+                    toast({ message: errorText(err, t), tone: "error" });
                   }
                 },
               }
             : undefined,
       });
     },
-    [replaceMany, toast, workspaceId],
+    [replaceMany, toast, workspaceId, t],
   );
 
   const update = useCallback(
@@ -88,19 +90,19 @@ export function useWorkspaceTickets(workspaceId: string) {
         await replace(saved);
         if (withUndo) {
           toast({
-            message: "Saved",
+            message: t("common.saved"),
             action: {
-              label: "Undo",
+              label: t("common.undo"),
               onClick: () => void update(saved, inversePatch(before, patch), false),
             },
           });
         }
       } catch (err) {
         await replace(before);
-        toast({ message: errorText(err), tone: "error" });
+        toast({ message: errorText(err, t), tone: "error" });
       }
     },
-    [replace, toast],
+    [replace, toast, t],
   );
 
   const remove = useCallback(
@@ -109,25 +111,25 @@ export function useWorkspaceTickets(workspaceId: string) {
       try {
         await ticketApi.remove(ticket.id);
         toast({
-          message: `Deleted ${ticket.key}`,
+          message: t("tickets.toast.deleted", { key: ticket.key }),
           action: {
-            label: "Undo",
+            label: t("common.undo"),
             onClick: async () => {
               try {
                 const back = await ticketApi.restore(ticket.id);
                 await add(back);
               } catch (err) {
-                toast({ message: errorText(err), tone: "error" });
+                toast({ message: errorText(err, t), tone: "error" });
               }
             },
           },
         });
       } catch (err) {
         await mutate((list = []) => [...list, ticket], { revalidate: false });
-        toast({ message: errorText(err), tone: "error" });
+        toast({ message: errorText(err, t), tone: "error" });
       }
     },
-    [add, mutate, toast],
+    [add, mutate, toast, t],
   );
 
   return { tickets, error, isLoading, mutate, add, update, remove, onPlanned };

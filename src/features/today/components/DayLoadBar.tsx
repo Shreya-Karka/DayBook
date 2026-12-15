@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/dates";
 import type { DayLoadDto } from "@/features/scheduling/scheduling.types";
@@ -5,12 +6,14 @@ import { loadPercent } from "../today";
 
 /** Today's planned time against the working day, as one bar (DB-33). */
 export function DayLoadBar({ load }: { load: DayLoadDto }) {
+  const t = useTranslations("today.load");
   const pct = loadPercent(load);
   if (pct === null) {
     return (
       <p className="text-muted text-sm">
-        A day off.
-        {load.plannedMinutes > 0 && ` ${formatDuration(load.plannedMinutes)} planned anyway.`}
+        {t("aDayOff")}
+        {load.plannedMinutes > 0 &&
+          t("plannedAnyway", { duration: formatDuration(load.plannedMinutes) })}
       </p>
     );
   }
@@ -19,7 +22,10 @@ export function DayLoadBar({ load }: { load: DayLoadDto }) {
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-medium">
-          {formatDuration(load.plannedMinutes)} of {formatDuration(load.capacityMinutes)} planned
+          {t("ofPlanned", {
+            planned: formatDuration(load.plannedMinutes),
+            capacity: formatDuration(load.capacityMinutes),
+          })}
         </span>
         <span
           className={cn(
@@ -28,15 +34,15 @@ export function DayLoadBar({ load }: { load: DayLoadDto }) {
           )}
         >
           {load.overMinutes > 0
-            ? `${formatDuration(load.overMinutes)} over your day`
+            ? t("over", { duration: formatDuration(load.overMinutes) })
             : free > 0
-              ? `${formatDuration(free)} free`
-              : "Full"}
+              ? t("free", { duration: formatDuration(free) })
+              : t("full")}
         </span>
       </div>
       <div
         role="meter"
-        aria-label="Today's planned time"
+        aria-label={t("meter")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}

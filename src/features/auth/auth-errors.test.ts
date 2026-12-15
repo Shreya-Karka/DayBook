@@ -1,23 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { isExpiredLinkError, signInErrorMessage } from "./auth-errors";
+import { isExpiredLinkError, signInErrorKey } from "./auth-errors";
+import en from "../../../messages/en.json";
 
-describe("signInErrorMessage", () => {
+describe("signInErrorKey", () => {
   it("is empty when there is no error", () => {
-    expect(signInErrorMessage(undefined)).toBeNull();
-    expect(signInErrorMessage("")).toBeNull();
+    expect(signInErrorKey(undefined)).toBeNull();
+    expect(signInErrorKey("")).toBeNull();
   });
 
-  it("explains known errors in plain words", () => {
-    expect(signInErrorMessage("AccessDenied")).toMatch(/cancelled/);
+  it("names the message for a known error", () => {
+    expect(signInErrorKey("AccessDenied")).toBe("AccessDenied");
+    expect(en.signIn.errors.AccessDenied).toMatch(/cancelled/);
   });
 
   it("explains a bad email address", () => {
-    expect(signInErrorMessage("EmailInvalid")).toBe("Please enter a valid email address.");
+    expect(en.signIn.errors[signInErrorKey("EmailInvalid")!]).toBe(
+      "Please enter a valid email address.",
+    );
   });
 
   it("never shows unknown codes back to the user", () => {
-    const msg = signInErrorMessage("<script>alert(1)</script>");
-    expect(msg).not.toContain("script");
+    expect(signInErrorKey("<script>alert(1)</script>")).toBe("Default");
+  });
+
+  it("has a message for every key", () => {
+    for (const code of [
+      "OAuthAccountNotLinked",
+      "AccessDenied",
+      "Configuration",
+      "Verification",
+      "EmailInvalid",
+      "EmailSignin",
+      "x",
+    ]) {
+      expect(en.signIn.errors[signInErrorKey(code)!]).toBeTruthy();
+    }
   });
 });
 

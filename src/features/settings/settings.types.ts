@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 export interface UserSettingsDto {
   workdayStartMin: number; // minutes after local midnight
   workdayEndMin: number;
@@ -8,6 +10,8 @@ export interface UserSettingsDto {
   timeZone: string;
   /** False until the person picks a time zone; until then the app follows the browser. */
   timeZoneSetByUser: boolean;
+  /** The language picked in Settings, or null to follow the browser. */
+  locale: Locale | null;
 }
 
 export const DEFAULT_SETTINGS: UserSettingsDto = {
@@ -18,6 +22,7 @@ export const DEFAULT_SETTINGS: UserSettingsDto = {
   lunchEndMin: null,
   timeZone: "UTC",
   timeZoneSetByUser: false,
+  locale: null,
 };
 
 export const settingsKey = "/api/me/settings";

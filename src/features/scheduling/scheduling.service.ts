@@ -146,7 +146,7 @@ export async function suggestForTicket(
   now: Date = new Date(),
 ): Promise<SuggestionsDto> {
   const ticket = await ticketRepo.findTicketForUser(ticketId, userId);
-  if (!ticket) throw new NotFoundError("Ticket");
+  if (!ticket) throw new NotFoundError("ticket");
 
   const ctx = await busyContext(userId, now, DEFAULT_HORIZON_DAYS, ticket.id);
   const result = suggestSlots({

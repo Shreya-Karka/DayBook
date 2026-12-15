@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { auth } from "@/server/auth/auth";
 import { TodayScreen } from "@/features/today/components/TodayScreen";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Today" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta.titles");
+  return { title: t("today") };
+}
 
 /**
  * The workspace home: the Today screen (DB-33). The layout has already

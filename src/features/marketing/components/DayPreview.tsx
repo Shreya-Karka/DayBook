@@ -1,24 +1,32 @@
+import { useTranslations } from "next-intl";
+
 /**
  * A still picture of one planned day, drawn in HTML so it is sharp on every
  * screen and follows light and dark mode. Shows the idea in one glance:
  * work sits on the clock, urgent work stands out, and moved work is counted.
  */
-const blocks = [
-  { time: "9:00", title: "Standup", meta: "Meeting", kind: "meeting" },
-  { time: "9:30", title: "Fix login bug", meta: "Urgent · 2h", kind: "urgent", badge: "Moved 2×" },
-  { time: "11:30", title: "Review pricing doc", meta: "1h", kind: "task" },
-  { time: "14:00", title: "Follow-up: client email", meta: "30m", kind: "task" },
-] as const;
-
 export function DayPreview() {
+  const t = useTranslations("landing.preview");
+  const blocks = [
+    { time: "9:00", title: t("standup"), meta: t("meeting"), kind: "meeting" },
+    {
+      time: "9:30",
+      title: t("loginBug"),
+      meta: t("urgent2h"),
+      kind: "urgent",
+      badge: t("moved", { count: 2 }),
+    },
+    { time: "11:30", title: t("pricingDoc"), meta: "1h", kind: "task" },
+    { time: "14:00", title: t("clientEmail"), meta: "30m", kind: "task" },
+  ] as const;
   return (
     <figure
-      aria-label="Example of a planned day in Daybook"
+      aria-label={t("label")}
       className="bg-surface border-line w-full max-w-[460px] rounded-3xl border p-5 shadow-[0_24px_60px_-30px_rgba(0,40,30,0.35)]"
     >
       <figcaption className="mb-4 flex items-baseline justify-between">
-        <span className="text-ink text-[15px] font-semibold">Today · Tue 15</span>
-        <span className="text-muted text-xs">5h 30m of 8h</span>
+        <span className="text-ink text-[15px] font-semibold">{t("day")}</span>
+        <span className="text-muted text-xs">{t("load")}</span>
       </figcaption>
       <ol className="flex flex-col gap-3">
         {blocks.map((b) => (

@@ -36,6 +36,8 @@ model User {
   // False until the person picks a time zone in Settings. Until then the app
   // follows the browser's time zone.
   timeZoneSetByUser Boolean @default(false)
+  // The language picked in Settings, like "en". Empty means follow the browser.
+  locale            String?
 
   accounts       Account[]
   sessions       Session[]

@@ -1,7 +1,9 @@
 import { signInWithGoogle } from "@/server/auth/actions";
+import { useTranslations } from "next-intl";
 
 /** "Continue with Google". A plain form, so it works even before JavaScript loads. */
 export function GoogleButton({ next }: { next?: string }) {
+  const t = useTranslations("signIn");
   return (
     <form action={signInWithGoogle}>
       {next && <input type="hidden" name="next" value={next} />}
@@ -10,7 +12,7 @@ export function GoogleButton({ next }: { next?: string }) {
         className="bg-surface border-line text-ink hover:bg-surface-2 inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border text-[15px] font-semibold transition active:scale-[0.98]"
       >
         <GoogleMark />
-        Continue with Google
+        {t("google")}
       </button>
     </form>
   );

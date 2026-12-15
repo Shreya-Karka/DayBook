@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
 
 const minuteOfDay = z
   .number()
@@ -21,6 +22,8 @@ export const updateSettingsSchema = z
     lunchEndMin: minuteOfDay.nullable(),
     timeZone,
     detectedTimeZone: timeZone,
+    /** A language the app has, or null to follow the browser. */
+    locale: z.enum(LOCALES).nullable(),
   })
   .partial()
   .strict()

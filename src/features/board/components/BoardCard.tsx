@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { useLongPress } from "@/lib/use-long-press";
@@ -8,7 +9,7 @@ import { DueChip } from "@/features/tickets/components/DueChip";
 import { PriorityPill } from "@/features/tickets/components/PriorityPill";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { isMovedOften } from "@/features/warnings/warnings";
-import { STATUS_LABEL, type TicketStatus } from "@/features/tickets/ticket.types";
+import type { TicketStatus } from "@/features/tickets/ticket.types";
 import { neighbourStatus, plannedLabel } from "../board";
 
 /**
@@ -19,7 +20,7 @@ import { neighbourStatus, plannedLabel } from "../board";
  * touching and holding the card opens a list of columns to move it to.
  */
 export function BoardCard({
-  ticket: t,
+  ticket,
   timeZone,
   selected,
   dragging,
@@ -44,6 +45,9 @@ export function BoardCard({
   onDragStart: (e: React.DragEvent) => void;
   onDragEnd: () => void;
 }) {
+  const tr = useTranslations();
+  const locale = useLocale();
+  const t = ticket;
   const done = t.status === "DONE";
   const left = neighbourStatus(t.status, -1);
   const right = neighbourStatus(t.status, 1);
@@ -84,13 +88,13 @@ export function BoardCard({
           {t.scheduledStart && timeZone && (
             <span className="bg-surface-2 text-muted inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap">
               <Icon name="clock" size={12} />
-              {plannedLabel(t.scheduledStart, timeZone)}
+              {plannedLabel(t.scheduledStart, timeZone, tr, undefined, locale)}
               <span className="text-faint">· {formatDuration(t.durationMinutes)}</span>
             </span>
           )}
           {isMovedOften(t) && (
             <span className="bg-urgent-soft text-urgent inline-flex h-6 items-center rounded-full px-2 text-xs font-medium">
-              Moved often
+              {tr("tickets.movedOften")}
             </span>
           )}
         </span>
@@ -99,14 +103,14 @@ export function BoardCard({
         {left && (
           <MoveButton
             dir="left"
-            label={`Move ${t.key} to ${STATUS_LABEL[left]}`}
+            label={tr("tickets.moveKeyTo", { key: t.key, status: tr(`tickets.status.${left}`) })}
             onClick={tapped(() => onMove(left))}
           />
         )}
         {right && (
           <MoveButton
             dir="right"
-            label={`Move ${t.key} to ${STATUS_LABEL[right]}`}
+            label={tr("tickets.moveKeyTo", { key: t.key, status: tr(`tickets.status.${right}`) })}
             onClick={tapped(() => onMove(right))}
           />
         )}

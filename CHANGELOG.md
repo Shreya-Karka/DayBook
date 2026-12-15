@@ -39,6 +39,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Guide for running the browser tests in VS Code, IntelliJ or the command line (DB-145).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
+- Every word on screen, in messages and in the sign-in email now comes from a language file, with plurals handled per language; a Language choice in Settings is saved per person and follows them to every device; a missing word fails the build (DB-161).
 
 ### Changed
 

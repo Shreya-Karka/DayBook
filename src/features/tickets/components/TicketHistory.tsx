@@ -6,6 +6,7 @@ import { fetcher } from "@/lib/http-client";
 import { ticketKeys } from "../ticket.api";
 import { describeEvent, timeAgo } from "../ticket.format";
 import type { TicketDetailDto } from "../ticket.types";
+import { useTranslations } from "next-intl";
 
 /**
  * Everything that happened to a ticket, newest first. It reloads whenever the
@@ -13,18 +14,23 @@ import type { TicketDetailDto } from "../ticket.types";
  * right after each edit.
  */
 export function TicketHistory({ ticketId, version }: { ticketId: string; version: string }) {
+  const t = useTranslations();
   const { data, error, mutate } = useSWR<TicketDetailDto>(ticketKeys.detail(ticketId), fetcher);
 
   useEffect(() => {
     void mutate();
   }, [version, mutate]);
 
-  if (error) return <p className="text-muted text-sm">History didn&apos;t load.</p>;
+  if (error) return <p className="text-muted text-sm">{t("tickets.historyFailed")}</p>;
   if (!data)
     return (
-      <div className="bg-surface-2 h-16 animate-pulse rounded-xl" aria-label="Loading history" />
+      <div
+        className="bg-surface-2 h-16 animate-pulse rounded-xl"
+        aria-label={t("tickets.historyLoading")}
+      />
     );
-  if (data.events.length === 0) return <p className="text-faint text-sm">No changes yet.</p>;
+  if (data.events.length === 0)
+    return <p className="text-faint text-sm">{t("tickets.noChanges")}</p>;
 
   const now = new Date();
   return (
@@ -35,11 +41,11 @@ export function TicketHistory({ ticketId, version }: { ticketId: string; version
             className="bg-faint absolute top-1.5 -left-[21px] size-2 rounded-full"
             aria-hidden="true"
           />
-          <p>{describeEvent(e, now)}</p>
+          <p>{describeEvent(e, t, now)}</p>
           <p className="text-faint text-xs">
-            {e.actorName ?? "Someone"} ·{" "}
+            {e.actorName ?? t("tickets.someone")} ·{" "}
             <time dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString()}>
-              {timeAgo(e.createdAt, now)}
+              {timeAgo(e.createdAt, t, now)}
             </time>
           </p>
         </li>

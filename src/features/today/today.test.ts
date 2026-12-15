@@ -13,6 +13,7 @@ import {
   todayRows,
   weekdayWord,
 } from "./today";
+import { tEn } from "@/i18n/test-utils";
 
 const CHICAGO = "America/Chicago";
 const TOKYO = "Asia/Tokyo";
@@ -185,18 +186,18 @@ describe("needsADecision", () => {
 
 describe("greeting", () => {
   it("follows the clock in the person's time zone", () => {
-    expect(greeting(NOW, CHICAGO)).toBe("Good morning"); // 8 AM
-    expect(greeting(NOW, "Europe/London")).toBe("Good afternoon"); // 2 PM
-    expect(greeting(NOW, TOKYO)).toBe("Good evening"); // 11 PM
+    expect(greeting(NOW, CHICAGO, tEn)).toBe("Good morning"); // 8 AM
+    expect(greeting(NOW, "Europe/London", tEn)).toBe("Good afternoon"); // 2 PM
+    expect(greeting(NOW, TOKYO, tEn)).toBe("Good evening"); // 11 PM
   });
   it("uses the first name only", () => {
-    expect(greeting(NOW, CHICAGO, "Shreya Karka")).toBe("Good morning, Shreya");
-    expect(greeting(NOW, CHICAGO, "  ")).toBe("Good morning");
-    expect(greeting(NOW, CHICAGO, null)).toBe("Good morning");
+    expect(greeting(NOW, CHICAGO, tEn, "Shreya Karka")).toBe("Good morning, Shreya");
+    expect(greeting(NOW, CHICAGO, tEn, "  ")).toBe("Good morning");
+    expect(greeting(NOW, CHICAGO, tEn, null)).toBe("Good morning");
   });
   it("turns to afternoon at noon and evening at 5 PM", () => {
-    expect(greeting(new Date("2027-01-04T18:00:00Z"), CHICAGO)).toBe("Good afternoon");
-    expect(greeting(new Date("2027-01-04T23:00:00Z"), CHICAGO)).toBe("Good evening");
+    expect(greeting(new Date("2027-01-04T18:00:00Z"), CHICAGO, tEn)).toBe("Good afternoon");
+    expect(greeting(new Date("2027-01-04T23:00:00Z"), CHICAGO, tEn)).toBe("Good evening");
   });
 });
 
@@ -236,8 +237,8 @@ describe("mostOpenDay", () => {
 
 describe("weekdayWord", () => {
   it("says Today for today and the short weekday otherwise", () => {
-    expect(weekdayWord(DAY, DAY, CHICAGO, "en-US")).toBe("Today");
-    expect(weekdayWord("2027-01-05", DAY, CHICAGO, "en-US")).toBe("Tue");
-    expect(weekdayWord("2027-01-05", DAY, TOKYO, "en-US")).toBe("Tue");
+    expect(weekdayWord(DAY, DAY, CHICAGO, tEn, "en-US")).toBe("Today");
+    expect(weekdayWord("2027-01-05", DAY, CHICAGO, tEn, "en-US")).toBe("Tue");
+    expect(weekdayWord("2027-01-05", DAY, TOKYO, tEn, "en-US")).toBe("Tue");
   });
 });

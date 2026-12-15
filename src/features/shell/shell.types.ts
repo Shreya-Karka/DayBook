@@ -10,7 +10,8 @@ export interface ShellUser {
 export interface NavItem {
   /** Path inside the workspace: "" is the workspace home, "settings" is /app/[id]/settings. */
   segment: string;
-  label: string;
+  /** Its name, under "nav" in messages/<lang>.json. */
+  name: "today" | "tickets" | "board" | "calendar" | "settings";
   icon: IconName;
 }
 
@@ -20,11 +21,11 @@ export interface NavItem {
  * so the menu needs no other state.
  */
 export const NAV_ITEMS: NavItem[] = [
-  { segment: "", label: "Today", icon: "today" },
-  { segment: "tickets", label: "Tickets", icon: "list" },
-  { segment: "board", label: "Board", icon: "board" },
-  { segment: "calendar", label: "Calendar", icon: "calendar" },
-  { segment: "settings", label: "Settings", icon: "settings" },
+  { segment: "", name: "today", icon: "today" },
+  { segment: "tickets", name: "tickets", icon: "list" },
+  { segment: "board", name: "board", icon: "board" },
+  { segment: "calendar", name: "calendar", icon: "calendar" },
+  { segment: "settings", name: "settings", icon: "settings" },
 ];
 
 /** Builds a link to a screen inside a workspace. */

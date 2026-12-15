@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
 import { PRIORITY_STYLE } from "../ticket.format";
-import { PRIORITY_LABEL, type TicketPriority } from "../ticket.types";
+import type { TicketPriority } from "../ticket.types";
+import { useTranslations } from "next-intl";
 
 const PRIORITY_TEXT: Record<TicketPriority, string> = {
   URGENT: "text-urgent",
@@ -34,7 +35,8 @@ export function PriorityDot({
   priority: TicketPriority;
   className?: string;
 }) {
-  const label = `${PRIORITY_LABEL[priority]} urgency`;
+  const t = useTranslations("tickets");
+  const label = t("urgencyOf", { priority: t(`priority.${priority}`) });
   return (
     <svg
       role="img"
@@ -49,6 +51,7 @@ export function PriorityDot({
 }
 
 export function PriorityPill({ priority }: { priority: TicketPriority }) {
+  const t = useTranslations("tickets");
   return (
     <span
       className={cn(
@@ -59,7 +62,7 @@ export function PriorityPill({ priority }: { priority: TicketPriority }) {
       <span aria-hidden="true" className="inline-flex">
         <PriorityDot priority={priority} className="size-2" />
       </span>
-      {PRIORITY_LABEL[priority]}
+      {t(`priority.${priority}`)}
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { isLocale } from "@/i18n/config";
 import { NotFoundError, ValidationError } from "@/server/http/errors";
 import { checkWorkingHours, isValidTimeZone } from "./settings.rules";
 import type { UpdateSettingsInput } from "./settings.schemas";
@@ -7,8 +8,13 @@ import * as repo from "./settings.repository";
 
 export async function getSettings(userId: string): Promise<UserSettingsDto> {
   const s = await repo.findSettings(userId);
-  if (!s) throw new NotFoundError("User");
-  return s;
+  if (!s) throw new NotFoundError("user");
+  return toDto(s);
+}
+
+/** A language the app no longer has reads as "follow the browser". */
+function toDto(s: NonNullable<Awaited<ReturnType<typeof repo.findSettings>>>): UserSettingsDto {
+  return { ...s, locale: isLocale(s.locale) ? s.locale : null };
 }
 
 export async function updateSettings(
@@ -20,10 +26,10 @@ export async function updateSettings(
 
   // Check the hours as they will be after the change, not only what was sent.
   const problem = checkWorkingHours({ ...current, ...hours });
-  if (problem) throw new ValidationError(problem);
+  if (problem) throw new ValidationError(`hours.${problem}`);
 
   for (const tz of [timeZone, detectedTimeZone]) {
-    if (tz !== undefined && !isValidTimeZone(tz)) throw new ValidationError("Unknown time zone.");
+    if (tz !== undefined && !isValidTimeZone(tz)) throw new ValidationError("unknownTimeZone");
   }
 
   // The person's own pick always wins. The browser's zone is used only
@@ -35,9 +41,11 @@ export async function updateSettings(
         ? { timeZone: detectedTimeZone }
         : {};
 
-  return repo.saveSettings(userId, {
-    ...hours,
-    ...(workDays ? { workDays: [...new Set(workDays)].sort((a, b) => a - b) } : {}),
-    ...zone,
-  });
+  return toDto(
+    await repo.saveSettings(userId, {
+      ...hours,
+      ...(workDays ? { workDays: [...new Set(workDays)].sort((a, b) => a - b) } : {}),
+      ...zone,
+    }),
+  );
 }

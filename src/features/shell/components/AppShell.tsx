@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { LocaleSync } from "@/features/settings/components/LocaleSync";
 import { TimeZoneSync } from "@/features/settings/components/TimeZoneSync";
 import { KeyboardShortcuts } from "@/features/shortcuts/components/KeyboardShortcuts";
 import type { WorkspaceDto } from "@/features/workspaces/workspace.types";
@@ -9,6 +10,7 @@ import { NavTabs } from "./NavTabs";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { useTranslations } from "next-intl";
 
 /**
  * The frame on every signed-in screen: a deep green top bar with the logo,
@@ -27,21 +29,23 @@ export function AppShell({
   workspaces: WorkspaceDto[];
   children: React.ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex min-h-dvh flex-col">
       <TimeZoneSync />
+      <LocaleSync />
       <KeyboardShortcuts workspaceId={workspace.id} />
       <a
         href="#main"
         className="bg-accent text-accent-ink sr-only z-50 rounded-xl px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Skip to content
+        {t("nav.skip")}
       </a>
       <header className="bg-brand text-brand-ink sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-1 px-3 sm:gap-3 sm:px-6">
           <Link
             href={`/app/${workspace.id}`}
-            aria-label="Daybook home"
+            aria-label={t("common.home")}
             className="grid size-11 shrink-0 place-items-center rounded-xl sm:size-auto sm:p-1"
           >
             <Logo size={30} />

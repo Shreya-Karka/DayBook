@@ -24,7 +24,7 @@ export async function listWorkspaces(userId: string): Promise<WorkspaceDto[]> {
 async function createLocked(userId: string, input: CreateWorkspaceInput, tx: Db) {
   const existing = await repo.findWorkspacesForUser(userId, tx);
   if (existing.length >= MAX_WORKSPACES_PER_USER) {
-    throw new ValidationError(`You can have up to ${MAX_WORKSPACES_PER_USER} workspaces.`);
+    throw new ValidationError("tooManyWorkspaces", { max: MAX_WORKSPACES_PER_USER });
   }
   const taken = existing.map((m) => m.workspace.key);
 
@@ -32,7 +32,7 @@ async function createLocked(userId: string, input: CreateWorkspaceInput, tx: Db)
   let key: string;
   if (input.key) {
     if (taken.includes(input.key)) {
-      throw new ConflictError(`You already have a workspace with the key ${input.key}.`);
+      throw new ConflictError("workspaceKeyTaken", { key: input.key });
     }
     key = input.key;
   } else {
@@ -68,6 +68,6 @@ export function ensureDefaultWorkspace(userId: string): Promise<WorkspaceDto> {
  */
 export async function assertMember(userId: string, workspaceId: string) {
   const membership = await repo.findMembership(workspaceId, userId);
-  if (!membership) throw new NotFoundError("Workspace");
+  if (!membership) throw new NotFoundError("workspace");
   return membership;
 }

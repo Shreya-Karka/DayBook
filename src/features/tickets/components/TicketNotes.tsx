@@ -1,18 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, fetcher } from "@/lib/http-client";
+import { fetcher } from "@/lib/http-client";
+import { errorText } from "../hooks/useWorkspaceTickets";
 import { ticketApi, ticketKeys } from "../ticket.api";
 import { timeAgo } from "../ticket.format";
 import type { NoteDto, TicketDetailDto } from "../ticket.types";
 import { NoteText } from "./NoteText";
 import { inputClass } from "./TicketFields";
-
-const errorText = (err: unknown) =>
-  err instanceof ApiError ? err.message : "That didn't save. Please try again.";
 
 /**
  * Notes on a ticket, newest first. Anyone in the workspace can read them;
@@ -25,6 +24,7 @@ export function TicketNotes({
   ticketId: string;
   onCountChange: () => void;
 }) {
+  const t = useTranslations();
   const key = ticketKeys.detail(ticketId);
   const { data, mutate } = useSWR<TicketDetailDto>(key, fetcher);
   const toast = useToast();
@@ -45,7 +45,7 @@ export function TicketNotes({
       setDraft("");
       onCountChange();
     } catch (err) {
-      toast({ message: errorText(err), tone: "error" });
+      toast({ message: errorText(err, t), tone: "error" });
     } finally {
       setSaving(false);
     }
@@ -55,14 +55,14 @@ export function TicketNotes({
     <div className="flex flex-col gap-3">
       <form onSubmit={add} className="flex flex-col gap-2">
         <label htmlFor={`note-${ticketId}`} className="sr-only">
-          Add a note
+          {t("tickets.notes.add")}
         </label>
         <textarea
           id={`note-${ticketId}`}
           rows={2}
           value={draft}
           maxLength={5_000}
-          placeholder="Add a note. Links work."
+          placeholder={t("tickets.notes.placeholder")}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
@@ -73,16 +73,19 @@ export function TicketNotes({
         {draft.trim() && (
           <div className="flex justify-end">
             <Button type="submit" size="sm" variant="primary" disabled={saving}>
-              {saving ? "Adding…" : "Add note"}
+              {saving ? t("tickets.notes.adding") : t("tickets.notes.addButton")}
             </Button>
           </div>
         )}
       </form>
 
       {!data ? (
-        <div className="bg-surface-2 h-12 animate-pulse rounded-xl" aria-label="Loading notes" />
+        <div
+          className="bg-surface-2 h-12 animate-pulse rounded-xl"
+          aria-label={t("tickets.notes.loading")}
+        />
       ) : data.notes.length === 0 ? (
-        <p className="text-faint text-sm">No notes yet.</p>
+        <p className="text-faint text-sm">{t("tickets.notes.none")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {data.notes.map((n) => (
@@ -113,6 +116,7 @@ function NoteItem({
   onSaved: (n: NoteDto) => void;
   onDeleted: () => void;
 }) {
+  const t = useTranslations();
   const toast = useToast();
   const [mode, setMode] = useState<"view" | "edit" | "confirm">("view");
   const [text, setText] = useState(note.body);
@@ -126,7 +130,7 @@ function NoteItem({
       onSaved(await ticketApi.updateNote(note.id, body));
       setMode("view");
     } catch (err) {
-      toast({ message: errorText(err), tone: "error" });
+      toast({ message: errorText(err, t), tone: "error" });
     } finally {
       setBusy(false);
     }
@@ -137,9 +141,9 @@ function NoteItem({
     try {
       await ticketApi.removeNote(note.id);
       onDeleted();
-      toast({ message: "Note deleted" });
+      toast({ message: t("tickets.notes.deleted") });
     } catch (err) {
-      toast({ message: errorText(err), tone: "error" });
+      toast({ message: errorText(err, t), tone: "error" });
       setBusy(false);
     }
   }
@@ -148,11 +152,13 @@ function NoteItem({
   return (
     <li className="bg-surface-2 rounded-xl px-3 py-2.5">
       <div className="text-faint mb-1 flex items-center gap-2 text-xs">
-        <span className="text-muted font-medium">{note.authorName ?? "Someone"}</span>
+        <span className="text-muted font-medium">{note.authorName ?? t("tickets.someone")}</span>
         <time dateTime={note.createdAt} title={new Date(note.createdAt).toLocaleString()}>
-          {timeAgo(note.createdAt, now)}
+          {timeAgo(note.createdAt, t, now)}
         </time>
-        {note.editedAt && <span title={new Date(note.editedAt).toLocaleString()}>· edited</span>}
+        {note.editedAt && (
+          <span title={new Date(note.editedAt).toLocaleString()}>{t("tickets.notes.edited")}</span>
+        )}
         <span className="flex-1" />
         {note.mine && mode === "view" && (
           <>
@@ -161,14 +167,14 @@ function NoteItem({
               className="hover:text-ink min-h-11 px-2 sm:min-h-0 sm:px-0"
               onClick={() => setMode("edit")}
             >
-              Edit
+              {t("common.edit")}
             </button>
             <button
               type="button"
               className="hover:text-urgent min-h-11 px-2 sm:min-h-0 sm:px-0"
               onClick={() => setMode("confirm")}
             >
-              Delete
+              {t("common.delete")}
             </button>
           </>
         )}
@@ -177,7 +183,7 @@ function NoteItem({
       {mode === "edit" ? (
         <div className="flex flex-col gap-2">
           <label htmlFor={`edit-${note.id}`} className="sr-only">
-            Edit note
+            {t("tickets.notes.editLabel")}
           </label>
           <textarea
             id={`edit-${note.id}`}
@@ -197,7 +203,7 @@ function NoteItem({
                 setMode("view");
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               size="sm"
@@ -205,7 +211,7 @@ function NoteItem({
               disabled={busy || !text.trim()}
               onClick={() => void save()}
             >
-              Save
+              {t("common.save")}
             </Button>
           </div>
         </div>
@@ -215,13 +221,13 @@ function NoteItem({
 
       {mode === "confirm" && (
         <div role="alert" className="mt-2 flex items-center justify-between gap-2 text-sm">
-          <span className="text-muted">Delete this note? This can&apos;t be undone.</span>
+          <span className="text-muted">{t("tickets.notes.confirm")}</span>
           <span className="flex gap-1">
             <Button size="sm" variant="ghost" onClick={() => setMode("view")}>
-              Keep
+              {t("tickets.notes.keep")}
             </Button>
             <Button size="sm" variant="danger" disabled={busy} onClick={() => void remove()}>
-              Delete
+              {t("common.delete")}
             </Button>
           </span>
         </div>

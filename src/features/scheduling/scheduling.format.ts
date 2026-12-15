@@ -1,3 +1,4 @@
+import type { T } from "@/i18n/translate";
 import { addDayKey, dayInZone } from "@/lib/zoned-time";
 
 /**
@@ -8,10 +9,14 @@ import { addDayKey, dayInZone } from "@/lib/zoned-time";
 export function formatSlot(
   slot: { start: string; end: string; day: string },
   timeZone: string,
+  t: T,
   now: Date = new Date(),
   locale?: string,
 ): string {
-  return `${formatDayWord(slot.day, slot.start, timeZone, now, locale)}, ${formatTimeRange(slot, timeZone, locale)}`;
+  return t("dates.dayTime", {
+    day: formatDayWord(slot.day, slot.start, timeZone, t, now, locale),
+    time: formatTimeRange(slot, timeZone, t, locale),
+  });
 }
 
 /** "Today", "Tomorrow" or "Wed, Jan 6" for a day in the person's time zone. */
@@ -19,12 +24,13 @@ export function formatDayWord(
   day: string,
   instantOnThatDay: string,
   timeZone: string,
+  t: T,
   now: Date = new Date(),
   locale?: string,
 ): string {
   const today = dayInZone(now, timeZone);
-  if (day === today) return "Today";
-  if (day === addDayKey(today, 1)) return "Tomorrow";
+  if (day === today) return t("dates.today");
+  if (day === addDayKey(today, 1)) return t("dates.tomorrow");
   return new Intl.DateTimeFormat(locale, {
     timeZone,
     weekday: "short",
@@ -37,10 +43,14 @@ export function formatDayWord(
 export function formatTimeRange(
   slot: { start: string; end: string },
   timeZone: string,
+  t: T,
   locale?: string,
 ): string {
   const time = new Intl.DateTimeFormat(locale, { timeZone, hour: "numeric", minute: "2-digit" });
-  return `${time.format(new Date(slot.start))} to ${time.format(new Date(slot.end))}`;
+  return t("dates.range", {
+    start: time.format(new Date(slot.start)),
+    end: time.format(new Date(slot.end)),
+  });
 }
 
 /** Items grouped by their day, in the order the days first appear. */
@@ -51,8 +61,8 @@ export function groupByDay<T extends { day: string }>(items: T[]): { day: string
 }
 
 /** A short word for how full the day already is. */
-export function loadWord(dayLoad: number): string {
-  if (dayLoad < 0.25) return "Quiet day";
-  if (dayLoad < 0.6) return "Some plans";
-  return "Busy day";
+export function loadWord(dayLoad: number, t: T): string {
+  if (dayLoad < 0.25) return t("scheduling.load.quiet");
+  if (dayLoad < 0.6) return t("scheduling.load.some");
+  return t("scheduling.load.busy");
 }
