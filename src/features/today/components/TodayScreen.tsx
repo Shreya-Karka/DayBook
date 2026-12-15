@@ -280,7 +280,7 @@ function PlannedRow({
       <button
         type="button"
         onClick={onOpen}
-        className="min-w-0 flex-1 text-left"
+        className="min-h-11 min-w-0 flex-1 text-left"
         aria-label={`Open ${t.key}: ${t.title}`}
       >
         <span className="flex items-center gap-2">
@@ -311,7 +311,7 @@ function PlannedRow({
         title={done ? "Mark not done" : "Mark done"}
         onClick={() => onStatus(done ? "TODO" : "DONE")}
         className={cn(
-          "grid size-8 shrink-0 place-items-center rounded-full transition hover:scale-105",
+          "grid size-11 shrink-0 place-items-center rounded-full transition hover:scale-105 sm:size-8",
           STATUS_DOT[t.status],
         )}
       >

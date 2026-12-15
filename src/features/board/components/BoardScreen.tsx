@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { fetcher } from "@/lib/http-client";
@@ -51,6 +52,8 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
   const [dragId, setDragId] = useState<string | null>(null);
   const [overColumn, setOverColumn] = useState<TicketStatus | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [movingId, setMovingId] = useState<string | null>(null);
+  const moving = movingId ? (tickets.find((t) => t.id === movingId) ?? null) : null;
   const focusAfterMove = useRef<string | null>(null);
   const cardRefs = useRef(new Map<string, HTMLButtonElement>());
 
@@ -144,7 +147,11 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
             </Chip>
           ))}
         </div>
-        <div role="group" aria-label="Sort cards by" className="flex items-center gap-1.5">
+        <div
+          role="group"
+          aria-label="Sort cards by"
+          className="flex flex-wrap items-center gap-1.5"
+        >
           <span className="text-muted mr-1 text-sm">Sort by</span>
           {BOARD_SORTS.map((s) => (
             <Chip
@@ -163,8 +170,12 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
         )}
       </div>
 
+      <p className="text-faint -mt-2 text-xs sm:hidden">
+        Touch and hold a card to move it to another column.
+      </p>
       <p id="board-help" className="sr-only">
         Press the left or right arrow to move this ticket to another column. Press Enter to open it.
+        On a touch screen, touch and hold it to choose a column.
       </p>
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -226,6 +237,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
                       onOpen={() => setOpenId(t.id)}
                       onKeyDown={(e) => onCardKey(e, t)}
                       onMove={(s) => move(t, s, "drag")}
+                      onLongPress={() => setMovingId(t.id)}
                       onDragStart={(e) => {
                         e.dataTransfer.setData("text/plain", t.id);
                         e.dataTransfer.effectAllowed = "move";
@@ -253,6 +265,47 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
           toast({ message: `Added ${t.key}` });
         }}
       />
+      <Dialog
+        open={moving !== null}
+        title={moving ? `Move ${moving.key}` : "Move ticket"}
+        onClose={() => setMovingId(null)}
+      >
+        {moving && (
+          <div className="flex flex-col gap-2">
+            <p className="text-muted mb-1 text-sm">{moving.title}</p>
+            {TICKET_STATUSES.map((s) => {
+              const here = s === moving.status;
+              return (
+                <Button
+                  key={s}
+                  variant={here ? "secondary" : "primary"}
+                  disabled={here}
+                  aria-current={here ? "true" : undefined}
+                  onClick={() => {
+                    move(moving, s, "drag");
+                    setMovingId(null);
+                  }}
+                  className="justify-start"
+                >
+                  <Icon name="move" size={16} />
+                  {here ? `${STATUS_LABEL[s]} (here now)` : `Move to ${STATUS_LABEL[s]}`}
+                </Button>
+              );
+            })}
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setMovingId(null);
+                setOpenId(moving.id);
+              }}
+              className="justify-start"
+            >
+              <Icon name="note" size={16} />
+              Open ticket
+            </Button>
+          </div>
+        )}
+      </Dialog>
       <TicketPanelHost data={data} openId={openId} onOpen={setOpenId} />
     </section>
   );
@@ -273,7 +326,7 @@ function Chip({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "h-8 rounded-full border px-3 text-sm font-medium transition",
+        "h-11 rounded-full border px-3 sm:h-8 text-sm font-medium transition",
         pressed
           ? "border-brand bg-brand text-brand-ink"
           : "border-line bg-surface text-muted hover:text-ink",

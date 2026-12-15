@@ -65,7 +65,7 @@ export function TicketFollowUps({
         <button
           type="button"
           onClick={() => onOpen(data.parent!.id)}
-          className="bg-surface-2 hover:bg-surface-3 flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm"
+          className="bg-surface-2 hover:bg-surface-3 flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-left text-sm"
         >
           <Icon name="branch" size={15} className="text-muted shrink-0" />
           <span className="text-muted shrink-0">Follow-up of</span>
@@ -81,7 +81,7 @@ export function TicketFollowUps({
               <button
                 type="button"
                 onClick={() => onOpen(f.id)}
-                className="hover:bg-surface-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm"
+                className="hover:bg-surface-2 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm"
               >
                 <span
                   className={cn("size-3.5 shrink-0 rounded-full", STATUS_DOT[f.status])}

@@ -66,7 +66,7 @@ export function WorkspaceSwitcher({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Workspace: ${current.name}. Switch workspace`}
-        className="text-brand-ink flex h-10 max-w-48 items-center gap-1.5 rounded-xl px-2.5 text-[15px] font-semibold transition hover:bg-white/10"
+        className="text-brand-ink flex h-11 max-w-48 items-center sm:h-10 gap-1.5 rounded-xl px-2.5 text-[15px] font-semibold transition hover:bg-white/10"
       >
         <span className="truncate">{current.name}</span>
         <Icon name="chevronDown" size={16} className="shrink-0 opacity-70" />
@@ -121,12 +121,12 @@ export function WorkspaceSwitcher({
                     placeholder="Name, like Side project"
                     maxLength={60}
                     aria-label="New workspace name"
-                    className="border-line bg-surface-2 focus:border-accent h-10 min-w-0 flex-1 rounded-xl border px-3 text-sm outline-none"
+                    className="border-line bg-surface-2 focus:border-accent h-11 min-w-0 sm:h-10 flex-1 rounded-xl border px-3 text-sm outline-none"
                   />
                   <button
                     type="submit"
                     disabled={saving || !name.trim()}
-                    className="bg-accent text-accent-ink h-10 rounded-xl px-3 text-sm font-semibold disabled:opacity-50"
+                    className="bg-accent text-accent-ink h-11 rounded-xl sm:h-10 px-3 text-sm font-semibold disabled:opacity-50"
                   >
                     Add
                   </button>

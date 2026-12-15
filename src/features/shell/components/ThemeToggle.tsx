@@ -47,7 +47,7 @@ export function ThemeToggle() {
       onClick={cycle}
       aria-label={`${LABEL[choice]}. Change theme`}
       title={LABEL[choice]}
-      className="text-brand-ink/80 hover:text-brand-ink grid size-10 place-items-center rounded-xl transition hover:bg-white/10"
+      className="text-brand-ink/80 hover:text-brand-ink grid size-11 place-items-center rounded-xl sm:size-10 transition hover:bg-white/10"
     >
       <Icon name={ICON[choice]} size={20} />
     </button>

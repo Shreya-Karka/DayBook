@@ -22,7 +22,7 @@ export function UserMenu({ user }: { user: ShellUser }) {
         aria-label="Your account"
         aria-expanded={open}
         aria-haspopup="menu"
-        className="bg-brand-ink text-brand hover:ring-accent grid size-10 place-items-center overflow-hidden rounded-full font-bold ring-2 ring-transparent transition"
+        className="bg-brand-ink text-brand hover:ring-accent grid size-11 place-items-center overflow-hidden rounded-full sm:size-10 font-bold ring-2 ring-transparent transition"
       >
         {user.image ? (
           // A plain img: Google avatars are small, and next/image would need a host allowlist.
@@ -55,7 +55,7 @@ export function UserMenu({ user }: { user: ShellUser }) {
               <button
                 type="submit"
                 role="menuitem"
-                className="hover:bg-surface-2 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition"
+                className="hover:bg-surface-2 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition"
               >
                 <Icon name="logout" size={18} className="text-muted" /> Sign out
               </button>

@@ -3,6 +3,7 @@ import { Logo } from "@/components/ui/Logo";
 import { TimeZoneSync } from "@/features/settings/components/TimeZoneSync";
 import type { WorkspaceDto } from "@/features/workspaces/workspace.types";
 import type { ShellUser } from "../shell.types";
+import { BottomTabs } from "./BottomTabs";
 import { NavTabs } from "./NavTabs";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
@@ -10,8 +11,9 @@ import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 /**
  * The frame on every signed-in screen: a deep green top bar with the logo,
- * workspace, screens, theme and account, then the page. On a phone the bar
- * keeps the same parts, with tab labels hidden to save room.
+ * workspace, screens, theme and account, then the page. On a phone (below
+ * 640px) the screens move to a tab bar at the bottom (DB-37), so the top bar
+ * keeps only the logo, workspace, theme and account.
  */
 export function AppShell({
   user,
@@ -43,7 +45,7 @@ export function AppShell({
             <Logo size={30} />
           </Link>
           <WorkspaceSwitcher current={workspace} initial={workspaces} />
-          <div className="ml-1 sm:ml-3">
+          <div className="ml-3 hidden sm:block">
             <NavTabs workspaceId={workspace.id} />
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -52,9 +54,13 @@ export function AppShell({
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main
+        id="main"
+        className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-6 pb-28 sm:px-6 sm:py-8"
+      >
         {children}
       </main>
+      <BottomTabs workspaceId={workspace.id} />
     </div>
   );
 }
