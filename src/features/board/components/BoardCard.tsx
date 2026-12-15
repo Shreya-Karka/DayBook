@@ -1,0 +1,129 @@
+"use client";
+
+import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/cn";
+import { formatDuration } from "@/lib/dates";
+import { DueChip } from "@/features/tickets/components/DueChip";
+import { PriorityPill } from "@/features/tickets/components/PriorityPill";
+import type { TicketDto } from "@/features/tickets/ticket.types";
+import { isMovedOften } from "@/features/warnings/warnings";
+import { STATUS_LABEL, type TicketStatus } from "@/features/tickets/ticket.types";
+import { neighbourStatus, plannedLabel } from "../board";
+
+/**
+ * One card on the board: title, urgency, due date and planned time. The
+ * whole card is a button that opens the ticket; it can also be dragged, or
+ * moved with the left and right arrows while focused. The small arrow
+ * buttons do the same on a phone, where dragging isn't available.
+ */
+export function BoardCard({
+  ticket: t,
+  timeZone,
+  selected,
+  dragging,
+  buttonRef,
+  onOpen,
+  onKeyDown,
+  onMove,
+  onDragStart,
+  onDragEnd,
+}: {
+  ticket: TicketDto;
+  timeZone: string | null;
+  selected: boolean;
+  dragging: boolean;
+  buttonRef: (el: HTMLButtonElement | null) => void;
+  onOpen: () => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+  onMove: (status: TicketStatus) => void;
+  onDragStart: (e: React.DragEvent) => void;
+  onDragEnd: () => void;
+}) {
+  const done = t.status === "DONE";
+  const left = neighbourStatus(t.status, -1);
+  const right = neighbourStatus(t.status, 1);
+  return (
+    <li
+      draggable
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      className={cn(
+        "group bg-surface shadow-card relative cursor-grab rounded-xl border transition active:cursor-grabbing",
+        selected ? "border-accent" : "border-line hover:border-faint",
+        dragging && "opacity-40",
+      )}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={onOpen}
+        onKeyDown={onKeyDown}
+        aria-describedby="board-help"
+        aria-label={`${t.key}: ${t.title}`}
+        className="flex w-full flex-col gap-2 rounded-xl px-3 pt-2.5 pb-9 text-left"
+      >
+        <span className="flex items-start justify-between gap-2">
+          <span className={cn("min-w-0 font-medium", done && "text-muted line-through")}>
+            {t.title}
+          </span>
+          <span className="text-faint shrink-0 font-mono text-xs">{t.key}</span>
+        </span>
+        <span className="flex flex-wrap items-center gap-1.5">
+          <PriorityPill priority={t.priority} />
+          <DueChip ticket={t} />
+          {t.scheduledStart && timeZone && (
+            <span className="bg-surface-2 text-muted inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap">
+              <Icon name="clock" size={12} />
+              {plannedLabel(t.scheduledStart, timeZone)}
+              <span className="text-faint">· {formatDuration(t.durationMinutes)}</span>
+            </span>
+          )}
+          {isMovedOften(t) && (
+            <span className="bg-urgent-soft text-urgent inline-flex h-6 items-center rounded-full px-2 text-xs font-medium">
+              Moved often
+            </span>
+          )}
+        </span>
+      </button>
+      <span className="absolute right-2 bottom-1.5 flex gap-1">
+        {left && (
+          <MoveButton
+            dir="left"
+            label={`Move ${t.key} to ${STATUS_LABEL[left]}`}
+            onClick={() => onMove(left)}
+          />
+        )}
+        {right && (
+          <MoveButton
+            dir="right"
+            label={`Move ${t.key} to ${STATUS_LABEL[right]}`}
+            onClick={() => onMove(right)}
+          />
+        )}
+      </span>
+    </li>
+  );
+}
+
+function MoveButton({
+  dir,
+  label,
+  onClick,
+}: {
+  dir: "left" | "right";
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      tabIndex={-1}
+      onClick={onClick}
+      className="text-faint hover:bg-surface-2 hover:text-ink grid size-7 place-items-center rounded-lg"
+    >
+      <Icon name="move" size={14} className={dir === "left" ? "rotate-180" : undefined} />
+    </button>
+  );
+}
