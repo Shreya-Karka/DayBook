@@ -84,7 +84,8 @@
     "footer": "© {year} Daybook",
     "preview": {
       "label": "Ejemplo de un día planificado en Daybook",
-      "day": "Hoy · mar 15",
+      "day": "Hoy · {date}",
+      "today": "Hoy",
       "load": "5h 30m de 8h",
       "standup": "Reunión diaria",
       "meeting": "Reunión",
@@ -107,7 +108,7 @@
       "demo": "El inicio de sesión con Google y correo aún no está configurado aquí. Puedes probar la demo.",
       "none": "El inicio de sesión aún no está configurado en este servidor."
     },
-    "terms": "Al continuar aceptas los Términos y la Política de privacidad de Daybook.",
+    "terms": "Al continuar aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy> de Daybook.",
     "errors": {
       "OAuthAccountNotLinked": "Este correo ya inicia sesión de otra forma. Usa el mismo método que antes.",
       "AccessDenied": "El inicio de sesión se canceló o no se permitió. Vuelve a intentarlo.",

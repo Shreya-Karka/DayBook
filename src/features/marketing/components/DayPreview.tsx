@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { PreviewDay } from "./PreviewDay";
 
 /**
  * A still picture of one planned day, drawn in HTML so it is sharp on every
@@ -25,7 +26,9 @@ export function DayPreview() {
       className="bg-surface border-line w-full max-w-[460px] rounded-3xl border p-5 shadow-[0_24px_60px_-30px_rgba(0,40,30,0.35)]"
     >
       <figcaption className="mb-4 flex items-baseline justify-between">
-        <span className="text-ink text-[15px] font-semibold">{t("day")}</span>
+        <span className="text-ink text-[15px] font-semibold">
+          <PreviewDay />
+        </span>
         <span className="text-muted text-xs">{t("load")}</span>
       </figcaption>
       <ol className="flex flex-col gap-3">
