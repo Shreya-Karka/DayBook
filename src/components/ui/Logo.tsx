@@ -1,11 +1,21 @@
-/** Daybook's mark: a day column with one block of time claimed. */
+/**
+ * Daybook's mark: a D-shaped day holding one block of claimed time, with a
+ * clock badge for scheduling. Colours are fixed so the mark looks the same in
+ * light and dark themes and matches the app icons in src/app.
+ */
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="2" y="2" width="28" height="28" rx="8" fill="var(--brand)" />
-      <rect x="9" y="8" width="14" height="3" rx="1.5" fill="var(--brand-ink)" opacity="0.45" />
-      <rect x="9" y="13.5" width="14" height="7" rx="2.5" fill="var(--accent)" />
-      <rect x="9" y="23" width="9" height="3" rx="1.5" fill="var(--brand-ink)" opacity="0.45" />
+      <rect width="32" height="32" rx="7.25" fill="#c9dcb5" />
+      <path d="M8 7H15.25A9 9 0 0 1 15.25 25H8Z" fill="#00463c" />
+      <rect x="11" y="14" width="8.75" height="4" rx="1.25" fill="#b6e04a" />
+      <circle cx="23.75" cy="8.63" r="3.63" fill="#ff6b4a" stroke="#c9dcb5" strokeWidth="1.13" />
+      <path
+        d="M23.75 8.63V6.63M23.75 8.63L25.19 9.56"
+        stroke="#f6f3ea"
+        strokeWidth="0.81"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
