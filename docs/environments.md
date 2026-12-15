@@ -9,7 +9,7 @@ tried, checked and rehearsed before real people see it.
 | Dev         | `develop`  | https://daybook-git-develop-shreyas-projects-4f4275e2.vercel.app | `dev`                  | Every finished story lands here first                            |
 | QA          | `qa`       | https://daybook-git-qa-shreyas-projects-4f4275e2.vercel.app      | `qa`                   | Testing: manual test cases and the nightly browser tests         |
 | Staging     | `staging`  | https://daybook-git-staging-shreyas-projects-4f4275e2.vercel.app | `staging`              | Last check of a release, set up as close to production as we can |
-| Prod        | `main`     | https://daybook-tau-beryl.vercel.app                             | `main`                 | Real users                                                       |
+| Prod        | `main`     | https://daybook-plan-everyday-tasks.vercel.app                   | `main`                 | Real users                                                       |
 
 Pull request previews still work: every pull request gets its own link too,
 and it uses the Dev database.
