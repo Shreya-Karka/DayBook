@@ -27,6 +27,7 @@ import {
   StatusPicker,
 } from "./TicketFields";
 import { RepeatChip } from "./RepeatChip";
+import { TicketChecklist } from "@/features/checklists/components/TicketChecklist";
 import { toDayKey } from "@/lib/dates";
 
 /**
@@ -281,6 +282,13 @@ function PanelBody({
             onChange={(e) => setDescription(e.target.value)}
             onBlur={saveDescription}
             className={`${inputClass} h-auto py-2.5`}
+          />
+        </Field>
+        <Field label={t("tickets.fields.checklist")}>
+          <TicketChecklist
+            ticket={ticket}
+            onChanged={onNotesChanged}
+            onFollowUpCreated={onFollowUpCreated}
           />
         </Field>
         <Field label={t("tickets.fields.linked")}>

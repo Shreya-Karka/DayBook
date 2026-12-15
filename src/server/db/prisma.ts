@@ -24,5 +24,6 @@ export type Db = Pick<
   | "workspaceMember"
   | "user"
   | "account"
+  | "checklistItem"
   | "$queryRaw"
 >;

@@ -5,7 +5,8 @@
       "workspace": "Workspace not found.",
       "ticket": "Ticket not found.",
       "note": "Note not found.",
-      "user": "User not found."
+      "user": "User not found.",
+      "checklistItem": "Checklist item not found."
     },
     "badJson": "The request body must be valid JSON.",
     "invalidFields": "Some fields are not valid.",
@@ -21,7 +22,9 @@
       "lunchOutsideDay": "The lunch break has to fall inside the workday."
     },
     "didntSave": "That didn't save. Please try again.",
-    "missingTicket": "Couldn't open {key}. It may have been deleted, finished more than two weeks ago, or be in another workspace."
+    "missingTicket": "Couldn't open {key}. It may have been deleted, finished more than two weeks ago, or be in another workspace.",
+    "checklistFull": "A checklist can have up to {max} items.",
+    "checklistChanged": "The checklist changed meanwhile. Refresh and try again."
   },
   "meta": {
     "description": "Your tickets and your time in one place: a board for what matters, a calendar for when it happens.",
@@ -219,7 +222,8 @@
       "linked": "Linked work",
       "notes": "Notes",
       "history": "History",
-      "repeat": "Repeats"
+      "repeat": "Repeats",
+      "checklist": "Checklist"
     },
     "list": {
       "title": "Tickets",
@@ -598,5 +602,22 @@
       "weekStart": "Week starts on",
       "weekStartRegion": "Same as my region ({day})"
     }
+  },
+  "checklist": {
+    "add": "Add",
+    "addLabel": "Add a checklist item",
+    "placeholder": "Add a step…",
+    "progressLabel": "Checklist progress",
+    "progress": "{done} of {total} checklist items done",
+    "editLabel": "Item text",
+    "rename": "Rename \"{text}\"",
+    "moveUp": "Move \"{text}\" up",
+    "moveDown": "Move \"{text}\" down",
+    "toFollowUp": "Turn \"{text}\" into a follow-up ticket",
+    "remove": "Remove \"{text}\"",
+    "removed": "Item removed.",
+    "followUpMade": "Made {key} from the item.",
+    "full": "This checklist has {max} items, the most it can hold.",
+    "openOnDone": "{count, plural, one {# checklist item is} other {# checklist items are}} still open."
   }
 }

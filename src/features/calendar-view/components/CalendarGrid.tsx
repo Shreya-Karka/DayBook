@@ -10,6 +10,7 @@ import type { BusyBlockDto } from "@/features/calendar/calendar.types";
 import { formatTimeRange } from "@/features/scheduling/scheduling.format";
 import type { UserSettingsDto } from "@/features/settings/settings.types";
 import { PRIORITY_STYLE } from "@/features/tickets/ticket.format";
+import { ChecklistBadge } from "@/features/checklists/components/TicketChecklist";
 import type { TicketDto, TicketPriority } from "@/features/tickets/ticket.types";
 import {
   DAY_MINUTES,
@@ -372,6 +373,7 @@ export function CalendarGrid({
                         <span className="sr-only">{t.key}:</span>
                         <span className="text-ink truncate font-semibold">{t.title}</span>
                         <span className={tall ? "truncate" : "sr-only"}>{range}</span>
+                        {tall && <ChecklistBadge ticket={t} className="text-current" />}
                       </button>
                       {!b.seg.goesOn && t.status !== "DONE" && (
                         <span

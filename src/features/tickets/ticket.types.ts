@@ -48,6 +48,9 @@ export interface TicketDto {
   noteCount: number;
   followUpCount: number;
   followUpDoneCount: number;
+  /** Checklist items on this ticket, and how many are ticked (DB-200). */
+  checklistTotal: number;
+  checklistDone: number;
   createdAt: string;
   updatedAt: string;
 }

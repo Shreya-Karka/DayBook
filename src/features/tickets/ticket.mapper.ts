@@ -7,6 +7,7 @@ export type TicketRow = Ticket & {
   workspace: { key: string };
   followUps: { status: Ticket["status"] }[];
   _count: { notes: number };
+  checklist: { done: boolean }[];
 };
 
 export type TicketDetailRow = TicketRow & {
@@ -37,6 +38,8 @@ export function toTicketDto(row: TicketRow): TicketDto {
     noteCount: row._count.notes,
     followUpCount: row.followUps.length,
     followUpDoneCount: row.followUps.filter((f) => f.status === "DONE").length,
+    checklistTotal: row.checklist.length,
+    checklistDone: row.checklist.filter((i) => i.done).length,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
