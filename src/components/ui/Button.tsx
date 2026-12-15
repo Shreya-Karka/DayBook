@@ -16,7 +16,9 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm gap-1.5",
+  // Phones get 44px-tall small buttons, the smallest size that is easy to tap
+  // (DB-37); from 640px up they stay compact.
+  sm: "h-11 sm:h-9 px-3 text-sm gap-1.5",
   md: "h-11 px-4 text-[15px] gap-2",
 };
 
@@ -53,7 +55,7 @@ export const IconButton = forwardRef<HTMLButtonElement, ButtonProps & { "aria-la
         ref={ref}
         variant="ghost"
         size={size}
-        className={cn(size === "md" ? "w-11 px-0" : "w-9 px-0", className)}
+        className={cn(size === "md" ? "w-11 px-0" : "w-11 px-0 sm:w-9", className)}
         {...props}
       />
     );

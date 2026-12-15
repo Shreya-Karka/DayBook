@@ -49,4 +49,17 @@ describe("demo sign-in (DB-46)", () => {
     expect(await prisma.user.count({ where: { email: DEMO_EMAIL } })).toBe(1);
     expect(await prisma.ticket.count({ where: { workspaceId: first!.workspaceId } })).toBe(3);
   });
+
+  it("adds the samples once when two visitors start the demo at the same moment", async () => {
+    const results = await Promise.all([
+      startDemoSession(preview),
+      startDemoSession(preview),
+      startDemoSession(preview),
+    ]);
+    const workspaceIds = new Set(results.map((r) => r!.workspaceId));
+    expect(workspaceIds.size).toBe(1);
+    const [workspaceId] = [...workspaceIds];
+    expect(await prisma.ticket.count({ where: { workspaceId } })).toBe(3);
+    expect(await prisma.user.count({ where: { email: DEMO_EMAIL } })).toBe(1);
+  });
 });

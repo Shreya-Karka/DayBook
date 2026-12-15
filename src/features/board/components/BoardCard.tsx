@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { useLongPress } from "@/lib/use-long-press";
 import { formatDuration } from "@/lib/dates";
 import { DueChip } from "@/features/tickets/components/DueChip";
 import { PriorityPill } from "@/features/tickets/components/PriorityPill";
@@ -13,8 +14,9 @@ import { neighbourStatus, plannedLabel } from "../board";
 /**
  * One card on the board: title, urgency, due date and planned time. The
  * whole card is a button that opens the ticket; it can also be dragged, or
- * moved with the left and right arrows while focused. The small arrow
- * buttons do the same on a phone, where dragging isn't available.
+ * moved with the left and right arrows while focused. On a phone, where
+ * dragging isn't available, the arrow buttons move it one column, and
+ * touching and holding the card opens a list of columns to move it to.
  */
 export function BoardCard({
   ticket: t,
@@ -25,6 +27,7 @@ export function BoardCard({
   onOpen,
   onKeyDown,
   onMove,
+  onLongPress,
   onDragStart,
   onDragEnd,
 }: {
@@ -36,19 +39,27 @@ export function BoardCard({
   onOpen: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onMove: (status: TicketStatus) => void;
+  /** Touch and hold on a phone: ask where to move it. */
+  onLongPress: () => void;
   onDragStart: (e: React.DragEvent) => void;
   onDragEnd: () => void;
 }) {
   const done = t.status === "DONE";
   const left = neighbourStatus(t.status, -1);
   const right = neighbourStatus(t.status, 1);
+  const longPress = useLongPress(onLongPress);
+  // After a touch and hold, the finger lifting must not also open or move the card.
+  const tapped = (action: () => void) => () => {
+    if (!longPress.takeClick()) action();
+  };
   return (
     <li
+      {...longPress.handlers}
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       className={cn(
-        "group bg-surface shadow-card relative cursor-grab rounded-xl border transition active:cursor-grabbing",
+        "group bg-surface shadow-card relative cursor-grab rounded-xl border transition select-none [-webkit-touch-callout:none] active:cursor-grabbing",
         selected ? "border-accent" : "border-line hover:border-faint",
         dragging && "opacity-40",
       )}
@@ -56,11 +67,11 @@ export function BoardCard({
       <button
         ref={buttonRef}
         type="button"
-        onClick={onOpen}
+        onClick={tapped(onOpen)}
         onKeyDown={onKeyDown}
         aria-describedby="board-help"
         aria-label={`${t.key}: ${t.title}`}
-        className="flex w-full flex-col gap-2 rounded-xl px-3 pt-2.5 pb-9 text-left"
+        className="flex w-full flex-col gap-2 rounded-xl px-3 pt-2.5 pb-14 text-left sm:pb-9"
       >
         <span className="flex items-start justify-between gap-2">
           <span className={cn("min-w-0 font-medium", done && "text-muted line-through")}>
@@ -85,19 +96,19 @@ export function BoardCard({
           )}
         </span>
       </button>
-      <span className="absolute right-2 bottom-1.5 flex gap-1">
+      <span className="absolute right-1.5 bottom-1.5 flex gap-1">
         {left && (
           <MoveButton
             dir="left"
             label={`Move ${t.key} to ${STATUS_LABEL[left]}`}
-            onClick={() => onMove(left)}
+            onClick={tapped(() => onMove(left))}
           />
         )}
         {right && (
           <MoveButton
             dir="right"
             label={`Move ${t.key} to ${STATUS_LABEL[right]}`}
-            onClick={() => onMove(right)}
+            onClick={tapped(() => onMove(right))}
           />
         )}
       </span>
@@ -121,7 +132,7 @@ function MoveButton({
       title={label}
       tabIndex={-1}
       onClick={onClick}
-      className="text-faint hover:bg-surface-2 hover:text-ink grid size-7 place-items-center rounded-lg"
+      className="text-faint hover:bg-surface-2 hover:text-ink grid size-11 place-items-center rounded-lg sm:size-7"
     >
       <Icon name="move" size={14} className={dir === "left" ? "rotate-180" : undefined} />
     </button>

@@ -156,10 +156,18 @@ function NoteItem({
         <span className="flex-1" />
         {note.mine && mode === "view" && (
           <>
-            <button type="button" className="hover:text-ink" onClick={() => setMode("edit")}>
+            <button
+              type="button"
+              className="hover:text-ink min-h-11 px-2 sm:min-h-0 sm:px-0"
+              onClick={() => setMode("edit")}
+            >
               Edit
             </button>
-            <button type="button" className="hover:text-urgent" onClick={() => setMode("confirm")}>
+            <button
+              type="button"
+              className="hover:text-urgent min-h-11 px-2 sm:min-h-0 sm:px-0"
+              onClick={() => setMode("confirm")}
+            >
               Delete
             </button>
           </>

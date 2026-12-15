@@ -20,6 +20,8 @@ import { CalendarGrid, type DragInfo, type TicketChange } from "./CalendarGrid";
 import { PlanList } from "./PlanList";
 
 const MODE_STORAGE = "daybook.calendar.mode";
+/** Narrower than Tailwind's sm breakpoint (640px). */
+const PHONE_QUERY = "(max-width: 639.98px)";
 
 /** GET /api/calendar/busy for the days on screen. */
 export const busyKey = (days: string[], timeZone: string) => {
@@ -54,6 +56,8 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
   useEffect(() => {
     const saved = localStorage.getItem(MODE_STORAGE);
     if (saved === "week" || saved === "day") setMode(saved);
+    // A week is too wide for a phone, so phones start on one day (DB-37).
+    else if (window.matchMedia(PHONE_QUERY).matches) setMode("day");
   }, []);
   const changeMode = (next: CalendarMode) => {
     setMode(next);

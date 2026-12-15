@@ -153,7 +153,7 @@ export function SettingsForm() {
             onChange={(v) => set({ workdayEndMin: v })}
           />
         </div>
-        <label className="mt-4 flex items-center gap-3 text-[15px]">
+        <label className="mt-4 flex min-h-11 items-center gap-3 text-[15px]">
           <input
             type="checkbox"
             className="accent-accent size-5"
