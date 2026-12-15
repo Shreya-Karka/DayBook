@@ -15,10 +15,11 @@ const steps = ["write", "time", "move"] as const;
 
 /** Public landing page (DB-20). Signed-in visitors see "Open Daybook" instead of "Sign in". */
 export default async function HomePage() {
-  const [session, t, tc] = await Promise.all([
+  const [session, t, tc, tl] = await Promise.all([
     auth(),
     getTranslations("landing"),
     getTranslations("common"),
+    getTranslations("legal"),
   ]);
   const signedIn = Boolean(session?.user?.id);
   const primaryHref = signedIn ? "/app" : "/signin";
@@ -114,7 +115,15 @@ export default async function HomePage() {
 
       <footer className="text-muted mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 pb-10 text-xs sm:px-10">
         <span>{t("footer", { year: new Date().getFullYear() })}</span>
-        <LanguagePicker />
+        <span className="flex items-center gap-4">
+          <Link href="/privacy" className="hover:text-ink">
+            {tl("privacyLink")}
+          </Link>
+          <Link href="/terms" className="hover:text-ink">
+            {tl("termsLink")}
+          </Link>
+          <LanguagePicker />
+        </span>
       </footer>
     </div>
   );

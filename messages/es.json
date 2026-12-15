@@ -655,5 +655,84 @@
       "heading": "Semana del {week}",
       "hours": "Trabajo planificado: {planned}. Reuniones: {meetings}."
     }
+  },
+  "legal": {
+    "updated": "Última actualización: {date}",
+    "back": "Volver a Daybook",
+    "contactFallback": "el correo de soporte que muestra Google al iniciar sesión en Daybook",
+    "contact": "¿Preguntas? Escribe a {contact}.",
+    "privacyLink": "Privacidad",
+    "termsLink": "Términos",
+    "privacy": {
+      "title": "Política de privacidad",
+      "description": "Qué guarda Daybook, para qué y cómo borrarlo.",
+      "intro": "Esta página explica qué guarda Daybook sobre ti y por qué. Guardamos lo mínimo posible.",
+      "policyLink": "Leer la política de Google",
+      "sections": {
+        "collect": {
+          "title": "Qué guarda Daybook",
+          "text": "Tu nombre, tu correo y tu foto de perfil de Google, o solo tu correo si entras con un enlace por correo. Además, el trabajo que añades: espacios, tickets, notas, listas, horas planificadas y ajustes como tu zona horaria e idioma."
+        },
+        "calendar": {
+          "title": "Google Calendar",
+          "text": "Si conectas Google Calendar, Daybook solo pide permiso para ver cuándo estás ocupado. Usa esas horas para sugerir tiempo libre para tu trabajo. Daybook no puede ver títulos, descripciones, lugares ni invitados de los eventos, nunca crea ni cambia eventos y no guarda tus horas ocupadas. Puedes desconectarlo en Daybook cuando quieras, y eso también quita el acceso de Daybook en Google."
+        },
+        "google": {
+          "title": "Datos de usuario de Google",
+          "text": "El uso y la transferencia que hace Daybook de la información recibida de las API de Google cumple la Política de datos de usuario de los servicios de API de Google, incluidos los requisitos de uso limitado."
+        },
+        "use": {
+          "title": "Cómo se usan tus datos",
+          "text": "Solo para que Daybook funcione para ti: iniciar sesión, mostrar tu plan y sugerir horas. No hay anuncios ni herramientas de seguimiento o analítica."
+        },
+        "share": {
+          "title": "Quién puede verlos",
+          "text": "Daybook no vende tus datos ni los comparte con nadie para su propio uso. Algunos servicios hacen funcionar Daybook: Vercel aloja la app, Neon guarda la base de datos y Resend envía los correos de acceso. Si compartes un espacio, sus miembros pueden ver los tickets de ese espacio."
+        },
+        "delete": {
+          "title": "Borrar tus datos",
+          "text": "Tus datos se guardan mientras tengas una cuenta. Para borrar tu cuenta y todo lo que contiene, escribe a {contact}. La borraremos y te lo confirmaremos por correo."
+        },
+        "security": {
+          "title": "Seguridad",
+          "text": "Todo viaja por HTTPS. Los tokens de acceso de Google se quedan en el servidor de Daybook y nunca se envían a tu navegador."
+        },
+        "changes": {
+          "title": "Cambios",
+          "text": "Si esta política cambia, actualizaremos esta página y la fecha de arriba."
+        }
+      }
+    },
+    "terms": {
+      "title": "Términos del servicio",
+      "description": "Las reglas sencillas para usar Daybook.",
+      "intro": "Al usar Daybook aceptas estos términos. Son cortos a propósito.",
+      "sections": {
+        "use": {
+          "title": "Usar Daybook",
+          "text": "Daybook es un planificador para tu propio trabajo. Es gratis mientras esté en beta. Úsalo dentro de la ley y no intentes romperlo, sobrecargarlo ni entrar en cuentas de otras personas."
+        },
+        "content": {
+          "title": "Tu contenido",
+          "text": "Lo que añades a Daybook sigue siendo tuyo. Permites que Daybook lo guarde y te lo muestre, a ti y a los miembros de los espacios que compartas, para que la app funcione."
+        },
+        "account": {
+          "title": "Tu cuenta",
+          "text": "Mantén segura tu forma de entrar. Puedes dejar de usar Daybook cuando quieras y pedirnos que borremos tu cuenta, como explica la política de privacidad."
+        },
+        "service": {
+          "title": "El servicio",
+          "text": "Daybook se ofrece tal cual, sin garantías. Puede cambiar, pausarse o terminar, y no podemos prometer que siempre esté disponible o sin errores. Guarda tu propia copia de lo importante."
+        },
+        "liability": {
+          "title": "Responsabilidad",
+          "text": "En la medida que lo permita la ley, Daybook no es responsable de pérdidas indirectas, como plazos perdidos o trabajo perdido, por usarlo."
+        },
+        "changes": {
+          "title": "Cambios",
+          "text": "Si estos términos cambian, actualizaremos esta página y la fecha de arriba. Seguir usando Daybook después de un cambio significa que aceptas los nuevos términos."
+        }
+      }
+    }
   }
 }
