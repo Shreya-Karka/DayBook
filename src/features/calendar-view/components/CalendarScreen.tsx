@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Segmented } from "@/components/ui/Segmented";
 import { fetcher } from "@/lib/http-client";
 import { addDayKey, dayInZone, zonedTime } from "@/lib/zoned-time";
-import type { BusyResponseDto } from "@/features/calendar/calendar.types";
+import { CALENDAR_REFRESH_MS, type BusyResponseDto } from "@/features/calendar/calendar.types";
 import { formatTimeRange } from "@/features/scheduling/scheduling.format";
 import { settingsKey, type UserSettingsDto } from "@/features/settings/settings.types";
 import { TicketPanelHost } from "@/features/tickets/components/TicketPanelHost";
@@ -88,6 +88,7 @@ export function CalendarScreen({ workspaceId }: { workspaceId: string }) {
   const { data: busy } = useSWR<BusyResponseDto>(
     timeZone && days.length ? busyKey(days, timeZone) : null,
     fetcher,
+    { refreshInterval: CALENDAR_REFRESH_MS },
   );
 
   const toPlan = useMemo(

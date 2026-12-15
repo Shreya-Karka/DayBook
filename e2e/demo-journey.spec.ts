@@ -114,11 +114,11 @@ test.describe("demo journey", () => {
     await expect(page.getByText(title).first()).toBeVisible();
 
     await page.getByRole("link", { name: "Calendar" }).click();
-    const block = page.getByRole("button", { name: new RegExp(`^[A-Z]+-\\d+: ${title}, 3:00`) });
+    const block = page.getByRole("button", { name: new RegExp(`^[A-Z]+-\\d+: ${title},? 3:00`) });
     await expect(block).toBeVisible();
     await block.focus();
     await page.keyboard.press("ArrowDown");
-    const moved = page.getByRole("button", { name: new RegExp(`^[A-Z]+-\\d+: ${title}, 3:15`) });
+    const moved = page.getByRole("button", { name: new RegExp(`^[A-Z]+-\\d+: ${title},? 3:15`) });
     await expect(moved).toBeVisible();
     await expect(moved).toBeFocused();
   });

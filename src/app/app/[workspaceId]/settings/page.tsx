@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CalendarConnection } from "@/features/calendar/components/CalendarConnection";
 import { SettingsForm } from "@/features/settings/components/SettingsForm";
 import { getTranslations } from "next-intl/server";
 
@@ -16,6 +17,7 @@ export default function SettingsPage() {
         <p className="text-muted text-sm">These apply to you in every workspace.</p>
       </div>
       <SettingsForm />
+      <CalendarConnection />
     </section>
   );
 }

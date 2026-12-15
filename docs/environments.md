@@ -58,6 +58,22 @@ through the same path, starting again at Dev.
   pushes to all four. The nightly browser tests also run against the QA link
   when the repository variable `QA_URL` is set.
 
+## Deploys and the health check (DB-41)
+
+- **Preview links:** Vercel builds every pull request and posts its link on
+  the pull request. Each Git branch also keeps one fixed link.
+- **Safe database changes:** `npm run vercel-build` runs
+  `prisma migrate deploy` before `next build`. It only applies migrations that
+  are already committed, in order, and never resets data. If a migration
+  fails, the build fails and the old deployment keeps serving people. CI also
+  checks that `schema.prisma` and the migrations agree, so a schema change
+  without its migration can't be merged.
+- **Health check:** `GET /api/health` on any environment answers
+  `{ ok, app, database, version, environment, commit }`. It runs `SELECT 1`
+  with a 3-second limit. 200 means the app and the database are up; 503 means
+  the database didn't answer. It never shows connection details. Point an
+  uptime monitor at the production link plus `/api/health`.
+
 ## Why it is set up this way
 
 - **One environment per stage** means a half-finished change in Dev can never
