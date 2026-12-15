@@ -735,5 +735,14 @@
         }
       }
     }
+  },
+  "pwa": {
+    "offline": "Estás sin conexión. Los cambios no se guardarán hasta que vuelvas a estar en línea.",
+    "hintLabel": "Instalar Daybook",
+    "hintTitle": "Añade Daybook a tu pantalla de inicio",
+    "hintAndroid": "Abre tu plan del día con un toque, como cualquier otra app.",
+    "hintIos": "Toca Compartir en Safari y luego Añadir a pantalla de inicio para abrir tu plan del día con un toque.",
+    "install": "Instalar",
+    "dismiss": "Cerrar el consejo de instalación"
   }
 }

@@ -12,6 +12,11 @@ a minor bump (0.1 to 0.2) can change behaviour.
 - A privacy policy at /privacy and terms of service at /terms (DB-220), open
   to everyone and linked from the home page footer. Google needs both before
   Daybook's Google sign-in can be published.
+- Install Daybook on your phone (DB-227): the app can be added to the home
+  screen and opens full screen. A one-time tip on phones shows how. When the
+  connection drops, pages show a clear "You're offline" message and the app
+  shows a banner. The service worker keeps only built files and icons,
+  never pages or ticket data, and signing out clears its cache.
 
 ### Changed
 
