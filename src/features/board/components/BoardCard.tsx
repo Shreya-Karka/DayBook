@@ -7,6 +7,8 @@ import { cn } from "@/lib/cn";
 import { useLongPress } from "@/lib/use-long-press";
 import { formatDuration } from "@/lib/dates";
 import { DueChip } from "@/features/tickets/components/DueChip";
+import { RepeatChip } from "@/features/tickets/components/RepeatChip";
+import { ChecklistBadge } from "@/features/checklists/components/TicketChecklist";
 import { PriorityPill } from "@/features/tickets/components/PriorityPill";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { isMovedOften } from "@/features/warnings/warnings";
@@ -86,6 +88,8 @@ export function BoardCard({
         <span className="flex flex-wrap items-center gap-1.5">
           <PriorityPill priority={t.priority} />
           <DueChip ticket={t} />
+          <RepeatChip ticket={t} />
+          <ChecklistBadge ticket={t} className="h-6" />
           {t.scheduledStart && timeZone && (
             <span className="bg-surface-2 text-muted inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap">
               <Icon name="clock" size={12} />

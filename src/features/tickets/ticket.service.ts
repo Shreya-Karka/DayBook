@@ -5,6 +5,7 @@ import { assertMember } from "@/features/workspaces/workspace.service";
 import { allocateTicketNumber } from "@/features/workspaces/workspace.repository";
 import { toNoteDto, toTicketDetailDto, toTicketDto, type TicketRow } from "./ticket.mapper";
 import { fromIsoDay, planTicketUpdate } from "./ticket.rules";
+import { planRepeatCopy } from "./repeat";
 import type {
   AddNoteInput,
   UpdateNoteInput,
@@ -74,7 +75,7 @@ export async function insertNewTicket(
   tx: Db,
   userId: string,
   workspaceId: string,
-  input: CreateTicketInput,
+  input: CreateTicketInput & { repeatOfId?: string },
 ): Promise<TicketRow> {
   const now = new Date();
   const status = input.status ?? "TODO";
@@ -92,6 +93,8 @@ export async function insertNewTicket(
       dueDate: fromIsoDay(input.dueDate ?? null),
       completedAt: status === "DONE" ? now : null,
       parentId: input.parentId ?? null,
+      repeat: input.repeat ?? null,
+      repeatOfId: input.repeatOfId ?? null,
       createdById: userId,
     },
     tx,
@@ -125,20 +128,57 @@ export async function updateTicket(
   input: UpdateTicketInput,
 ): Promise<TicketDto> {
   const row = await prisma.$transaction(async (tx) => {
+    // Marking Done can create the next copy of a repeating ticket. Locking
+    // the row first means two Done clicks at once run one after the other:
+    // the second sees the ticket already done and makes no second copy.
+    if (input.status === "DONE") await repo.lockTicket(ticketId, tx);
+
     const before = await repo.findTicketForUser(ticketId, userId, tx);
     if (!before) throw new NotFoundError("ticket");
 
     // Only a move to a later day counts as "moved", and "day" is the person's own day.
-    const timeZone =
-      input.scheduledStart !== undefined ? await repo.findUserTimeZone(userId, tx) : "UTC";
-    const plan = planTicketUpdate(before, input, new Date(), timeZone);
+    const needsZone = input.scheduledStart !== undefined || input.status === "DONE";
+    const timeZone = needsZone ? await repo.findUserTimeZone(userId, tx) : "UTC";
+    const now = new Date();
+    const plan = planTicketUpdate(before, input, now, timeZone);
     if (Object.keys(plan.changes).length === 0) return before;
 
     const updated = await repo.updateTicketFields(ticketId, plan.changes, tx);
     await repo.insertEvents(ticketId, userId, plan.events, tx);
+    if (plan.changes.status === "DONE") {
+      await createNextRepeat(tx, userId, updated, now, timeZone);
+    }
     return updated;
   });
   return toTicketDto(row);
+}
+
+/**
+ * Creates the next copy of a repeating ticket that was just marked Done
+ * (DB-199). A ticket makes at most one copy, ever: reopening it and marking
+ * it Done again does not make another. The copy is a fresh To Do ticket
+ * with the same title, details, urgency, estimate and rule.
+ */
+async function createNextRepeat(
+  tx: Db,
+  userId: string,
+  done: TicketRow,
+  now: Date,
+  timeZone: string,
+): Promise<void> {
+  const copy = planRepeatCopy(done, now, timeZone);
+  if (!copy) return;
+  if (await repo.hasRepeatCopy(done.id, tx)) return;
+  await insertNewTicket(tx, userId, done.workspaceId, {
+    title: done.title,
+    description: done.description,
+    priority: done.priority,
+    durationMinutes: done.durationMinutes,
+    scheduledStart: copy.scheduledStart?.toISOString() ?? null,
+    dueDate: copy.dueDay,
+    repeat: done.repeat,
+    repeatOfId: done.id,
+  });
 }
 
 /** How long a deleted ticket can still be brought back with Undo. */

@@ -31,6 +31,8 @@ export interface PlanItemDto {
   end: string;
   day: string; // YYYY-MM-DD in the person's time zone
   afterDue: boolean;
+  /** For missed work planned again (DB-201): the earlier time it had. Otherwise null. */
+  from: string | null;
 }
 
 export interface UnplannedItemDto {

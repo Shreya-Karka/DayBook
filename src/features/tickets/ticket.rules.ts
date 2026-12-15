@@ -52,6 +52,7 @@ export interface TicketState {
   rescheduleCount: number;
   completedAt: Date | null;
   dueDate: Date | null;
+  repeat: string | null;
 }
 
 /** A due date as the API shows it: YYYY-MM-DD (stored as midnight UTC). */
@@ -128,6 +129,11 @@ export function planTicketUpdate(
       changes.dueDate = fromIsoDay(input.dueDate);
       events.push({ type: "DUE_DATE_CHANGED", fromValue: prev, toValue: input.dueDate });
     }
+  }
+
+  if (input.repeat !== undefined && input.repeat !== before.repeat) {
+    changes.repeat = input.repeat;
+    events.push({ type: "REPEAT_CHANGED", fromValue: before.repeat, toValue: input.repeat });
   }
 
   if (input.scheduledStart !== undefined) {

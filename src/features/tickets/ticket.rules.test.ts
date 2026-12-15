@@ -18,6 +18,7 @@ const base: TicketState = {
   rescheduleCount: 0,
   completedAt: null,
   dueDate: null,
+  repeat: null,
 };
 
 describe("planTicketUpdate", () => {
@@ -150,5 +151,20 @@ describe("dayInZone", () => {
     expect(dayInZone(t, "America/Chicago")).toBe("2026-12-15");
     expect(dayInZone(t, "Australia/Sydney")).toBe("2026-12-16");
     expect(dayInZone(t, "Not/AZone")).toBe("2026-12-16");
+  });
+});
+
+describe("planTicketUpdate and repeat (DB-199)", () => {
+  it("records setting, changing and stopping a repeat", () => {
+    const set = planTicketUpdate(base, { repeat: "DAILY" }, new Date());
+    expect(set.changes).toEqual({ repeat: "DAILY" });
+    expect(set.events).toEqual([{ type: "REPEAT_CHANGED", fromValue: null, toValue: "DAILY" }]);
+
+    const stop = planTicketUpdate({ ...base, repeat: "DAILY" }, { repeat: null }, new Date());
+    expect(stop.events).toEqual([{ type: "REPEAT_CHANGED", fromValue: "DAILY", toValue: null }]);
+
+    expect(
+      planTicketUpdate({ ...base, repeat: "DAILY" }, { repeat: "DAILY" }, new Date()).events,
+    ).toEqual([]);
   });
 });

@@ -6,7 +6,7 @@ suggested free time that avoids your meetings) in one place.
 
 Built with Next.js, TypeScript, PostgreSQL (Prisma), Auth.js and Tailwind CSS.
 
-**Version 1.0.0** is the first release. What changed is in `CHANGELOG.md`.
+**Version 1.1.0** adds repeating tickets, checklists and a weekly review. What changed is in `CHANGELOG.md`.
 
 ## Who it is for
 
