@@ -17,6 +17,7 @@ import {
   daySegments,
   dropInstant,
   dropMinute,
+  edgeScrollStep,
   hourLabel,
   keyChange,
   layoutLanes,
@@ -24,6 +25,7 @@ import {
   resizedDuration,
   workBands,
   type DaySegment,
+  type Point,
 } from "../calendar-view";
 
 /** Height of one hour on screen. */
@@ -36,6 +38,24 @@ export interface DragInfo {
 }
 
 export type TicketChange = { scheduledStart?: string; durationMinutes?: number };
+
+/**
+ * The day and minute under a point on the screen, for a touch drag
+ * (DB-218), or null when the point isn't over a day column.
+ */
+export function slotAtPoint(
+  at: Point,
+  grabOffsetPx: number,
+  durationMinutes: number,
+): { day: string; minute: number } | null {
+  const column = document
+    .elementFromPoint(at.x, at.y)
+    ?.closest<HTMLElement>("[data-day][role='region']");
+  const day = column?.dataset.day;
+  if (!column || !day) return null;
+  const y = at.y - column.getBoundingClientRect().top;
+  return { day, minute: dropMinute(y, HOUR_PX, grabOffsetPx, durationMinutes) };
+}
 
 const EDGE: Record<TicketPriority, string> = {
   URGENT: "border-urgent",
@@ -67,6 +87,9 @@ export function CalendarGrid({
   drag,
   onDragStart,
   onDragEnd,
+  touchAt,
+  onTouchDragStart,
+  mouseDrag,
   onOpen,
   onChange,
   onPickDay,
@@ -80,6 +103,11 @@ export function CalendarGrid({
   drag: DragInfo | null;
   onDragStart: (e: React.DragEvent, info: DragInfo) => void;
   onDragEnd: () => void;
+  /** Where the finger is during a touch drag (DB-218). */
+  touchAt: Point | null;
+  onTouchDragStart: (e: React.TouchEvent, info: DragInfo) => void;
+  /** False on a touch screen, where the browser's own drag is off. */
+  mouseDrag: boolean;
   onOpen: (id: string) => void;
   onChange: (t: TicketDto, change: TicketChange, how: "drag" | "keys" | "resize") => void;
   onPickDay: (day: string) => void;
@@ -142,6 +170,50 @@ export function CalendarGrid({
     const y = e.clientY - column.getBoundingClientRect().top;
     return dropMinute(y, HOUR_PX, drag?.grabOffsetPx ?? 0, dropLength);
   }
+
+  // Touch drag (DB-218): show where the ticket would land under the finger,
+  // and scroll the grid, or the page, while the finger rests near an edge.
+  useEffect(() => {
+    if (!drag || !touchAt) return;
+    const showSlot = () => {
+      const slot = slotAtPoint(touchAt, drag.grabOffsetPx, dropLength);
+      setHover((prev) =>
+        slot && prev?.day === slot.day && prev.minute === slot.minute ? prev : slot,
+      );
+    };
+    showSlot();
+    const box = scroller.current?.getBoundingClientRect();
+    const inGrid =
+      box &&
+      touchAt.x >= box.left &&
+      touchAt.x <= box.right &&
+      touchAt.y >= box.top &&
+      touchAt.y <= box.bottom;
+    const gridStep = inGrid
+      ? edgeScrollStep(touchAt.y, Math.max(box.top, 0), Math.min(box.bottom, window.innerHeight))
+      : 0;
+    const pageStep = edgeScrollStep(touchAt.y, 0, window.innerHeight);
+    if (!gridStep && !pageStep) return;
+    let frame = requestAnimationFrame(function tick() {
+      const grid = scroller.current;
+      const gridCanMove =
+        grid &&
+        gridStep !== 0 &&
+        (gridStep < 0
+          ? grid.scrollTop > 0
+          : grid.scrollTop + grid.clientHeight < grid.scrollHeight);
+      if (gridCanMove) grid.scrollBy(0, gridStep);
+      else if (pageStep) window.scrollBy(0, pageStep);
+      showSlot();
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [drag, touchAt, dropLength]);
+
+  // A finished or cancelled touch drag leaves no outline behind.
+  useEffect(() => {
+    if (!drag) setHover(null);
+  }, [drag]);
 
   function onDrop(e: React.DragEvent<HTMLElement>, day: string) {
     e.preventDefault();
@@ -322,7 +394,19 @@ export function CalendarGrid({
                   return (
                     <div
                       key={b.id}
-                      draggable={!resize}
+                      draggable={mouseDrag && !resize}
+                      onTouchStart={(e) => {
+                        if (resizing.current) return;
+                        if ((e.target as HTMLElement).closest("[data-resize]")) return;
+                        const touch = e.touches[0];
+                        const grab = touch
+                          ? touch.clientY - e.currentTarget.getBoundingClientRect().top
+                          : 0;
+                        onTouchDragStart(e, {
+                          ticket: t,
+                          grabOffsetPx: b.seg.fromBefore ? 0 : grab,
+                        });
+                      }}
                       onDragStart={(e) => {
                         if (resizing.current) return e.preventDefault();
                         const grab = e.clientY - e.currentTarget.getBoundingClientRect().top;
@@ -330,7 +414,7 @@ export function CalendarGrid({
                       }}
                       onDragEnd={onDragEnd}
                       className={cn(
-                        "absolute z-10 p-0.5",
+                        "absolute z-10 p-0.5 select-none [-webkit-touch-callout:none]",
                         drag?.ticket.id === t.id && "opacity-40",
                       )}
                       style={style}
@@ -378,6 +462,7 @@ export function CalendarGrid({
                       {!b.seg.goesOn && t.status !== "DONE" && (
                         <span
                           aria-hidden
+                          data-resize
                           title={tr("calendar.resize")}
                           onPointerDown={(e) => startResize(e, t, b.seg)}
                           onPointerMove={moveResize}

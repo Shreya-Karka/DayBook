@@ -264,3 +264,47 @@ export function hourLabel(hour: number, locale?: string): string {
     new Date(Date.UTC(2000, 0, 1, hour)),
   );
 }
+
+/*
+ * Touch dragging (DB-218). Phones don't fire the browser's own drag and
+ * drop, so the Calendar runs its own on a touch screen: press and hold a
+ * ticket still for a moment, then slide it. Moving sooner is a scroll.
+ */
+
+/** How long a finger must rest on a ticket before it can be dragged. */
+export const LONG_PRESS_MS = 300;
+/** How far a finger may wander during that wait and still count as resting. */
+export const TOUCH_SLOP_PX = 10;
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** True once a finger has moved far enough that it means to scroll. */
+export function movedBeyondSlop(from: Point, to: Point, slop: number = TOUCH_SLOP_PX): boolean {
+  return Math.hypot(to.x - from.x, to.y - from.y) > slop;
+}
+
+/** How close to an edge a dragged ticket starts to scroll the view. */
+export const EDGE_PX = 48;
+/** The fastest that scroll goes, in pixels per frame. */
+export const EDGE_MAX_STEP = 14;
+
+/**
+ * How far to scroll per frame while a finger drags near the top or bottom
+ * edge of a box: negative scrolls up, 0 means the finger is clear of both
+ * edges. The closer to the edge, the faster.
+ */
+export function edgeScrollStep(y: number, top: number, bottom: number): number {
+  if (bottom - top < EDGE_PX * 2) return 0;
+  if (y < top + EDGE_PX) {
+    const depth = top + EDGE_PX - Math.max(y, top);
+    return -Math.ceil((depth / EDGE_PX) * EDGE_MAX_STEP);
+  }
+  if (y > bottom - EDGE_PX) {
+    const depth = Math.min(y, bottom) - (bottom - EDGE_PX);
+    return Math.ceil((depth / EDGE_PX) * EDGE_MAX_STEP);
+  }
+  return 0;
+}
