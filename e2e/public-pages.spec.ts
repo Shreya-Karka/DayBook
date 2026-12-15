@@ -6,10 +6,10 @@ import { expect, test } from "@playwright/test";
  * against any site, the test env and production included.
  */
 
-test("health check answers ok", async ({ request }) => {
+test("health check says the app and the database are up", async ({ request }) => {
   const res = await request.get("/api/health");
   expect(res.status()).toBe(200);
-  expect(await res.json()).toEqual({ ok: true });
+  expect(await res.json()).toMatchObject({ ok: true, app: "up", database: "up" });
 });
 
 test("landing page shows the product and a way to sign in", async ({ page }) => {
@@ -36,4 +36,38 @@ test("an unknown page shows the friendly not-found page", async ({ page }) => {
   const res = await page.goto("/this-page-does-not-exist");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
+});
+
+test("pages say which language they are in, and the language cookie is kept", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  // A language the app doesn't have falls back to English, not an error.
+  await context.addCookies([{ name: "daybook-locale", value: "xx", url: page.url() }]);
+  await page.goto("/signin");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test.describe("in Spanish (DB-163)", () => {
+  test.use({ locale: "es-ES" });
+
+  test("a Spanish browser gets the sign-in page in Spanish", async ({ page }) => {
+    await page.goto("/signin");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(page.getByRole("heading", { name: "Inicia sesión en Daybook" })).toBeVisible();
+  });
+
+  test("the language menu switches to English and remembers it", async ({ page }) => {
+    await page.goto("/signin");
+    await page.getByLabel("Idioma").selectOption("en");
+    await expect(page.getByRole("heading", { name: "Sign in to Daybook" })).toBeVisible();
+
+    // The choice is kept for the next page, though the browser still asks for Spanish.
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
 });

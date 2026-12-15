@@ -6,6 +6,36 @@ suggested free time that avoids your meetings) in one place.
 
 Built with Next.js, TypeScript, PostgreSQL (Prisma), Auth.js and Tailwind CSS.
 
+**Version 1.0.0** is the first release. What changed is in `CHANGELOG.md`.
+
+## Who it is for
+
+People whose work comes as tickets but lives on a calendar: developers,
+designers, analysts and team leads who track work in a tool like Jira and
+then have to find time for it between meetings. Daybook keeps both in one
+place, so the question "what should I do now, and when will the rest fit?"
+has one answer.
+
+## What it does
+
+- **Tickets:** add work in one line (`Prep interview tomorrow 4pm 90m p1`),
+  with urgency, status, due date, estimate, notes, history and follow-ups.
+- **Today:** what's planned now and next, your meetings, what needs a time and
+  what needs a decision.
+- **Board:** To do, Doing and Done columns; drag a card or use the arrow keys.
+- **Calendar:** week and day views; drag work onto a time, or change its length.
+- **Planning:** the best free times for a ticket, and **Plan it for me**, which
+  places all unplanned work into the next 7 days around your working hours,
+  lunch and meetings.
+- **Google Calendar:** connect it in Settings for read-only busy times. Daybook
+  never sees what the meetings are.
+- **Warnings:** overdue work, urgent work with no time, days planned past your
+  working hours and work that clashes with a meeting.
+- **For everyone:** English and Spanish, your region's dates and clock,
+  keyboard shortcuts, phone layout and screen reader support.
+- **Health check:** `GET /api/health` says whether the app and the database
+  are up.
+
 ## Run it on your computer
 
 You need Node 22 (see `.nvmrc`) and a PostgreSQL database (a free Neon
@@ -36,10 +66,10 @@ The step-by-step guide for every account and key is the Confluence page
 | `npm run db:migrate` | Apply database changes locally                                            |
 | `npm run db:studio`  | Browse the database                                                       |
 
-## Nightly tests
+## Browser tests on every pull request, and nightly
 
-Every night at 2 AM Chicago time (3 AM in summer), GitHub Actions runs every
-test on a fresh build: unit tests, integration tests on a throwaway database,
+On every pull request, and every night at 2 AM Chicago time (3 AM in summer),
+GitHub Actions runs every test on a fresh build: unit tests, integration tests on a throwaway database,
 and the Playwright browser tests in `e2e/`. See
 `.github/workflows/nightly.yml`. You can also start it by hand: **Actions >
 Nightly tests > Run workflow**.
@@ -50,11 +80,11 @@ Nightly tests > Run workflow**.
   `playwright-report-local`, unzip it and open `playwright-report/index.html`.
   A failed test also has a trace in `test-results/`; open it at
   [trace.playwright.dev](https://trace.playwright.dev).
-- **Test env:** to also test the test env each night, save its address as the
-  repository variable `TEST_ENV_URL`. If Vercel asks visitors to log in to
-  previews, also save Vercel's "Protection Bypass for Automation" value as the
-  repository secret `VERCEL_AUTOMATION_BYPASS_SECRET`. Until then that job is
-  skipped.
+- **QA:** to also test the QA environment each night, save its address as the
+  repository variable `QA_URL` (see `docs/environments.md`). If Vercel asks
+  visitors to log in to previews, also save Vercel's "Protection Bypass for
+  Automation" value as the repository secret `VERCEL_AUTOMATION_BYPASS_SECRET`.
+  Until then that job is skipped.
 
 ## Run browser tests in your editor
 
@@ -102,12 +132,17 @@ the rules; repositories are the only place that talks to the database.
 
 - Work lives in Jira, project **DB** (Daybook). Documents live in Confluence,
   space **DayBook1**. Designs live in the Figma file "Daybook".
-- Each story is built on a branch `db-N-short-name` and merged through a pull
-  request that follows `.github/pull_request_template.md`.
+- There are four environments, each with its own branch, link and database:
+  Dev (`develop`), QA (`qa`), Staging (`staging`) and Prod (`main`). See
+  `docs/environments.md` for the links and how a change moves from one to the
+  next.
+- Each story is built on a branch `db-N-short-name` from `develop` and merged
+  into `develop` through a pull request that follows
+  `.github/pull_request_template.md`.
 - Commits start with the ticket key: `DB-17: add Google sign-in`.
 - GitHub Actions (`.github/workflows/ci.yml`) runs the checks on every pull
   request: migrations on an empty database, formatting, type check, lint, unit
   tests and a production build. A red check blocks the merge. Every pull request also gets
-  its own link in the **test env** (Vercel preview, with its own test data);
-  `main` deploys to production.
+  its own preview link (with the Dev database); `develop`, `qa` and `staging`
+  deploy to Dev, QA and Staging, and `main` deploys to production.
 - Changes are listed in `CHANGELOG.md`; releases are tagged `vX.Y.Z`.

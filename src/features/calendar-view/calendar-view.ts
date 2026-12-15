@@ -19,16 +19,19 @@ export const MIN_DURATION = 15;
 /** The longest, so a slip of the mouse can't make a three-day ticket. */
 export const MAX_DURATION = 12 * 60;
 
-/** Monday of the week the day is in. Weeks start on Monday. */
-export function weekStart(day: string): string {
+/**
+ * The first day of the week the day is in. Weeks start on Monday unless the
+ * person's region or Settings say Sunday (DB-162); `firstDay` is 0 for Sunday.
+ */
+export function weekStart(day: string, firstDay: number = 1): string {
   const weekday = weekdayOfDayKey(day); // 0 = Sunday
-  return addDayKey(day, -((weekday + 6) % 7));
+  return addDayKey(day, -((weekday - firstDay + 7) % 7));
 }
 
-/** The days on screen: seven from Monday in Week view, one in Day view. */
-export function visibleDays(focus: string, mode: CalendarMode): string[] {
+/** The days on screen: seven from the week's first day in Week view, one in Day view. */
+export function visibleDays(focus: string, mode: CalendarMode, firstDay: number = 1): string[] {
   if (mode === "day") return [focus];
-  const first = weekStart(focus);
+  const first = weekStart(focus, firstDay);
   return Array.from({ length: 7 }, (_, i) => addDayKey(first, i));
 }
 

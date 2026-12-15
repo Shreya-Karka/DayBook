@@ -1,7 +1,8 @@
 import "server-only";
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { ZodError, type z, type ZodTypeAny } from "zod";
-import { AppError, ValidationError } from "./errors";
+import { AppError, ValidationError, type ErrorValues } from "./errors";
 
 type ErrorBody = { error: { code: string; message: string; details?: unknown } };
 
@@ -19,7 +20,7 @@ export function route<C>(handler: (req: Request, ctx: C) => Promise<Response>) {
     try {
       return await handler(req, ctx);
     } catch (err) {
-      return toErrorResponse(err);
+      return await toErrorResponse(err);
     }
   };
 }
@@ -32,10 +33,21 @@ export function noContent() {
   return new NextResponse(null, { status: 204 });
 }
 
-function toErrorResponse(err: unknown) {
+/**
+ * Turns a thrown error into JSON, with the message in the person's language.
+ * The code stays the same in every language, so the app can act on it.
+ */
+async function toErrorResponse(err: unknown) {
+  const t = await getTranslations("errors");
   if (err instanceof AppError) {
+    // The key is type-checked against messages/en.json where the error is
+    // thrown; the key check test keeps every language in step with English.
+    const message = (t as (key: string, values?: ErrorValues) => string)(
+      err.messageKey,
+      err.values,
+    );
     return NextResponse.json<ErrorBody>(
-      { error: { code: err.code, message: err.message, details: err.details } },
+      { error: { code: err.code, message, details: err.details } },
       { status: err.status },
     );
   }
@@ -44,7 +56,7 @@ function toErrorResponse(err: unknown) {
       {
         error: {
           code: "invalid_request",
-          message: "Some fields are not valid.",
+          message: t("invalidFields"),
           details: err.flatten().fieldErrors,
         },
       },
@@ -54,7 +66,7 @@ function toErrorResponse(err: unknown) {
   // Unknown failure: log the detail on the server, never send it to the client.
   console.error("Unhandled API error", err);
   return NextResponse.json<ErrorBody>(
-    { error: { code: "internal_error", message: "Something went wrong. Please try again." } },
+    { error: { code: "internal_error", message: t("internal") } },
     { status: 500 },
   );
 }
@@ -68,7 +80,7 @@ export async function parseBody<S extends ZodTypeAny>(
   try {
     raw = await req.json();
   } catch {
-    throw new ValidationError("The request body must be valid JSON.");
+    throw new ValidationError("badJson");
   }
   return schema.parse(raw);
 }

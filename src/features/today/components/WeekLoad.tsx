@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/dates";
 import type { DayLoadDto } from "@/features/scheduling/scheduling.types";
@@ -18,24 +20,34 @@ export function WeekLoad({
   today: string;
   timeZone: string;
 }) {
+  const t = useTranslations();
+  const { locale } = useFormats();
   const best = mostOpenDay(week);
   return (
-    <ol className="grid grid-cols-7 gap-1" aria-label="How full each day is">
+    <ol className="grid grid-cols-7 gap-1" aria-label={t("today.load.weekLabel")}>
       {week.map((d) => {
         const pct = loadPercent(d);
-        const name = weekdayWord(d.day, today, timeZone);
+        const name = weekdayWord(d.day, today, timeZone, t, locale);
         const words =
           pct === null
             ? d.plannedMinutes > 0
-              ? `Day off, ${formatDuration(d.plannedMinutes)} planned`
-              : "Day off"
-            : `${formatDuration(d.plannedMinutes)} of ${formatDuration(d.capacityMinutes)} planned`;
+              ? t("today.load.dayOffPlanned", {
+                  duration: formatDuration(d.plannedMinutes, locale),
+                })
+              : t("today.load.dayOff")
+            : t("today.load.ofPlanned", {
+                planned: formatDuration(d.plannedMinutes, locale),
+                capacity: formatDuration(d.capacityMinutes, locale),
+              });
         return (
           <li
             key={d.day}
             className="flex flex-col items-center gap-1.5 py-1"
-            title={`${name}: ${words}`}
-            aria-label={`${name}: ${words}${d.day === best ? ", most open day" : ""}`}
+            title={t("today.load.dayWords", { day: name, words })}
+            aria-label={t(d.day === best ? "today.load.mostOpen" : "today.load.dayWords", {
+              day: name,
+              words,
+            })}
           >
             <span
               className={cn("text-xs font-medium", d.day === today ? "text-ink" : "text-muted")}
@@ -64,7 +76,7 @@ export function WeekLoad({
                 d.day === best ? "text-ink" : "text-transparent",
               )}
             >
-              {d.day === best ? "Open" : "·"}
+              {d.day === best ? t("today.load.open") : "·"}
             </span>
           </li>
         );

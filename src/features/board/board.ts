@@ -1,4 +1,5 @@
 import { formatDayWord } from "@/features/scheduling/scheduling.format";
+import type { T } from "@/i18n/translate";
 import { compareTickets } from "@/features/tickets/ticket.format";
 import { PRIORITY_RANK } from "@/features/tickets/ticket.rules";
 import {
@@ -19,10 +20,7 @@ import { dayInZone } from "@/lib/zoned-time";
 export const BOARD_SORTS = ["urgency", "due"] as const;
 export type BoardSort = (typeof BOARD_SORTS)[number];
 
-export const SORT_LABEL: Record<BoardSort, string> = {
-  urgency: "Urgency",
-  due: "Due date",
-};
+// Sort names are in messages/<lang>.json under "board.sort".
 
 export interface BoardView {
   /** The urgencies shown. Empty means all of them. */
@@ -80,6 +78,7 @@ export function neighbourStatus(status: TicketStatus, step: -1 | 1): TicketStatu
 export function plannedLabel(
   scheduledStart: string,
   timeZone: string,
+  t: T,
   now: Date = new Date(),
   locale?: string,
 ): string {
@@ -89,5 +88,8 @@ export function plannedLabel(
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(scheduledStart));
-  return `${formatDayWord(day, scheduledStart, timeZone, now, locale)}, ${time}`;
+  return t("dates.dayTime", {
+    day: formatDayWord(day, scheduledStart, timeZone, t, now, locale),
+    time,
+  });
 }

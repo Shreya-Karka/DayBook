@@ -7,7 +7,18 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
-Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
+Nothing yet.
+
+## [1.0.0] - 2026-12-15
+
+The first release (DB-43), at the end of Sprint 5. Daybook brings tickets and
+time together: track work with urgency, status, notes and follow-ups, then
+plan it into your day around your meetings. It works in English and Spanish,
+with a keyboard, on a phone and with a screen reader.
+
+Still to come: real Google and email sign-in on production needs the owner's
+Google and Resend keys (DB-22), and separate QA and Staging databases need two
+Neon branches (DB-184).
 
 ### Added
 
@@ -39,9 +50,20 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Guide for running the browser tests in VS Code, IntelliJ or the command line (DB-145).
 - Automatic checks on every pull request with GitHub Actions (DB-16).
 - Setup values for Neon, Google and Resend in `.env.example` (DB-22).
+- Every word on screen, in messages and in the sign-in email now comes from a language file, with plurals handled per language; a Language choice in Settings is saved per person and follows them to every device; a missing word fails the build (DB-161).
+- Dates, times and lengths of time follow your region: day first in the UK, month first in the US (DB-162). Settings adds a 12 or 24-hour clock and the first day of the week, Monday or Sunday, and the Calendar week follows it.
+- Daybook in Spanish: every screen, message and the sign-in email (DB-163). A language menu on the sign-in and landing pages lets anyone switch before signing in; a test checks every translation fills in the same values as English.
+- Connect Google Calendar in Settings: one button asks Google for read-only free/busy access (never meeting titles or guests); the section shows Connected, Not connected or Connect again; Disconnect revokes the access at Google and forgets the tokens, even if Google doesn't answer; busy times on Today, the calendar and the warnings refresh every 5 minutes; new `GET /api/calendar/status` and `DELETE /api/calendar/connection` (DB-39).
+- Meeting clash warning: the Needs attention panel on Tickets lists planned work that now overlaps a Google Calendar meeting in the next two weeks, with when the meeting starts; done work and times already over don't warn; busy times refresh every 5 minutes (DB-40).
+- Health check: `GET /api/health` now checks the database too and answers app and database up or down, the version, the environment and the commit, with 503 when the database is down and nothing secret in the answer; docs on preview links and safe database changes on deploy (DB-41).
+- Browser test of the main journey: sign in, quick add a ticket, plan it at a suggested free time, move it across the board and finish it, checked again after a reload; the browser tests now run on every pull request, not only nightly (DB-42).
+- Fixed: on the Calendar, a block's spoken name now comes from its own words, so it always contains the title and time you see; voice control can find it by what is on screen (DB-42).
 
 ### Changed
 
 - The testing environment is now called **test env** everywhere: Vercel preview with its own Neon branch `test-env` (DB-45).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
+
+[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Shreya-Karka/DayBook/releases/tag/v1.0.0

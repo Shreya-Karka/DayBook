@@ -1,7 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
+import { CALENDAR_REFRESH_MS } from "@/features/calendar/calendar.types";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
@@ -48,6 +51,8 @@ export function TodayScreen({
   workspaceId: string;
   userName: string | null;
 }) {
+  const tr = useTranslations();
+  const { locale } = useFormats();
   const data = useWorkspaceTickets(workspaceId);
   const { tickets, error, isLoading, add, update, onPlanned } = data;
   const toast = useToast();
@@ -58,7 +63,7 @@ export function TodayScreen({
     data: today,
     error: todayError,
     mutate: refreshToday,
-  } = useSWR<TodayDto>(todayKey, fetcher);
+  } = useSWR<TodayDto>(todayKey, fetcher, { refreshInterval: CALENDAR_REFRESH_MS });
   const version = useMemo(() => tickets.map((t) => `${t.id}:${t.updatedAt}`).join("|"), [tickets]);
   useEffect(() => {
     void refreshToday();
@@ -82,14 +87,14 @@ export function TodayScreen({
       <section className="flex min-w-0 flex-col gap-5" aria-labelledby="today-title">
         <div>
           <h1 id="today-title" className="font-display text-3xl font-bold tracking-tight">
-            {today ? greeting(now, timeZone, userName) : "Today"}
+            {today ? greeting(now, timeZone, tr, userName) : tr("today.title")}
           </h1>
           <p className="text-muted mt-1 text-sm">
             {loading
-              ? "Getting your day ready…"
+              ? tr("today.gettingReady")
               : planned === 0
-                ? "Nothing planned for today yet."
-                : `${planned} planned today, ${done} done.`}
+                ? tr("today.nothingPlanned")
+                : tr("today.progress", { planned, done })}
           </p>
         </div>
 
@@ -100,31 +105,30 @@ export function TodayScreen({
           onCreated={(t) => {
             void add(t);
             toast({
-              message: `Added ${t.key}`,
-              action: { label: "Open", onClick: () => setOpenId(t.id) },
+              message: tr("tickets.toast.added", { key: t.key }),
+              action: { label: tr("common.open"), onClick: () => setOpenId(t.id) },
             });
           }}
           onError={(message) => toast({ message, tone: "error" })}
         />
 
-        <h2 className="font-display text-lg font-bold">Today&apos;s plan</h2>
+        <h2 className="font-display text-lg font-bold">{tr("today.plan")}</h2>
         {error || todayError ? (
           <div role="alert" className="bg-urgent-soft text-urgent rounded-2xl px-5 py-4 text-sm">
-            Your day didn&apos;t load. Check your connection and refresh the page.
+            {tr("today.failed")}
           </div>
         ) : loading ? (
-          <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading your day">
+          <div className="flex flex-col gap-2" aria-busy="true" aria-label={tr("today.loading")}>
             {[0, 1, 2].map((i) => (
               <div key={i} className="bg-surface-2 h-14 animate-pulse rounded-2xl" />
             ))}
           </div>
         ) : rows.length === 0 ? (
           <p className="border-line text-muted rounded-2xl border border-dashed px-5 py-8 text-center text-sm">
-            Your day is clear. Add work above, or give a time to something from &ldquo;Needs a
-            time&rdquo;.
+            {tr("today.clear")}
           </p>
         ) : (
-          <ol className="flex flex-col gap-2" aria-label="Today's plan">
+          <ol className="flex flex-col gap-2" aria-label={tr("today.plan")}>
             {rows.map((r) =>
               r.kind === "meeting" ? (
                 <MeetingRow key={`m-${r.start}`} row={r} timeZone={timeZone} />
@@ -142,39 +146,37 @@ export function TodayScreen({
           </ol>
         )}
         {today && today.calendar !== "connected" && (
-          <p className="text-faint text-xs">
-            {today.calendar === "not_connected"
-              ? "Meetings aren't shown until you connect your calendar."
-              : today.calendar === "reconnect_needed"
-                ? "Your calendar needs connecting again, so meetings aren't shown."
-                : "Your calendar didn't answer, so meetings aren't shown right now."}
-          </p>
+          <p className="text-faint text-xs">{tr(`today.calendar.${today.calendar}`)}</p>
         )}
       </section>
 
       <aside className="flex flex-col gap-6">
         <Panel
-          title="Needs a time"
+          title={tr("today.needsTime")}
           icon="clock"
           count={unplanned.length}
           action={
             unplanned.length > 0 ? (
               <Button size="sm" onClick={() => setPlanning(true)}>
                 <Icon name="sparkle" size={14} />
-                Plan it for me
+                {tr("tickets.list.plan")}
               </Button>
             ) : undefined
           }
         >
           {unplanned.length === 0 ? (
-            <p className="text-muted text-sm">No urgent work is waiting for a time.</p>
+            <p className="text-muted text-sm">{tr("today.noUrgent")}</p>
           ) : (
             <ul className="flex flex-col gap-0.5">
               {unplanned.slice(0, SHOW).map((t) => (
                 <Line
                   key={t.id}
                   ticket={t}
-                  note={t.dueDate ? `Due ${dueWords(t.dueDate)}` : "No time yet"}
+                  note={
+                    t.dueDate
+                      ? tr("today.due", { day: dueWords(t.dueDate, locale) })
+                      : tr("today.noTime")
+                  }
                   onOpen={setOpenId}
                 />
               ))}
@@ -184,19 +186,19 @@ export function TodayScreen({
         </Panel>
 
         <Panel
-          title="Needs a decision"
+          title={tr("today.needsDecision")}
           icon="flag"
           count={decisions.overdue.length + decisions.movedOften.length}
         >
           {decisions.overdue.length + decisions.movedOften.length === 0 ? (
-            <p className="text-muted text-sm">Nothing is late and nothing keeps moving. Nice.</p>
+            <p className="text-muted text-sm">{tr("today.allGood")}</p>
           ) : (
             <ul className="flex flex-col gap-0.5">
               {decisions.overdue.slice(0, SHOW).map((t) => (
                 <Line
                   key={t.id}
                   ticket={t}
-                  note={overdueReason(t, now)}
+                  note={overdueReason(t, tr, now, locale)}
                   tone="urgent"
                   onOpen={setOpenId}
                 />
@@ -206,7 +208,7 @@ export function TodayScreen({
                 <Line
                   key={t.id}
                   ticket={t}
-                  note={`${movedTimes(t.rescheduleCount)}. Split it up?`}
+                  note={tr("today.splitIt", { moved: movedTimes(t.rescheduleCount, tr) })}
                   onOpen={setOpenId}
                 />
               ))}
@@ -216,7 +218,7 @@ export function TodayScreen({
         </Panel>
 
         {today && (
-          <Panel title="Your week" icon="calendar">
+          <Panel title={tr("today.week")} icon="calendar">
             <WeekLoad week={today.week} today={today.day} timeZone={today.timeZone} />
           </Panel>
         )}
@@ -234,13 +236,15 @@ export function TodayScreen({
 }
 
 /** "Dec 18" for a due day. */
-const dueWords = (day: string) => formatDay(fromDayKey(day));
+const dueWords = (day: string, locale: string) => formatDay(fromDayKey(day), locale);
 
 function MeetingRow({ row, timeZone }: { row: TodayRow; timeZone: string }) {
+  const tr = useTranslations();
+  const { locale } = useFormats();
   return (
     <li className="busy-hatch text-muted flex items-center gap-4 rounded-2xl px-4 py-3 text-sm">
       <Icon name="calendar" size={16} className="shrink-0" />
-      <span>Busy on your calendar, {formatTimeRange(row, timeZone)}</span>
+      <span>{tr("today.busy", { time: formatTimeRange(row, timeZone, tr, locale) })}</span>
     </li>
   );
 }
@@ -258,10 +262,12 @@ function PlannedRow({
   onOpen: () => void;
   onStatus: (status: TicketDto["status"]) => void;
 }) {
+  const tr = useTranslations();
+  const { locale } = useFormats();
   const t = row.ticket;
   const done = t.status === "DONE";
   const live = isHappeningNow(row, now);
-  const time = new Intl.DateTimeFormat(undefined, {
+  const time = new Intl.DateTimeFormat(locale, {
     timeZone,
     hour: "numeric",
     minute: "2-digit",
@@ -275,14 +281,11 @@ function PlannedRow({
     >
       <span className="text-muted w-16 shrink-0 text-sm tabular-nums">
         {time}
-        <span className="text-faint block text-xs">{formatDuration(t.durationMinutes)}</span>
+        <span className="text-faint block text-xs">
+          {formatDuration(t.durationMinutes, locale)}
+        </span>
       </span>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="min-h-11 min-w-0 flex-1 text-left"
-        aria-label={`Open ${t.key}: ${t.title}`}
-      >
+      <button type="button" onClick={onOpen} className="min-h-11 min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">
           <PriorityDot priority={t.priority} />
           <span className={cn("truncate font-medium", done && "text-muted line-through")}>
@@ -291,24 +294,28 @@ function PlannedRow({
         </span>
         <span className="text-faint text-xs">
           {t.key}
-          {live && <span className="text-ink ml-2 font-semibold">Happening now</span>}
+          {live && <span className="text-ink ml-2 font-semibold">{tr("today.now")}</span>}
         </span>
       </button>
       {t.status === "TODO" && (
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`Start ${t.key}`}
+          aria-label={tr("today.startKey", { key: t.key })}
           onClick={() => onStatus("IN_PROGRESS")}
         >
           <Icon name="play" size={14} />
-          <span className="hidden sm:inline">Start</span>
+          <span className="hidden sm:inline">{tr("today.start")}</span>
         </Button>
       )}
       <button
         type="button"
-        aria-label={done ? `Mark ${t.key} not done` : `Mark ${t.key} done`}
-        title={done ? "Mark not done" : "Mark done"}
+        aria-label={
+          done
+            ? tr("today.markKeyNotDone", { key: t.key })
+            : tr("today.markKeyDone", { key: t.key })
+        }
+        title={done ? tr("today.markNotDone") : tr("today.markDone")}
         onClick={() => onStatus(done ? "TODO" : "DONE")}
         className={cn(
           "grid size-11 shrink-0 place-items-center rounded-full transition hover:scale-105 sm:size-8",
@@ -370,7 +377,6 @@ function Line({
         type="button"
         onClick={() => onOpen(ticket.id)}
         className="hover:bg-surface-2 flex min-h-11 w-full flex-col justify-center rounded-lg px-2 py-1.5 text-left transition sm:min-h-0"
-        aria-label={`Open ${ticket.key}: ${ticket.title}. ${note}`}
       >
         <span className="flex items-center gap-2">
           <PriorityDot priority={ticket.priority} />
@@ -387,6 +393,7 @@ function Line({
 }
 
 function More({ count }: { count: number }) {
+  const tr = useTranslations();
   if (count <= 0) return null;
-  return <li className="text-muted px-2 py-1 text-xs">and {count} more</li>;
+  return <li className="text-muted px-2 py-1 text-xs">{tr("today.more", { count })}</li>;
 }

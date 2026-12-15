@@ -9,6 +9,7 @@ import {
   togglePriority,
   type BoardView,
 } from "./board";
+import { tEn } from "@/i18n/test-utils";
 
 // Monday 4 Jan 2027, 8:00 AM in Chicago (2:00 PM UTC, 11 PM in Tokyo).
 const NOW = new Date("2027-01-04T14:00:00Z");
@@ -181,26 +182,26 @@ describe("neighbourStatus", () => {
 
 describe("plannedLabel", () => {
   it("says Today and the time in the person's time zone", () => {
-    expect(plannedLabel("2027-01-04T21:00:00Z", "America/Chicago", NOW, "en-US")).toBe(
+    expect(plannedLabel("2027-01-04T21:00:00Z", "America/Chicago", tEn, NOW, "en-US")).toBe(
       "Today, 3:00 PM",
     );
   });
 
   it("says Tomorrow for the next day", () => {
-    expect(plannedLabel("2027-01-05T15:30:00Z", "America/Chicago", NOW, "en-US")).toBe(
+    expect(plannedLabel("2027-01-05T15:30:00Z", "America/Chicago", tEn, NOW, "en-US")).toBe(
       "Tomorrow, 9:30 AM",
     );
   });
 
   it("uses the person's day, not the server's: Tokyo is already on Tuesday", () => {
     // At NOW it is 11 PM Monday in Tokyo, and 3:00 PM UTC is midnight Tuesday there.
-    expect(plannedLabel("2027-01-04T15:00:00Z", "Asia/Tokyo", NOW, "en-US")).toBe(
+    expect(plannedLabel("2027-01-04T15:00:00Z", "Asia/Tokyo", tEn, NOW, "en-US")).toBe(
       "Tomorrow, 12:00 AM",
     );
   });
 
   it("gives the weekday and date further out", () => {
-    expect(plannedLabel("2027-01-07T15:30:00Z", "America/Chicago", NOW, "en-US")).toBe(
+    expect(plannedLabel("2027-01-07T15:30:00Z", "America/Chicago", tEn, NOW, "en-US")).toBe(
       "Thu, Jan 7, 9:30 AM",
     );
   });

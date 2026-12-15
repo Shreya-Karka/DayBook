@@ -19,3 +19,15 @@ export interface BusyResponseDto {
   status: CalendarStatus;
   busy: BusyBlockDto[];
 }
+
+/** Busy times are read again this often while a screen is open (DB-39). */
+export const CALENDAR_REFRESH_MS = 5 * 60_000;
+
+/** GET /api/calendar/status: is the calendar connected, and can it be? */
+export interface CalendarConnectionDto {
+  state: "connected" | "not_connected" | "reconnect_needed";
+  /** False when Google sign-in isn't set up on this site, so Connect can't work. */
+  canConnect: boolean;
+}
+
+export const calendarStatusKey = "/api/calendar/status";

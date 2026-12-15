@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import { Button } from "@/components/ui/Button";
@@ -14,8 +15,6 @@ import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTicket
 import { useOpenTicket } from "@/features/tickets/hooks/useOpenTicket";
 import { useToast } from "@/components/ui/Toast";
 import {
-  PRIORITY_LABEL,
-  STATUS_LABEL,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
   type TicketDto,
@@ -27,7 +26,6 @@ import {
   DEFAULT_VIEW,
   hiddenCount,
   neighbourStatus,
-  SORT_LABEL,
   togglePriority,
   type BoardView,
 } from "../board";
@@ -44,6 +42,7 @@ const VIEW_STORAGE = "daybook.board.view";
 export function BoardScreen({ workspaceId }: { workspaceId: string }) {
   const data = useWorkspaceTickets(workspaceId);
   const { tickets, error, isLoading, add, update } = data;
+  const tr = useTranslations();
   const toast = useToast();
   const { data: settings } = useSWR<UserSettingsDto>(settingsKey, fetcher);
   const [view, setView] = useState<BoardView>(DEFAULT_VIEW);
@@ -95,7 +94,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
   function move(ticket: TicketDto, status: TicketStatus, how: "drag" | "keys") {
     if (ticket.status === status) return;
     if (how === "keys") focusAfterMove.current = ticket.id;
-    setAnnouncement(`Moved ${ticket.key} to ${STATUS_LABEL[status]}`);
+    setAnnouncement(tr("board.moved", { key: ticket.key, status: tr(`tickets.status.${status}`) }));
     void update(ticket, { status });
   }
 
@@ -104,7 +103,10 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
     e.preventDefault();
     const next = neighbourStatus(ticket.status, e.key === "ArrowLeft" ? -1 : 1);
     if (next) move(ticket, next, "keys");
-    else setAnnouncement(`${ticket.key} is already in ${STATUS_LABEL[ticket.status]}`);
+    else
+      setAnnouncement(
+        tr("board.alreadyIn", { key: ticket.key, status: tr(`tickets.status.${ticket.status}`) }),
+      );
   }
 
   function onDrop(e: React.DragEvent, status: TicketStatus) {
@@ -120,22 +122,26 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
     <section className="flex flex-col gap-5" aria-labelledby="board-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 id="board-title" className="font-display text-2xl font-bold tracking-tight">
-          Board
+          {tr("board.title")}
         </h1>
         <Button variant="primary" onClick={() => setCreating(true)}>
           <Icon name="plus" size={18} />
-          New ticket
+          {tr("tickets.list.new")}
         </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div role="group" aria-label="Show urgency" className="flex flex-wrap items-center gap-1.5">
-          <span className="text-muted mr-1 text-sm">Show</span>
+        <div
+          role="group"
+          aria-label={tr("board.showUrgency")}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-muted mr-1 text-sm">{tr("board.show")}</span>
           <Chip
             pressed={view.priorities.length === 0}
             onClick={() => changeView({ ...view, priorities: [] })}
           >
-            All
+            {tr("board.all")}
           </Chip>
           {TICKET_PRIORITIES.map((p) => (
             <Chip
@@ -143,39 +149,34 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
               pressed={view.priorities.includes(p)}
               onClick={() => changeView(togglePriority(view, p))}
             >
-              {PRIORITY_LABEL[p]}
+              {tr(`tickets.priority.${p}`)}
             </Chip>
           ))}
         </div>
         <div
           role="group"
-          aria-label="Sort cards by"
+          aria-label={tr("board.sortBy")}
           className="flex flex-wrap items-center gap-1.5"
         >
-          <span className="text-muted mr-1 text-sm">Sort by</span>
+          <span className="text-muted mr-1 text-sm">{tr("board.sortLabel")}</span>
           {BOARD_SORTS.map((s) => (
             <Chip
               key={s}
               pressed={view.sort === s}
               onClick={() => changeView({ ...view, sort: s })}
             >
-              {SORT_LABEL[s]}
+              {tr(`board.sort.${s}`)}
             </Chip>
           ))}
         </div>
         {hidden > 0 && (
-          <p className="text-faint text-xs">
-            {hidden} {hidden === 1 ? "ticket is" : "tickets are"} hidden by the filter.
-          </p>
+          <p className="text-faint text-xs">{tr("board.hidden", { count: hidden })}</p>
         )}
       </div>
 
-      <p className="text-faint -mt-2 text-xs sm:hidden">
-        Touch and hold a card to move it to another column.
-      </p>
+      <p className="text-faint -mt-2 text-xs sm:hidden">{tr("board.touchHint")}</p>
       <p id="board-help" className="sr-only">
-        Press the left or right arrow to move this ticket to another column. Press Enter to open it.
-        On a touch screen, touch and hold it to choose a column.
+        {tr("board.help")}
       </p>
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -183,7 +184,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
 
       {error ? (
         <div role="alert" className="bg-urgent-soft text-urgent rounded-2xl px-5 py-4 text-sm">
-          The board didn&apos;t load. Check your connection and refresh the page.
+          {tr("board.failed")}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
@@ -191,7 +192,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
             <div
               key={status}
               role="region"
-              aria-label={`${STATUS_LABEL[status]} column`}
+              aria-label={tr("board.column", { status: tr(`tickets.status.${status}`) })}
               onDragOver={(e) => {
                 if (!dragId) return;
                 e.preventDefault();
@@ -208,7 +209,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
               )}
             >
               <h2 className="text-muted flex items-center gap-2 px-1 text-sm font-semibold">
-                {STATUS_LABEL[status]}
+                {tr(`tickets.status.${status}`)}
                 <span className="bg-surface rounded-full px-2 py-0.5 text-xs">
                   {isLoading ? "…" : columns[status].length}
                 </span>
@@ -219,7 +220,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
                 ))
               ) : columns[status].length === 0 ? (
                 <p className="text-faint border-line rounded-xl border border-dashed px-3 py-6 text-center text-sm">
-                  {dragId ? "Drop here" : "Nothing here"}
+                  {dragId ? tr("board.dropHere") : tr("board.nothingHere")}
                 </p>
               ) : (
                 <ul className="flex flex-col gap-2">
@@ -262,12 +263,12 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
         onClose={() => setCreating(false)}
         onCreated={(t) => {
           void add(t);
-          toast({ message: `Added ${t.key}` });
+          toast({ message: tr("tickets.toast.added", { key: t.key }) });
         }}
       />
       <Dialog
         open={moving !== null}
-        title={moving ? `Move ${moving.key}` : "Move ticket"}
+        title={moving ? tr("board.moveKey", { key: moving.key }) : tr("board.moveTicket")}
         onClose={() => setMovingId(null)}
       >
         {moving && (
@@ -288,7 +289,9 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
                   className="justify-start"
                 >
                   <Icon name="move" size={16} />
-                  {here ? `${STATUS_LABEL[s]} (here now)` : `Move to ${STATUS_LABEL[s]}`}
+                  {here
+                    ? tr("board.hereNow", { status: tr(`tickets.status.${s}`) })
+                    : tr("tickets.moveTo", { status: tr(`tickets.status.${s}`) })}
                 </Button>
               );
             })}
@@ -301,7 +304,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
               className="justify-start"
             >
               <Icon name="note" size={16} />
-              Open ticket
+              {tr("board.openTicket")}
             </Button>
           </div>
         )}

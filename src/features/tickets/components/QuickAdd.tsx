@@ -5,17 +5,19 @@ import { Icon } from "@/components/ui/Icon";
 import { Kbd } from "@/components/ui/Kbd";
 import { cn } from "@/lib/cn";
 import { ApiError } from "@/lib/http-client";
-import { formatDuration, formatRelativeDay, formatTime, fromDayKey } from "@/lib/dates";
+import { formatDuration, formatTime } from "@/lib/dates";
+import type { T } from "@/i18n/translate";
 import { parseQuickAdd, toTicketInput } from "@/features/scheduling/quick-add";
 import { ADD_PARAM } from "@/features/shortcuts/shortcut-events";
 import { ticketApi } from "../ticket.api";
-import { PRIORITY_STYLE } from "../ticket.format";
-import { PRIORITY_LABEL, type TicketDto } from "../ticket.types";
+import { dueLabel, PRIORITY_STYLE, relativeDay } from "../ticket.format";
+import type { TicketDto } from "../ticket.types";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
-/** "today", "tomorrow" or "Tue, Dec 15", to read well after "Due". */
-function dueWord(day: Date): string {
-  const label = formatRelativeDay(day);
-  return label === "Today" || label === "Tomorrow" ? label.toLowerCase() : label;
+/** "Due today", "Due tomorrow" or "Due Tue, Dec 15" for a chip. */
+function dueChip(dueDate: string, t: T, locale: string): string {
+  return dueLabel({ dueDate, status: "TODO" }, t, undefined, locale)?.text ?? "";
 }
 
 /**
@@ -34,6 +36,8 @@ export function QuickAdd({
   onCreated: (ticket: TicketDto) => void;
   onError: (message: string) => void;
 }) {
+  const t = useTranslations();
+  const { locale } = useFormats();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -66,7 +70,7 @@ export function QuickAdd({
       setText("");
       onCreated(created);
     } catch (err) {
-      onError(err instanceof ApiError ? err.message : "That didn't save. Please try again.");
+      onError(err instanceof ApiError && err.message ? err.message : t("errors.didntSave"));
     } finally {
       setBusy(false);
     }
@@ -75,20 +79,25 @@ export function QuickAdd({
   const chips: { label: string; className?: string }[] = [];
   if (draft?.priority) {
     chips.push({
-      label: PRIORITY_LABEL[draft.priority],
+      label: t(`tickets.priority.${draft.priority}`),
       className: PRIORITY_STYLE[draft.priority].pill,
     });
   }
   if (draft?.scheduledStart) {
     const start = new Date(draft.scheduledStart);
-    chips.push({ label: `${formatRelativeDay(start)} ${formatTime(start)}` });
+    chips.push({
+      label: t("tickets.history.when", {
+        day: relativeDay(start, t, undefined, locale),
+        time: formatTime(start, locale),
+      }),
+    });
   } else if (draft?.dueDate) {
-    chips.push({ label: `Due ${dueWord(fromDayKey(draft.dueDate))}` });
+    chips.push({ label: dueChip(draft.dueDate, t, locale) });
   }
-  if (draft?.durationMinutes) chips.push({ label: formatDuration(draft.durationMinutes) });
+  if (draft?.durationMinutes) chips.push({ label: formatDuration(draft.durationMinutes, locale) });
 
   return (
-    <div className="border-line bg-surface shadow-card focus-within:border-accent rounded-2xl border transition-colors">
+    <div className="border-line bg-surface shadow-card focus-within:border-accent focus-within:ring-accent rounded-2xl border transition-colors focus-within:ring-2">
       <div className="flex items-center gap-3 px-4">
         <Icon name="plus" className="text-faint shrink-0" />
         <input
@@ -107,13 +116,13 @@ export function QuickAdd({
               e.currentTarget.blur();
             }
           }}
-          aria-label="Add work"
+          aria-label={t("tickets.quickAdd.label")}
           data-quick-add=""
           aria-describedby="quick-add-hint"
-          placeholder="Add work… try “Prep interview tomorrow 4pm 90m p1”"
+          placeholder={t("tickets.quickAdd.placeholder")}
           className="placeholder:text-faint h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none"
         />
-        <span className="hidden sm:inline-flex" title="Press C to jump here">
+        <span className="hidden sm:inline-flex" title={t("tickets.quickAdd.jump")}>
           <Kbd>C</Kbd>
         </span>
       </div>
@@ -135,12 +144,12 @@ export function QuickAdd({
             </span>
           ))}
           <span id="quick-add-hint" className="text-faint ml-auto">
-            {busy ? "Adding…" : "Enter to add"}
+            {busy ? t("tickets.quickAdd.adding") : t("tickets.quickAdd.enter")}
           </span>
         </div>
       ) : (
         <span id="quick-add-hint" className="sr-only">
-          Type a title. You can add a day, a time, a length like 30m and an urgency like p1.
+          {t("tickets.quickAdd.hint")}
         </span>
       )}
     </div>

@@ -1,0 +1,585 @@
+{
+  "errors": {
+    "signIn": "Sign in to continue.",
+    "notFound": {
+      "workspace": "Workspace not found.",
+      "ticket": "Ticket not found.",
+      "note": "Note not found.",
+      "user": "User not found."
+    },
+    "badJson": "The request body must be valid JSON.",
+    "invalidFields": "Some fields are not valid.",
+    "internal": "Something went wrong. Please try again.",
+    "tooManyWorkspaces": "You can have up to {max, plural, one {# workspace} other {# workspaces}}.",
+    "workspaceKeyTaken": "You already have a workspace with the key {key}.",
+    "unknownTimeZone": "Unknown time zone.",
+    "followUpWorkspace": "A follow-up must belong to a ticket in the same workspace.",
+    "hours": {
+      "workdayTooShort": "The workday has to end at least 30 minutes after it starts.",
+      "lunchIncomplete": "Give the lunch break both a start and an end.",
+      "lunchTooShort": "The lunch break has to be at least 15 minutes.",
+      "lunchOutsideDay": "The lunch break has to fall inside the workday."
+    },
+    "didntSave": "That didn't save. Please try again.",
+    "missingTicket": "Couldn't open {key}. It may have been deleted, finished more than two weeks ago, or be in another workspace."
+  },
+  "meta": {
+    "description": "Your tickets and your time in one place: a board for what matters, a calendar for when it happens.",
+    "titles": {
+      "today": "Today",
+      "tickets": "Tickets",
+      "calendar": "Calendar",
+      "board": "Board",
+      "settings": "Settings",
+      "signIn": "Sign in",
+      "checkEmail": "Check your email"
+    }
+  },
+  "common": {
+    "home": "Daybook home",
+    "undo": "Undo",
+    "saved": "Saved",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "add": "Add",
+    "delete": "Delete",
+    "edit": "Edit",
+    "open": "Open",
+    "loading": "Loading…",
+    "language": "Language"
+  },
+  "landing": {
+    "title": "Daybook: know what to work on, and when",
+    "description": "Daybook brings your tickets, notes and calendar into one calm day plan. It finds free time, shows what's urgent, and keeps track when work moves.",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "open": "Open Daybook",
+    "signIn": "Sign in",
+    "getStarted": "Get started free",
+    "badge": "Your work day, planned by time",
+    "headline": "Know what to work on, and when.",
+    "seeHow": "See how it works",
+    "beta": "Free while in beta. Sign in with Google or an email link.",
+    "steps": {
+      "write": {
+        "title": "Write it down",
+        "text": "Add a ticket in a few words, like “Review pricing doc 1h urgent”. Notes and follow-ups stay with it."
+      },
+      "time": {
+        "title": "Give it a time",
+        "text": "Daybook looks at your calendar and suggests a free slot, so urgent work lands where you can do it."
+      },
+      "move": {
+        "title": "Move it without guilt",
+        "text": "Plans change. Drag work to later and Daybook keeps the history, so nothing gets lost."
+      }
+    },
+    "betaTitle": "Free while in beta",
+    "betaText": "Every feature, no card needed. We'll tell you well before anything changes.",
+    "footer": "© {year} Daybook",
+    "preview": {
+      "label": "Example of a planned day in Daybook",
+      "day": "Today · Tue 15",
+      "load": "5h 30m of 8h",
+      "standup": "Standup",
+      "meeting": "Meeting",
+      "loginBug": "Fix login bug",
+      "urgent2h": "Urgent · 2h",
+      "moved": "Moved {count}×",
+      "pricingDoc": "Review pricing doc",
+      "clientEmail": "Follow-up: client email"
+    }
+  },
+  "signIn": {
+    "expiredTitle": "That link has expired",
+    "expiredText": "Sign-in links work once and stop working after 10 minutes. Get a fresh one below.",
+    "sendNewLink": "Send a new link",
+    "title": "Sign in to Daybook",
+    "intro": {
+      "both": "No password needed. We'll email you a link, or you can use Google.",
+      "email": "No password needed. We'll email you a link.",
+      "google": "No password needed. Continue with your Google account.",
+      "demo": "Sign-in with Google and email isn't set up here yet. You can try the demo.",
+      "none": "Sign-in isn't set up on this server yet."
+    },
+    "terms": "By continuing you agree to Daybook's Terms and Privacy Policy.",
+    "errors": {
+      "OAuthAccountNotLinked": "This email already signs in another way. Use the same method you used before.",
+      "AccessDenied": "Sign-in was cancelled or not allowed. Please try again.",
+      "Configuration": "Sign-in isn't set up correctly yet. Please try again later.",
+      "Verification": "That sign-in link has expired or was already used.",
+      "EmailInvalid": "Please enter a valid email address.",
+      "EmailSignin": "We couldn't send the email just now. Please try again, or use Google.",
+      "Default": "Something went wrong while signing in. Please try again."
+    },
+    "email": "Email",
+    "emailPlaceholder": "you@company.com",
+    "emailMe": "Email me a sign-in link",
+    "or": "or",
+    "google": "Continue with Google",
+    "demo": "Try the demo",
+    "demoNote": "Test env only. Everyone who tries the demo shares the same sample work.",
+    "checkTitle": "Check your email",
+    "cantFind": "Can't find it? Look in spam, or <link>try again</link>.",
+    "checkTextTo": "We sent a sign-in link to <strong>{email}</strong>. It works once and expires in 10 minutes.",
+    "checkTextInbox": "We sent a sign-in link to your inbox. It works once and expires in 10 minutes."
+  },
+  "notFound": {
+    "title": "This page isn't here",
+    "text": "The link may be old, or the page may belong to someone else.",
+    "back": "Back to Daybook"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "Nothing you saved is lost. Try again, and if it keeps happening, reload the page.",
+    "reference": "Reference: {digest}",
+    "retry": "Try again"
+  },
+  "email": {
+    "subject": "Your Daybook sign-in link",
+    "heading": "Sign in to Daybook",
+    "linkIntro": "Sign in to Daybook with this link:",
+    "expires": "It works once and expires in {minutes} minutes.",
+    "clickToSignIn": "Click the button to sign in. It works once and expires in {minutes} minutes.",
+    "button": "Sign in to Daybook",
+    "ignore": "If you didn't ask for this, you can ignore this email."
+  },
+  "tickets": {
+    "status": {
+      "TODO": "To do",
+      "IN_PROGRESS": "Doing",
+      "DONE": "Done"
+    },
+    "priority": {
+      "URGENT": "Urgent",
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    },
+    "urgencyOf": "{priority} urgency",
+    "due": {
+      "overdue": "Overdue · {day}",
+      "today": "Due today",
+      "tomorrow": "Due tomorrow",
+      "on": "Due {day}"
+    },
+    "history": {
+      "noTime": "no time",
+      "none": "none",
+      "when": "{day} {time}",
+      "CREATED": "Created the ticket",
+      "TITLE_CHANGED": "Renamed it from “{from}”",
+      "STATUS_CHANGED": "Moved it to {to}",
+      "PRIORITY_CHANGED": "Changed urgency from {from} to {to}",
+      "SCHEDULED": "Planned it for {to}",
+      "RESCHEDULED": "Moved it from {from} to {to}",
+      "UNSCHEDULED": "Took it off the plan (was {from})",
+      "DURATION_CHANGED": "Changed the estimate from {from} to {to}",
+      "DUE_REMOVED": "Removed the due date (was {from})",
+      "DUE_SET": "Set the due date to {to}",
+      "DUE_CHANGED": "Changed the due date from {from} to {to}"
+    },
+    "ago": {
+      "now": "just now",
+      "minutes": "{count}m ago",
+      "hours": "{count}h ago"
+    },
+    "moved": "Moved {count}×",
+    "toast": {
+      "planned": "Planned {count, plural, one {# ticket} other {# tickets}}",
+      "plannedSkipped": "Planned {count, plural, one {# ticket} other {# tickets}}. {skipped, plural, one {# changed meanwhile and was left alone.} other {# changed meanwhile and were left alone.}}",
+      "planUndone": "Plan taken back",
+      "deleted": "Deleted {key}",
+      "added": "Added {key}"
+    },
+    "moveTo": "Move to {status}",
+    "moveKeyTo": "Move {key} to {status}",
+    "followUpsDone": "{done} of {count, plural, one {# follow-up} other {# follow-ups}} done",
+    "noteCount": "{count, plural, one {# note} other {# notes}}",
+    "movedOften": "Moved often",
+    "plannedPassed": "Planned time passed",
+    "needsTime": "Needs a time",
+    "historyFailed": "History didn't load.",
+    "historyLoading": "Loading history",
+    "noChanges": "No changes yet.",
+    "someone": "Someone",
+    "fields": {
+      "status": "Status",
+      "urgency": "Urgency",
+      "clear": "Clear",
+      "title": "Title",
+      "dueDate": "Due date",
+      "estimate": "Estimate",
+      "whenToDo": "When to do it",
+      "details": "Details",
+      "linked": "Linked work",
+      "notes": "Notes",
+      "history": "History"
+    },
+    "list": {
+      "title": "Tickets",
+      "plan": "Plan it for me",
+      "new": "New ticket",
+      "failed": "Tickets didn't load. Check your connection and refresh the page.",
+      "loading": "Loading tickets",
+      "nothing": "Nothing here.",
+      "emptyTitle": "No tickets yet",
+      "emptyText": "Add your first piece of work. You can set its urgency and due date."
+    },
+    "quickAdd": {
+      "label": "Add work",
+      "placeholder": "Add work… try “Prep interview tomorrow 4pm 90m p1”",
+      "jump": "Press C to jump here",
+      "adding": "Adding…",
+      "enter": "Enter to add",
+      "hint": "Type a title. You can add a day, a time, a length like 30m and an urgency like p1."
+    },
+    "newDialog": {
+      "title": "New ticket",
+      "placeholder": "What needs doing?",
+      "needTitle": "Give the ticket a title.",
+      "add": "Add ticket",
+      "adding": "Adding…"
+    },
+    "panel": {
+      "movedTitle": "Times this ticket was pushed to a later day",
+      "copyLink": "Copy link to {key}",
+      "close": "Close ticket",
+      "detailsPlaceholder": "Add details, links or a checklist",
+      "created": "Created {date}",
+      "linkCopied": "Link to {key} copied. It opens for anyone signed in to this workspace.",
+      "copyFailed": "Couldn't copy the link. You can copy it from the address bar."
+    },
+    "deleteDialog": {
+      "title": "Delete this ticket?",
+      "text": "{key} “{title}” will be removed. You can undo this for a few seconds.",
+      "keep": "Keep it"
+    },
+    "notes": {
+      "add": "Add a note",
+      "placeholder": "Add a note. Links work.",
+      "adding": "Adding…",
+      "addButton": "Add note",
+      "loading": "Loading notes",
+      "none": "No notes yet.",
+      "deleted": "Note deleted",
+      "edited": "· edited",
+      "editLabel": "Edit note",
+      "confirm": "Delete this note? This can't be undone.",
+      "keep": "Keep"
+    },
+    "followUps": {
+      "of": "Follow-up of",
+      "none": "No linked work.",
+      "titleLabel": "Follow-up title",
+      "placeholder": "What comes next?",
+      "dueOptional": "Due date (optional)",
+      "sameUrgency": "It gets the same urgency as {key}.",
+      "adding": "Adding…",
+      "add": "Add follow-up",
+      "added": "Added follow-up {key}"
+    }
+  },
+  "dates": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "range": "{start} to {end}",
+    "dayTime": "{day}, {time}"
+  },
+  "warnings": {
+    "overWorkday": "{day}: {duration} over your workday",
+    "dayOff": "{day}: {duration} planned on a day off",
+    "wasDue": "Was due {day}",
+    "plannedPassed": "Planned time passed",
+    "movedTimes": "Moved {count, plural, one {# time} other {# times}}",
+    "title": "Needs attention",
+    "urgentNoTime": "Urgent, needs a time",
+    "moreOverdue": "and {count} more overdue",
+    "moreUrgent": "and {count} more urgent with no time",
+    "clash": "Clashes with a meeting {day}, {time}",
+    "moreClashes": "and {count} more that clash with meetings"
+  },
+  "scheduling": {
+    "load": {
+      "quiet": "Quiet day",
+      "some": "Some plans",
+      "busy": "Busy day"
+    },
+    "plan": {
+      "title": "Plan it for me",
+      "loadFailed": "The plan didn't load. Please try again.",
+      "saveFailed": "The plan didn't save. Please try again.",
+      "making": "Making a plan",
+      "allHaveTime": "Everything open already has a time. Add a ticket without a time and try again.",
+      "intro": "Here's where your unplanned work fits this week, most urgent first. Nothing changes until you press Plan.",
+      "afterDue": " · after its due date",
+      "didntFit": "Didn't fit",
+      "whyNot": {
+        "too_long": "Longer than any stretch of your workday",
+        "no_free_time": "No free time in the next 7 days"
+      },
+      "noMeetings": "Meetings aren't included until your calendar is connected.",
+      "planning": "Planning…",
+      "button": "Plan {count, plural, one {# ticket} other {# tickets}}"
+    },
+    "suggest": {
+      "planned": "Planned: {time}",
+      "failed": "Free times didn't load.",
+      "finding": "Finding free times",
+      "noSlot": {
+        "too_long": "This is longer than any stretch of your workday. Try a shorter estimate, or split it.",
+        "no_free_time": "No free time in the next two weeks. Try a shorter estimate, or move something."
+      },
+      "orMove": "Or move it to one of these free times:",
+      "best": "Best free times for this:",
+      "list": "Suggested times",
+      "afterDue": "After the due date",
+      "plan": "Plan",
+      "allAfterDue": "Nothing fits before the due date, so these are the earliest times after it.",
+      "notConnected": "Meetings aren't included until you connect your calendar.",
+      "unavailable": "Your calendar didn't answer, so meetings aren't included right now."
+    }
+  },
+  "today": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "morningName": "Good morning, {name}",
+      "afternoonName": "Good afternoon, {name}",
+      "eveningName": "Good evening, {name}"
+    },
+    "title": "Today",
+    "gettingReady": "Getting your day ready…",
+    "nothingPlanned": "Nothing planned for today yet.",
+    "progress": "{planned} planned today, {done} done.",
+    "plan": "Today's plan",
+    "failed": "Your day didn't load. Check your connection and refresh the page.",
+    "loading": "Loading your day",
+    "clear": "Your day is clear. Add work above, or give a time to something from “Needs a time”.",
+    "calendar": {
+      "not_connected": "Meetings aren't shown until you connect your calendar.",
+      "reconnect_needed": "Your calendar needs connecting again, so meetings aren't shown.",
+      "unavailable": "Your calendar didn't answer, so meetings aren't shown right now."
+    },
+    "needsTime": "Needs a time",
+    "noUrgent": "No urgent work is waiting for a time.",
+    "due": "Due {day}",
+    "noTime": "No time yet",
+    "needsDecision": "Needs a decision",
+    "allGood": "Nothing is late and nothing keeps moving. Nice.",
+    "splitIt": "{moved}. Split it up?",
+    "week": "Your week",
+    "busy": "Busy on your calendar, {time}",
+    "now": "Happening now",
+    "startKey": "Start {key}",
+    "start": "Start",
+    "markKeyDone": "Mark {key} done",
+    "markKeyNotDone": "Mark {key} not done",
+    "markDone": "Mark done",
+    "markNotDone": "Mark not done",
+    "more": "and {count} more",
+    "load": {
+      "weekLabel": "How full each day is",
+      "dayOff": "Day off",
+      "dayOffPlanned": "Day off, {duration} planned",
+      "ofPlanned": "{planned} of {capacity} planned",
+      "dayWords": "{day}: {words}",
+      "mostOpen": "{day}: {words}, most open day",
+      "open": "Open",
+      "aDayOff": "A day off.",
+      "plannedAnyway": " {duration} planned anyway.",
+      "over": "{duration} over your day",
+      "free": "{duration} free",
+      "full": "Full",
+      "meter": "Today's planned time"
+    }
+  },
+  "board": {
+    "sort": {
+      "urgency": "Urgency",
+      "due": "Due date"
+    },
+    "title": "Board",
+    "showUrgency": "Show urgency",
+    "show": "Show",
+    "all": "All",
+    "sortBy": "Sort cards by",
+    "sortLabel": "Sort by",
+    "hidden": "{count, plural, one {# ticket is} other {# tickets are}} hidden by the filter.",
+    "touchHint": "Touch and hold a card to move it to another column.",
+    "help": "Press the left or right arrow to move this ticket to another column. Press Enter to open it. On a touch screen, touch and hold it to choose a column.",
+    "moved": "Moved {key} to {status}",
+    "alreadyIn": "{key} is already in {status}",
+    "failed": "The board didn't load. Check your connection and refresh the page.",
+    "column": "{status} column",
+    "dropHere": "Drop here",
+    "nothingHere": "Nothing here",
+    "moveKey": "Move {key}",
+    "moveTicket": "Move ticket",
+    "hereNow": "{status} (here now)",
+    "openTicket": "Open ticket"
+  },
+  "nav": {
+    "today": "Today",
+    "tickets": "Tickets",
+    "board": "Board",
+    "calendar": "Calendar",
+    "settings": "Settings",
+    "screens": "Screens",
+    "skip": "Skip to content"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "anywhere": "Anywhere",
+    "onScreen": "On a screen",
+    "offWhileTyping": "Shortcuts are off while you type in a box, so letters always go where you are typing.",
+    "global": {
+      "create": "Add a ticket (N works too)",
+      "search": "Find a ticket",
+      "today": "Go to Today",
+      "board": "Go to the Board",
+      "week": "Go to the Calendar week",
+      "help": "Show these shortcuts"
+    },
+    "screen": {
+      "boardMove": "Move the card to the next column",
+      "calendarTime": "Move the block 15 minutes",
+      "calendarDay": "Move the block a day",
+      "calendarLength": "Make the block shorter or longer",
+      "open": "Open the ticket",
+      "close": "Close the panel or dialog"
+    },
+    "where": {
+      "board": "Board",
+      "calendar": "Calendar",
+      "boardAndCalendar": "Board and Calendar",
+      "anywhere": "Anywhere"
+    },
+    "keys": {
+      "shift": "Shift",
+      "enter": "Enter",
+      "esc": "Esc"
+    },
+    "search": {
+      "title": "Find a ticket",
+      "failed": "Tickets didn't load. Check your connection and try again.",
+      "noMatch": "No ticket matches “{query}”.",
+      "noTickets": "No open tickets yet.",
+      "count": "{count, plural, one {# ticket} other {# tickets}}",
+      "label": "Ticket key or words from the title",
+      "placeholder": "WRK-12, or words from the title",
+      "results": "Matching tickets",
+      "loading": "Loading tickets…"
+    }
+  },
+  "shell": {
+    "theme": {
+      "system": "Theme follows your device",
+      "light": "Light theme",
+      "dark": "Dark theme",
+      "change": "{current}. Change theme"
+    },
+    "account": "Your account",
+    "signedIn": "Signed in",
+    "shortcuts": "Keyboard shortcuts",
+    "signOut": "Sign out",
+    "workspace": {
+      "switch": "Workspace: {name}. Switch workspace",
+      "heading": "Workspaces",
+      "namePlaceholder": "Name, like Side project",
+      "nameLabel": "New workspace name",
+      "new": "New workspace",
+      "addFailed": "Couldn't add the workspace."
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "previousWeek": "Previous week",
+    "previousDay": "Previous day",
+    "nextWeek": "Next week",
+    "nextDay": "Next day",
+    "view": "Calendar view",
+    "week": "Week",
+    "day": "Day",
+    "help": "Press the up or down arrow to move this ticket by 15 minutes, left or right to move it a day. Hold Shift with up or down to make it shorter or longer. Press Enter to open it.",
+    "failed": "The calendar didn't load. Check your connection and refresh the page.",
+    "plannedFor": "{key} planned for {day}, {time}",
+    "nowLong": "{key} is now {count, plural, one {# minute} other {# minutes}} long",
+    "note": {
+      "not_connected": "Meetings aren't shown because your calendar isn't connected.",
+      "reconnect_needed": "Meetings aren't shown. Connect your calendar again in Settings.",
+      "unavailable": "Your calendar didn't answer, so meetings aren't shown right now."
+    },
+    "showDay": "Show this day",
+    "busy": "Busy",
+    "busyAt": "Busy, {time}",
+    "resize": "Drag to change the length",
+    "toPlan": "To plan",
+    "toPlanHint": "Drag a ticket onto a time. Or open it and pick one of the suggested times.",
+    "allPlanned": "Everything has a time.",
+    "connection": {
+      "title": "Calendar",
+      "hint": "Connect Google Calendar so plans go around your meetings. Daybook only sees when you're busy, never what the meetings are or who is in them.",
+      "loading": "Checking your calendar…",
+      "failed": "We couldn't check your calendar. Refresh the page to try again.",
+      "state": {
+        "connected": "Google Calendar is connected. Busy times update every 5 minutes.",
+        "not_connected": "Google Calendar isn't connected.",
+        "reconnect_needed": "Google Calendar stopped sharing busy times. Connect it again."
+      },
+      "connect": "Connect Google Calendar",
+      "reconnect": "Connect again",
+      "disconnect": "Disconnect",
+      "disconnecting": "Disconnecting…",
+      "disconnected": "Google Calendar is disconnected. Meetings no longer show.",
+      "disconnectFailed": "Disconnecting didn't work. Try again.",
+      "notSetUp": "Google sign-in isn't set up on this site yet, so the calendar can't be connected."
+    }
+  },
+  "settings": {
+    "failed": "Settings didn't load. Check your connection and refresh the page.",
+    "saved": "Settings saved",
+    "days": {
+      "title": "Working days",
+      "hint": "Plans only use these days."
+    },
+    "hours": {
+      "title": "Working hours",
+      "hint": "When your workday starts and ends.",
+      "starts": "Starts",
+      "ends": "Ends",
+      "lunch": "Keep a lunch break free",
+      "lunchFrom": "Lunch from",
+      "lunchUntil": "Lunch until",
+      "summary": "{perDay} of work a day, {perWeek} a week."
+    },
+    "zone": {
+      "title": "Time zone",
+      "picked": "You picked this zone. It stays the same when you travel.",
+      "following": "Following this device. Pick one to keep it fixed.",
+      "label": "Time zone",
+      "useDevice": "Use this device's ({zone})"
+    },
+    "language": {
+      "title": "Language",
+      "hint": "The language for every screen and email. It follows you to every device.",
+      "label": "Language",
+      "browser": "Same as my browser"
+    },
+    "saving": "Saving…",
+    "undo": "Undo changes",
+    "format": {
+      "title": "Date and time",
+      "hint": "How times and weeks look on every screen. Dates follow your browser's region.",
+      "clock": "Clock",
+      "clockRegion": "Same as my region ({example})",
+      "clock12": "12-hour ({example})",
+      "clock24": "24-hour ({example})",
+      "weekStart": "Week starts on",
+      "weekStartRegion": "Same as my region ({day})"
+    }
+  }
+}

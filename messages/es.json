@@ -1,0 +1,585 @@
+{
+  "errors": {
+    "signIn": "Inicia sesión para continuar.",
+    "notFound": {
+      "workspace": "No se encontró el espacio de trabajo.",
+      "ticket": "No se encontró el ticket.",
+      "note": "No se encontró la nota.",
+      "user": "No se encontró el usuario."
+    },
+    "badJson": "El cuerpo de la solicitud debe ser JSON válido.",
+    "invalidFields": "Algunos campos no son válidos.",
+    "internal": "Algo salió mal. Vuelve a intentarlo.",
+    "tooManyWorkspaces": "Puedes tener hasta {max, plural, one {# espacio de trabajo} other {# espacios de trabajo}}.",
+    "workspaceKeyTaken": "Ya tienes un espacio de trabajo con la clave {key}.",
+    "unknownTimeZone": "Zona horaria desconocida.",
+    "followUpWorkspace": "Un seguimiento debe pertenecer a un ticket del mismo espacio de trabajo.",
+    "hours": {
+      "workdayTooShort": "La jornada debe terminar al menos 30 minutos después de empezar.",
+      "lunchIncomplete": "Indica el inicio y el fin de la pausa para comer.",
+      "lunchTooShort": "La pausa para comer debe durar al menos 15 minutos.",
+      "lunchOutsideDay": "La pausa para comer debe caer dentro de la jornada."
+    },
+    "didntSave": "No se guardó. Vuelve a intentarlo.",
+    "missingTicket": "No se pudo abrir {key}. Puede que se haya eliminado, que se terminara hace más de dos semanas o que esté en otro espacio de trabajo."
+  },
+  "meta": {
+    "description": "Tus tickets y tu tiempo en un solo lugar: un tablero para lo importante y un calendario para cuándo ocurre.",
+    "titles": {
+      "today": "Hoy",
+      "tickets": "Tickets",
+      "calendar": "Calendario",
+      "board": "Tablero",
+      "settings": "Ajustes",
+      "signIn": "Iniciar sesión",
+      "checkEmail": "Revisa tu correo"
+    }
+  },
+  "common": {
+    "home": "Inicio de Daybook",
+    "undo": "Deshacer",
+    "saved": "Guardado",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "add": "Añadir",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "open": "Abrir",
+    "loading": "Cargando…",
+    "language": "Idioma"
+  },
+  "landing": {
+    "title": "Daybook: sabe en qué trabajar y cuándo",
+    "description": "Daybook reúne tus tickets, notas y calendario en un plan del día tranquilo. Encuentra tiempo libre, muestra lo urgente y registra cuando el trabajo se mueve.",
+    "howItWorks": "Cómo funciona",
+    "pricing": "Precios",
+    "open": "Abrir Daybook",
+    "signIn": "Iniciar sesión",
+    "getStarted": "Empieza gratis",
+    "badge": "Tu jornada, planificada por horas",
+    "headline": "Sabe en qué trabajar y cuándo.",
+    "seeHow": "Mira cómo funciona",
+    "beta": "Gratis durante la beta. Inicia sesión con Google o con un enlace por correo.",
+    "steps": {
+      "write": {
+        "title": "Anótalo",
+        "text": "Añade un ticket en pocas palabras, como «Revisar doc de precios 1h urgente». Las notas y los seguimientos se quedan con él."
+      },
+      "time": {
+        "title": "Dale una hora",
+        "text": "Daybook mira tu calendario y sugiere un hueco libre, para que lo urgente caiga donde puedas hacerlo."
+      },
+      "move": {
+        "title": "Muévelo sin culpa",
+        "text": "Los planes cambian. Arrastra el trabajo a más tarde y Daybook guarda el historial, así no se pierde nada."
+      }
+    },
+    "betaTitle": "Gratis durante la beta",
+    "betaText": "Todas las funciones, sin tarjeta. Te avisaremos con tiempo antes de cualquier cambio.",
+    "footer": "© {year} Daybook",
+    "preview": {
+      "label": "Ejemplo de un día planificado en Daybook",
+      "day": "Hoy · mar 15",
+      "load": "5h 30m de 8h",
+      "standup": "Reunión diaria",
+      "meeting": "Reunión",
+      "loginBug": "Arreglar error de inicio de sesión",
+      "urgent2h": "Urgente · 2h",
+      "moved": "Movido {count}×",
+      "pricingDoc": "Revisar doc de precios",
+      "clientEmail": "Seguimiento: correo al cliente"
+    }
+  },
+  "signIn": {
+    "expiredTitle": "Ese enlace ha caducado",
+    "expiredText": "Los enlaces de inicio de sesión funcionan una vez y dejan de funcionar a los 10 minutos. Pide uno nuevo abajo.",
+    "sendNewLink": "Enviar un enlace nuevo",
+    "title": "Inicia sesión en Daybook",
+    "intro": {
+      "both": "Sin contraseña. Te enviaremos un enlace por correo, o puedes usar Google.",
+      "email": "Sin contraseña. Te enviaremos un enlace por correo.",
+      "google": "Sin contraseña. Continúa con tu cuenta de Google.",
+      "demo": "El inicio de sesión con Google y correo aún no está configurado aquí. Puedes probar la demo.",
+      "none": "El inicio de sesión aún no está configurado en este servidor."
+    },
+    "terms": "Al continuar aceptas los Términos y la Política de privacidad de Daybook.",
+    "errors": {
+      "OAuthAccountNotLinked": "Este correo ya inicia sesión de otra forma. Usa el mismo método que antes.",
+      "AccessDenied": "El inicio de sesión se canceló o no se permitió. Vuelve a intentarlo.",
+      "Configuration": "El inicio de sesión aún no está bien configurado. Inténtalo más tarde.",
+      "Verification": "Ese enlace de inicio de sesión ha caducado o ya se usó.",
+      "EmailInvalid": "Escribe una dirección de correo válida.",
+      "EmailSignin": "No pudimos enviar el correo ahora. Vuelve a intentarlo o usa Google.",
+      "Default": "Algo salió mal al iniciar sesión. Vuelve a intentarlo."
+    },
+    "email": "Correo",
+    "emailPlaceholder": "tu@empresa.com",
+    "emailMe": "Envíame un enlace de inicio de sesión",
+    "or": "o",
+    "google": "Continuar con Google",
+    "demo": "Probar la demo",
+    "demoNote": "Solo en el entorno de pruebas. Todas las personas que prueban la demo comparten el mismo trabajo de ejemplo.",
+    "checkTitle": "Revisa tu correo",
+    "cantFind": "¿No lo encuentras? Mira en spam o <link>inténtalo de nuevo</link>.",
+    "checkTextTo": "Enviamos un enlace de inicio de sesión a <strong>{email}</strong>. Funciona una vez y caduca en 10 minutos.",
+    "checkTextInbox": "Enviamos un enlace de inicio de sesión a tu bandeja de entrada. Funciona una vez y caduca en 10 minutos."
+  },
+  "notFound": {
+    "title": "Esta página no está aquí",
+    "text": "Puede que el enlace sea antiguo o que la página sea de otra persona.",
+    "back": "Volver a Daybook"
+  },
+  "crash": {
+    "title": "Algo salió mal",
+    "text": "No se ha perdido nada de lo que guardaste. Vuelve a intentarlo y, si sigue pasando, recarga la página.",
+    "reference": "Referencia: {digest}",
+    "retry": "Volver a intentar"
+  },
+  "email": {
+    "subject": "Tu enlace para iniciar sesión en Daybook",
+    "heading": "Inicia sesión en Daybook",
+    "linkIntro": "Inicia sesión en Daybook con este enlace:",
+    "expires": "Funciona una vez y caduca en {minutes} minutos.",
+    "clickToSignIn": "Pulsa el botón para iniciar sesión. Funciona una vez y caduca en {minutes} minutos.",
+    "button": "Iniciar sesión en Daybook",
+    "ignore": "Si no lo pediste, puedes ignorar este correo."
+  },
+  "tickets": {
+    "status": {
+      "TODO": "Por hacer",
+      "IN_PROGRESS": "En curso",
+      "DONE": "Hecho"
+    },
+    "priority": {
+      "URGENT": "Urgente",
+      "HIGH": "Alta",
+      "MEDIUM": "Media",
+      "LOW": "Baja"
+    },
+    "urgencyOf": "Urgencia {priority}",
+    "due": {
+      "overdue": "Vencido · {day}",
+      "today": "Vence hoy",
+      "tomorrow": "Vence mañana",
+      "on": "Vence {day}"
+    },
+    "history": {
+      "noTime": "sin hora",
+      "none": "ninguna",
+      "when": "{day} {time}",
+      "CREATED": "Creó el ticket",
+      "TITLE_CHANGED": "Le cambió el nombre (antes «{from}»)",
+      "STATUS_CHANGED": "Lo movió a {to}",
+      "PRIORITY_CHANGED": "Cambió la urgencia de {from} a {to}",
+      "SCHEDULED": "Lo planificó para {to}",
+      "RESCHEDULED": "Lo movió de {from} a {to}",
+      "UNSCHEDULED": "Lo quitó del plan (estaba en {from})",
+      "DURATION_CHANGED": "Cambió la estimación de {from} a {to}",
+      "DUE_REMOVED": "Quitó la fecha límite (era {from})",
+      "DUE_SET": "Puso la fecha límite en {to}",
+      "DUE_CHANGED": "Cambió la fecha límite de {from} a {to}"
+    },
+    "ago": {
+      "now": "ahora mismo",
+      "minutes": "hace {count} min",
+      "hours": "hace {count} h"
+    },
+    "moved": "Movido {count}×",
+    "toast": {
+      "planned": "{count, plural, one {# ticket planificado} other {# tickets planificados}}",
+      "plannedSkipped": "{count, plural, one {# ticket planificado} other {# tickets planificados}}. {skipped, plural, one {# cambió mientras tanto y no se tocó.} other {# cambiaron mientras tanto y no se tocaron.}}",
+      "planUndone": "Plan deshecho",
+      "deleted": "{key} eliminado",
+      "added": "{key} añadido"
+    },
+    "moveTo": "Mover a {status}",
+    "moveKeyTo": "Mover {key} a {status}",
+    "followUpsDone": "{done} de {count, plural, one {# seguimiento hecho} other {# seguimientos hechos}}",
+    "noteCount": "{count, plural, one {# nota} other {# notas}}",
+    "movedOften": "Se mueve a menudo",
+    "plannedPassed": "Pasó la hora planificada",
+    "needsTime": "Necesita una hora",
+    "historyFailed": "El historial no se cargó.",
+    "historyLoading": "Cargando el historial",
+    "noChanges": "Aún no hay cambios.",
+    "someone": "Alguien",
+    "fields": {
+      "status": "Estado",
+      "urgency": "Urgencia",
+      "clear": "Quitar",
+      "title": "Título",
+      "dueDate": "Fecha límite",
+      "estimate": "Estimación",
+      "whenToDo": "Cuándo hacerlo",
+      "details": "Detalles",
+      "linked": "Trabajo vinculado",
+      "notes": "Notas",
+      "history": "Historial"
+    },
+    "list": {
+      "title": "Tickets",
+      "plan": "Planifícalo por mí",
+      "new": "Nuevo ticket",
+      "failed": "Los tickets no se cargaron. Revisa tu conexión y recarga la página.",
+      "loading": "Cargando tickets",
+      "nothing": "Aquí no hay nada.",
+      "emptyTitle": "Aún no hay tickets",
+      "emptyText": "Añade tu primera tarea. Puedes indicar su urgencia y su fecha límite."
+    },
+    "quickAdd": {
+      "label": "Añadir trabajo",
+      "placeholder": "Añadir trabajo… prueba «Preparar entrevista mañana 4pm 90m p1»",
+      "jump": "Pulsa C para venir aquí",
+      "adding": "Añadiendo…",
+      "enter": "Intro para añadir",
+      "hint": "Escribe un título. Puedes añadir un día, una hora, una duración como 30m y una urgencia como p1."
+    },
+    "newDialog": {
+      "title": "Nuevo ticket",
+      "placeholder": "¿Qué hay que hacer?",
+      "needTitle": "Ponle un título al ticket.",
+      "add": "Añadir ticket",
+      "adding": "Añadiendo…"
+    },
+    "panel": {
+      "movedTitle": "Veces que este ticket se pasó a un día posterior",
+      "copyLink": "Copiar enlace a {key}",
+      "close": "Cerrar ticket",
+      "detailsPlaceholder": "Añade detalles, enlaces o una lista",
+      "created": "Creado el {date}",
+      "linkCopied": "Enlace a {key} copiado. Se abre para cualquier persona con sesión en este espacio de trabajo.",
+      "copyFailed": "No se pudo copiar el enlace. Puedes copiarlo de la barra de direcciones."
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar este ticket?",
+      "text": "Se quitará {key} «{title}». Puedes deshacerlo durante unos segundos.",
+      "keep": "Conservarlo"
+    },
+    "notes": {
+      "add": "Añadir una nota",
+      "placeholder": "Añade una nota. Los enlaces funcionan.",
+      "adding": "Añadiendo…",
+      "addButton": "Añadir nota",
+      "loading": "Cargando notas",
+      "none": "Aún no hay notas.",
+      "deleted": "Nota eliminada",
+      "edited": "· editada",
+      "editLabel": "Editar nota",
+      "confirm": "¿Eliminar esta nota? No se puede deshacer.",
+      "keep": "Conservar"
+    },
+    "followUps": {
+      "of": "Seguimiento de",
+      "none": "No hay trabajo vinculado.",
+      "titleLabel": "Título del seguimiento",
+      "placeholder": "¿Qué viene después?",
+      "dueOptional": "Fecha límite (opcional)",
+      "sameUrgency": "Tendrá la misma urgencia que {key}.",
+      "adding": "Añadiendo…",
+      "add": "Añadir seguimiento",
+      "added": "Seguimiento {key} añadido"
+    }
+  },
+  "dates": {
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "yesterday": "Ayer",
+    "range": "{start} a {end}",
+    "dayTime": "{day}, {time}"
+  },
+  "warnings": {
+    "overWorkday": "{day}: {duration} más que tu jornada",
+    "dayOff": "{day}: {duration} planificado en un día libre",
+    "wasDue": "Vencía el {day}",
+    "plannedPassed": "Pasó la hora planificada",
+    "movedTimes": "Movido {count, plural, one {# vez} other {# veces}}",
+    "title": "Necesita atención",
+    "urgentNoTime": "Urgente, necesita una hora",
+    "moreOverdue": "y {count} vencidos más",
+    "moreUrgent": "y {count} urgentes más sin hora",
+    "clash": "Choca con una reunión el {day}, {time}",
+    "moreClashes": "y {count} más que chocan con reuniones"
+  },
+  "scheduling": {
+    "load": {
+      "quiet": "Día tranquilo",
+      "some": "Algunos planes",
+      "busy": "Día ocupado"
+    },
+    "plan": {
+      "title": "Planifícalo por mí",
+      "loadFailed": "El plan no se cargó. Vuelve a intentarlo.",
+      "saveFailed": "El plan no se guardó. Vuelve a intentarlo.",
+      "making": "Preparando un plan",
+      "allHaveTime": "Todo lo pendiente ya tiene hora. Añade un ticket sin hora y vuelve a intentarlo.",
+      "intro": "Aquí encaja tu trabajo sin planificar esta semana, lo más urgente primero. No cambia nada hasta que pulses Planificar.",
+      "afterDue": " · después de su fecha límite",
+      "didntFit": "No cupo",
+      "whyNot": {
+        "too_long": "Más largo que cualquier tramo de tu jornada",
+        "no_free_time": "No hay tiempo libre en los próximos 7 días"
+      },
+      "noMeetings": "Las reuniones no se tienen en cuenta hasta que conectes tu calendario.",
+      "planning": "Planificando…",
+      "button": "Planificar {count, plural, one {# ticket} other {# tickets}}"
+    },
+    "suggest": {
+      "planned": "Planificado: {time}",
+      "failed": "Los huecos libres no se cargaron.",
+      "finding": "Buscando huecos libres",
+      "noSlot": {
+        "too_long": "Es más largo que cualquier tramo de tu jornada. Prueba una estimación más corta o divídelo.",
+        "no_free_time": "No hay tiempo libre en las próximas dos semanas. Prueba una estimación más corta o mueve algo."
+      },
+      "orMove": "O muévelo a uno de estos huecos libres:",
+      "best": "Mejores huecos libres para esto:",
+      "list": "Horas sugeridas",
+      "afterDue": "Después de la fecha límite",
+      "plan": "Planificar",
+      "allAfterDue": "Nada cabe antes de la fecha límite, así que estas son las primeras horas después.",
+      "notConnected": "Las reuniones no se tienen en cuenta hasta que conectes tu calendario.",
+      "unavailable": "Tu calendario no respondió, así que ahora no se tienen en cuenta las reuniones."
+    }
+  },
+  "today": {
+    "greeting": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches",
+      "morningName": "Buenos días, {name}",
+      "afternoonName": "Buenas tardes, {name}",
+      "eveningName": "Buenas noches, {name}"
+    },
+    "title": "Hoy",
+    "gettingReady": "Preparando tu día…",
+    "nothingPlanned": "Aún no hay nada planificado para hoy.",
+    "progress": "{planned} planificados hoy, {done} hechos.",
+    "plan": "Plan de hoy",
+    "failed": "Tu día no se cargó. Revisa tu conexión y recarga la página.",
+    "loading": "Cargando tu día",
+    "clear": "Tu día está libre. Añade trabajo arriba o dale una hora a algo de «Necesita una hora».",
+    "calendar": {
+      "not_connected": "Las reuniones no se muestran hasta que conectes tu calendario.",
+      "reconnect_needed": "Tienes que volver a conectar tu calendario, así que las reuniones no se muestran.",
+      "unavailable": "Tu calendario no respondió, así que ahora no se muestran las reuniones."
+    },
+    "needsTime": "Necesita una hora",
+    "noUrgent": "No hay trabajo urgente esperando una hora.",
+    "due": "Vence {day}",
+    "noTime": "Aún sin hora",
+    "needsDecision": "Necesita una decisión",
+    "allGood": "Nada va tarde y nada se sigue moviendo. Bien.",
+    "splitIt": "{moved}. ¿Lo divides?",
+    "week": "Tu semana",
+    "busy": "Ocupado en tu calendario, {time}",
+    "now": "Ocurre ahora",
+    "startKey": "Empezar {key}",
+    "start": "Empezar",
+    "markKeyDone": "Marcar {key} como hecho",
+    "markKeyNotDone": "Marcar {key} como no hecho",
+    "markDone": "Marcar como hecho",
+    "markNotDone": "Marcar como no hecho",
+    "more": "y {count} más",
+    "load": {
+      "weekLabel": "Lo lleno que está cada día",
+      "dayOff": "Día libre",
+      "dayOffPlanned": "Día libre, {duration} planificado",
+      "ofPlanned": "{planned} de {capacity} planificado",
+      "dayWords": "{day}: {words}",
+      "mostOpen": "{day}: {words}, el día más libre",
+      "open": "Libre",
+      "aDayOff": "Un día libre.",
+      "plannedAnyway": " {duration} planificado de todos modos.",
+      "over": "{duration} más que tu jornada",
+      "free": "{duration} libre",
+      "full": "Lleno",
+      "meter": "Tiempo planificado hoy"
+    }
+  },
+  "board": {
+    "sort": {
+      "urgency": "Urgencia",
+      "due": "Fecha límite"
+    },
+    "title": "Tablero",
+    "showUrgency": "Mostrar urgencia",
+    "show": "Mostrar",
+    "all": "Todas",
+    "sortBy": "Ordenar tarjetas por",
+    "sortLabel": "Ordenar por",
+    "hidden": "{count, plural, one {# ticket está oculto} other {# tickets están ocultos}} por el filtro.",
+    "touchHint": "Mantén pulsada una tarjeta para moverla a otra columna.",
+    "help": "Pulsa la flecha izquierda o derecha para mover este ticket a otra columna. Pulsa Intro para abrirlo. En una pantalla táctil, mantenlo pulsado para elegir una columna.",
+    "moved": "{key} movido a {status}",
+    "alreadyIn": "{key} ya está en {status}",
+    "failed": "El tablero no se cargó. Revisa tu conexión y recarga la página.",
+    "column": "Columna {status}",
+    "dropHere": "Suelta aquí",
+    "nothingHere": "Aquí no hay nada",
+    "moveKey": "Mover {key}",
+    "moveTicket": "Mover ticket",
+    "hereNow": "{status} (aquí ahora)",
+    "openTicket": "Abrir ticket"
+  },
+  "nav": {
+    "today": "Hoy",
+    "tickets": "Tickets",
+    "board": "Tablero",
+    "calendar": "Calendario",
+    "settings": "Ajustes",
+    "screens": "Pantallas",
+    "skip": "Saltar al contenido"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "anywhere": "En cualquier lugar",
+    "onScreen": "En una pantalla",
+    "offWhileTyping": "Los atajos se desactivan mientras escribes en un cuadro, para que las letras siempre vayan donde escribes.",
+    "global": {
+      "create": "Añadir un ticket (N también funciona)",
+      "search": "Buscar un ticket",
+      "today": "Ir a Hoy",
+      "board": "Ir al Tablero",
+      "week": "Ir a la semana del Calendario",
+      "help": "Mostrar estos atajos"
+    },
+    "screen": {
+      "boardMove": "Mover la tarjeta a la siguiente columna",
+      "calendarTime": "Mover el bloque 15 minutos",
+      "calendarDay": "Mover el bloque un día",
+      "calendarLength": "Hacer el bloque más corto o más largo",
+      "open": "Abrir el ticket",
+      "close": "Cerrar el panel o el diálogo"
+    },
+    "where": {
+      "board": "Tablero",
+      "calendar": "Calendario",
+      "boardAndCalendar": "Tablero y Calendario",
+      "anywhere": "En cualquier lugar"
+    },
+    "keys": {
+      "shift": "Mayús",
+      "enter": "Intro",
+      "esc": "Esc"
+    },
+    "search": {
+      "title": "Buscar un ticket",
+      "failed": "Los tickets no se cargaron. Revisa tu conexión y vuelve a intentarlo.",
+      "noMatch": "Ningún ticket coincide con «{query}».",
+      "noTickets": "Aún no hay tickets abiertos.",
+      "count": "{count, plural, one {# ticket} other {# tickets}}",
+      "label": "Clave del ticket o palabras del título",
+      "placeholder": "WRK-12, o palabras del título",
+      "results": "Tickets que coinciden",
+      "loading": "Cargando tickets…"
+    }
+  },
+  "shell": {
+    "theme": {
+      "system": "El tema sigue a tu dispositivo",
+      "light": "Tema claro",
+      "dark": "Tema oscuro",
+      "change": "{current}. Cambiar tema"
+    },
+    "account": "Tu cuenta",
+    "signedIn": "Sesión iniciada",
+    "shortcuts": "Atajos de teclado",
+    "signOut": "Cerrar sesión",
+    "workspace": {
+      "switch": "Espacio de trabajo: {name}. Cambiar de espacio de trabajo",
+      "heading": "Espacios de trabajo",
+      "namePlaceholder": "Nombre, como Proyecto personal",
+      "nameLabel": "Nombre del nuevo espacio de trabajo",
+      "new": "Nuevo espacio de trabajo",
+      "addFailed": "No se pudo añadir el espacio de trabajo."
+    }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "previousWeek": "Semana anterior",
+    "previousDay": "Día anterior",
+    "nextWeek": "Semana siguiente",
+    "nextDay": "Día siguiente",
+    "view": "Vista del calendario",
+    "week": "Semana",
+    "day": "Día",
+    "help": "Pulsa la flecha arriba o abajo para mover este ticket 15 minutos, izquierda o derecha para moverlo un día. Mantén Mayús con arriba o abajo para hacerlo más corto o más largo. Pulsa Intro para abrirlo.",
+    "failed": "El calendario no se cargó. Revisa tu conexión y recarga la página.",
+    "plannedFor": "{key} planificado para {day}, {time}",
+    "nowLong": "{key} ahora dura {count, plural, one {# minuto} other {# minutos}}",
+    "note": {
+      "not_connected": "Las reuniones no se muestran porque tu calendario no está conectado.",
+      "reconnect_needed": "Las reuniones no se muestran. Vuelve a conectar tu calendario en Ajustes.",
+      "unavailable": "Tu calendario no respondió, así que ahora no se muestran las reuniones."
+    },
+    "showDay": "Mostrar este día",
+    "busy": "Ocupado",
+    "busyAt": "Ocupado, {time}",
+    "resize": "Arrastra para cambiar la duración",
+    "toPlan": "Por planificar",
+    "toPlanHint": "Arrastra un ticket a una hora. O ábrelo y elige una de las horas sugeridas.",
+    "allPlanned": "Todo tiene una hora.",
+    "connection": {
+      "title": "Calendario",
+      "hint": "Conecta Google Calendar para que los planes eviten tus reuniones. Daybook solo ve cuándo estás ocupado, nunca de qué tratan las reuniones ni quién asiste.",
+      "loading": "Revisando tu calendario…",
+      "failed": "No pudimos revisar tu calendario. Actualiza la página para intentarlo de nuevo.",
+      "state": {
+        "connected": "Google Calendar está conectado. Las horas ocupadas se actualizan cada 5 minutos.",
+        "not_connected": "Google Calendar no está conectado.",
+        "reconnect_needed": "Google Calendar dejó de compartir tus horas ocupadas. Vuelve a conectarlo."
+      },
+      "connect": "Conectar Google Calendar",
+      "reconnect": "Volver a conectar",
+      "disconnect": "Desconectar",
+      "disconnecting": "Desconectando…",
+      "disconnected": "Google Calendar está desconectado. Ya no se muestran las reuniones.",
+      "disconnectFailed": "No se pudo desconectar. Inténtalo de nuevo.",
+      "notSetUp": "El inicio de sesión con Google aún no está configurado en este sitio, así que no se puede conectar el calendario."
+    }
+  },
+  "settings": {
+    "failed": "Los ajustes no se cargaron. Revisa tu conexión y recarga la página.",
+    "saved": "Ajustes guardados",
+    "days": {
+      "title": "Días laborables",
+      "hint": "Los planes solo usan estos días."
+    },
+    "hours": {
+      "title": "Horario de trabajo",
+      "hint": "Cuándo empieza y termina tu jornada.",
+      "starts": "Empieza",
+      "ends": "Termina",
+      "lunch": "Reservar una pausa para comer",
+      "lunchFrom": "Comida desde",
+      "lunchUntil": "Comida hasta",
+      "summary": "{perDay} de trabajo al día, {perWeek} a la semana."
+    },
+    "zone": {
+      "title": "Zona horaria",
+      "picked": "Elegiste esta zona. Se mantiene igual cuando viajas.",
+      "following": "Sigue a este dispositivo. Elige una para fijarla.",
+      "label": "Zona horaria",
+      "useDevice": "Usar la de este dispositivo ({zone})"
+    },
+    "language": {
+      "title": "Idioma",
+      "hint": "El idioma de todas las pantallas y correos. Te sigue en todos tus dispositivos.",
+      "label": "Idioma",
+      "browser": "El mismo que mi navegador"
+    },
+    "saving": "Guardando…",
+    "undo": "Deshacer cambios",
+    "format": {
+      "title": "Fecha y hora",
+      "hint": "Cómo se ven las horas y las semanas en todas las pantallas. Las fechas siguen la región de tu navegador.",
+      "clock": "Reloj",
+      "clockRegion": "Como en mi región ({example})",
+      "clock12": "12 horas ({example})",
+      "clock24": "24 horas ({example})",
+      "weekStart": "La semana empieza el",
+      "weekStartRegion": "Como en mi región ({day})"
+    }
+  }
+}

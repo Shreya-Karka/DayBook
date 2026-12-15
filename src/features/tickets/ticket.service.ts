@@ -40,7 +40,7 @@ export async function listTickets(
 
 export async function getTicket(userId: string, ticketId: string): Promise<TicketDetailDto> {
   const row = await repo.findTicketDetailForUser(ticketId, userId);
-  if (!row) throw new NotFoundError("Ticket");
+  if (!row) throw new NotFoundError("ticket");
   return toTicketDetailDto(row, userId);
 }
 
@@ -54,7 +54,7 @@ export async function createTicket(
   if (input.parentId) {
     const parent = await repo.findTicketForUser(input.parentId, userId);
     if (!parent || parent.workspaceId !== workspaceId) {
-      throw new ValidationError("A follow-up must belong to a ticket in the same workspace.");
+      throw new ValidationError("followUpWorkspace");
     }
   }
 
@@ -111,7 +111,7 @@ export async function createFollowUp(
   input: CreateTicketInput,
 ): Promise<TicketDto> {
   const parent = await repo.findTicketForUser(parentId, userId);
-  if (!parent) throw new NotFoundError("Ticket");
+  if (!parent) throw new NotFoundError("ticket");
   return createTicket(userId, parent.workspaceId, {
     ...input,
     priority: input.priority ?? parent.priority,
@@ -126,7 +126,7 @@ export async function updateTicket(
 ): Promise<TicketDto> {
   const row = await prisma.$transaction(async (tx) => {
     const before = await repo.findTicketForUser(ticketId, userId, tx);
-    if (!before) throw new NotFoundError("Ticket");
+    if (!before) throw new NotFoundError("ticket");
 
     // Only a move to a later day counts as "moved", and "day" is the person's own day.
     const timeZone =
@@ -151,7 +151,7 @@ export const RESTORE_WINDOW_MS = 24 * 60 * 60 * 1000;
  */
 export async function deleteTicket(userId: string, ticketId: string): Promise<void> {
   const ticket = await repo.findTicketForUser(ticketId, userId);
-  if (!ticket) throw new NotFoundError("Ticket");
+  if (!ticket) throw new NotFoundError("ticket");
   const now = new Date();
   await repo.markTicketDeleted(ticketId, now);
   await repo.purgeDeletedTickets(ticket.workspaceId, new Date(now.getTime() - RESTORE_WINDOW_MS));
@@ -160,7 +160,7 @@ export async function deleteTicket(userId: string, ticketId: string): Promise<vo
 /** Undo for a delete. Only works while the ticket has not been removed for good. */
 export async function restoreTicket(userId: string, ticketId: string): Promise<TicketDto> {
   const ticket = await repo.findDeletedTicketForUser(ticketId, userId);
-  if (!ticket) throw new NotFoundError("Ticket");
+  if (!ticket) throw new NotFoundError("ticket");
   return toTicketDto(await repo.restoreTicketById(ticketId));
 }
 
@@ -170,7 +170,7 @@ export async function addNote(
   input: AddNoteInput,
 ): Promise<NoteDto> {
   const ticket = await repo.findTicketForUser(ticketId, userId);
-  if (!ticket) throw new NotFoundError("Ticket");
+  if (!ticket) throw new NotFoundError("ticket");
   const note = await repo.insertNote(ticketId, userId, input.body);
   return toNoteDto(note, userId);
 }
@@ -182,7 +182,7 @@ export async function updateNote(
   input: UpdateNoteInput,
 ): Promise<NoteDto> {
   const note = await repo.findOwnNote(noteId, userId);
-  if (!note) throw new NotFoundError("Note");
+  if (!note) throw new NotFoundError("note");
   if (note.body === input.body) return toNoteDto(note, userId);
   return toNoteDto(await repo.updateNoteBody(noteId, input.body, new Date()), userId);
 }
@@ -190,6 +190,6 @@ export async function updateNote(
 /** Deletes a note for good. Only its author may. */
 export async function deleteNote(userId: string, noteId: string): Promise<void> {
   const note = await repo.findOwnNote(noteId, userId);
-  if (!note) throw new NotFoundError("Note");
+  if (!note) throw new NotFoundError("note");
   await repo.deleteNoteById(noteId);
 }
