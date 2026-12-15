@@ -165,6 +165,29 @@ describe("moved count and history (DB-24)", () => {
   });
 });
 
+describe("calendar changes (DB-35)", () => {
+  it("planning from the side list and changing the length are not counted as moves", async () => {
+    const { user, workspace } = await signedIn("Asha");
+    await prisma.user.update({ where: { id: user.id }, data: { timeZone: "America/Chicago" } });
+    const { ticket } = await create(workspace.id, { title: "Write the brief" });
+
+    const planned = (await (
+      await patch(ticket.id, { scheduledStart: "2026-12-15T15:00:00Z" })
+    ).json()) as TicketDto;
+    expect(planned.rescheduleCount).toBe(0);
+
+    const longer = (await (await patch(ticket.id, { durationMinutes: 90 })).json()) as TicketDto;
+    expect(longer.durationMinutes).toBe(90);
+    expect(longer.rescheduleCount).toBe(0);
+
+    // Dropped on Thursday: a later day, so it counts.
+    const moved = (await (
+      await patch(ticket.id, { scheduledStart: "2026-12-17T16:00:00Z" })
+    ).json()) as TicketDto;
+    expect(moved.rescheduleCount).toBe(1);
+  });
+});
+
 describe("deleting tickets", () => {
   it("hides a deleted ticket and brings it back with undo", async () => {
     const { workspace } = await signedIn("Asha");

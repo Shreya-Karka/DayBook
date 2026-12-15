@@ -16,13 +16,14 @@ export interface NavItem {
 
 /**
  * The screens in the top menu. Today is the workspace home (DB-33), Board
- * came with DB-34 and Calendar joins in Sprint 3. Every screen lives under /app/[workspaceId]
+ * came with DB-34 and Calendar with DB-35. Every screen lives under /app/[workspaceId]
  * so the menu needs no other state.
  */
 export const NAV_ITEMS: NavItem[] = [
   { segment: "", label: "Today", icon: "today" },
   { segment: "tickets", label: "Tickets", icon: "list" },
   { segment: "board", label: "Board", icon: "board" },
+  { segment: "calendar", label: "Calendar", icon: "calendar" },
   { segment: "settings", label: "Settings", icon: "settings" },
 ];
 
