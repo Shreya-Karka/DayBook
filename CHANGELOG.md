@@ -7,6 +7,12 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
+### Added
+
+- A privacy policy at /privacy and terms of service at /terms (DB-220), open
+  to everyone and linked from the home page footer. Google needs both before
+  Daybook's Google sign-in can be published.
+
 ### Changed
 
 - New Daybook logo (DB-219): a green D holding a lime block of time, with a
