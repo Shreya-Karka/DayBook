@@ -147,9 +147,16 @@ export function ReviewScreen({ workspaceId }: { workspaceId: string }) {
                 ["open", review.open.length],
               ] as const
             ).map(([name, count]) => (
-              <div key={name} className="bg-surface shadow-card rounded-2xl px-4 py-3">
-                <dt className="text-muted text-xs font-medium">{t(`review.${name}`)}</dt>
-                <dd className="font-display text-2xl font-bold tabular-nums">{count}</dd>
+              <div
+                key={name}
+                className={cn("shadow-card rounded-3xl px-4 py-4 sm:px-5", STAT_TILE[name])}
+              >
+                <dt className="text-muted text-xs font-semibold sm:text-sm">
+                  {t(`review.${name}`)}
+                </dt>
+                <dd className="font-display mt-1 text-3xl font-bold tabular-nums sm:text-4xl">
+                  {count}
+                </dd>
               </div>
             ))}
           </dl>
@@ -222,7 +229,7 @@ function HoursBars({ review, locale }: { review: WeekReviewDto; locale: string }
   return (
     <section
       aria-labelledby="review-hours"
-      className="bg-surface shadow-card flex flex-col gap-3 rounded-2xl px-5 py-4"
+      className="bg-surface shadow-card border-line flex flex-col gap-3 rounded-3xl border px-5 py-5"
     >
       <h2 id="review-hours" className="font-display text-lg font-bold">
         {t("review.hours")}
@@ -311,3 +318,10 @@ function Group<T extends ReviewTicketDto>({
     </section>
   );
 }
+
+/** The three counts each get a colour: finished green, moved amber, still open plain (DB-224). */
+const STAT_TILE = {
+  finished: "bg-success-soft",
+  moved: "bg-high-soft",
+  open: "bg-surface border border-line",
+} as const;

@@ -19,7 +19,7 @@ import { QuickAdd } from "@/features/tickets/components/QuickAdd";
 import { TicketPanelHost } from "@/features/tickets/components/TicketPanelHost";
 import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTickets";
 import { useOpenTicket } from "@/features/tickets/hooks/useOpenTicket";
-import { STATUS_DOT } from "@/features/tickets/ticket.format";
+import { PRIORITY_STYLE, STATUS_DOT } from "@/features/tickets/ticket.format";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { movedTimes, overdueReason } from "@/features/warnings/warnings.format";
 import {
@@ -85,20 +85,24 @@ export function TodayScreen({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <section className="flex min-w-0 flex-col gap-5" aria-labelledby="today-title">
-        <div>
-          <h1 id="today-title" className="font-display text-3xl font-bold tracking-tight">
-            {today ? greeting(now, timeZone, tr, userName) : tr("today.title")}
-          </h1>
-          <p className="text-muted mt-1 text-sm">
-            {loading
-              ? tr("today.gettingReady")
-              : planned === 0
-                ? tr("today.nothingPlanned")
-                : tr("today.progress", { planned, done })}
-          </p>
+        <div className="bg-glow border-line flex flex-col gap-5 rounded-3xl border p-5 sm:p-7">
+          <div>
+            <h1
+              id="today-title"
+              className="font-display text-3xl font-bold tracking-tight sm:text-4xl"
+            >
+              {today ? greeting(now, timeZone, tr, userName) : tr("today.title")}
+            </h1>
+            <p className="text-muted mt-1.5 text-sm sm:text-base">
+              {loading
+                ? tr("today.gettingReady")
+                : planned === 0
+                  ? tr("today.nothingPlanned")
+                  : tr("today.progress", { planned, done })}
+            </p>
+          </div>
+          {today?.week[0] && <DayLoadBar load={today.week[0]} />}
         </div>
-
-        {today?.week[0] && <DayLoadBar load={today.week[0]} />}
 
         <QuickAdd
           workspaceId={workspaceId}
@@ -124,9 +128,12 @@ export function TodayScreen({
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <p className="border-line text-muted rounded-2xl border border-dashed px-5 py-8 text-center text-sm">
-            {tr("today.clear")}
-          </p>
+          <div className="border-line text-muted flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-5 py-10 text-center text-sm">
+            <span className="bg-sage text-ink grid size-12 place-items-center rounded-2xl">
+              <Icon name="sun" size={22} />
+            </span>
+            <p className="max-w-sm">{tr("today.clear")}</p>
+          </div>
         ) : (
           <ol className="flex flex-col gap-2" aria-label={tr("today.plan")}>
             {rows.map((r) =>
@@ -275,10 +282,14 @@ function PlannedRow({
   return (
     <li
       className={cn(
-        "bg-surface shadow-card flex items-center gap-3 rounded-2xl border px-4 py-3",
-        live ? "border-accent" : "border-line",
+        "bg-surface shadow-card relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pr-4 pl-5",
+        live ? "border-accent ring-accent/40 ring-2" : "border-line",
       )}
     >
+      <span
+        aria-hidden
+        className={cn("absolute inset-y-0 left-0 w-1.5", PRIORITY_STYLE[t.priority].stripe)}
+      />
       <span className="text-muted w-16 shrink-0 text-sm tabular-nums">
         {time}
         <span className="text-faint block text-xs">
@@ -328,6 +339,13 @@ function PlannedRow({
   );
 }
 
+/** Each side panel's icon sits on its own colour (DB-224). */
+const PANEL_ICON = {
+  clock: "bg-sage text-ink",
+  flag: "bg-urgent-soft text-urgent",
+  calendar: "bg-accent text-accent-ink",
+} as const;
+
 function Panel({
   title,
   icon,
@@ -342,10 +360,15 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-surface shadow-card rounded-3xl p-5" aria-label={title}>
-      <div className="mb-3 flex items-center gap-2">
-        <h2 className="font-display flex items-center gap-2 text-lg font-bold">
-          <Icon name={icon} size={18} />
+    <section
+      className="bg-surface shadow-card border-line rounded-3xl border p-5"
+      aria-label={title}
+    >
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-3">
+        <h2 className="font-display flex items-center gap-2.5 text-lg font-bold whitespace-nowrap">
+          <span className={cn("grid size-8 place-items-center rounded-xl", PANEL_ICON[icon])}>
+            <Icon name={icon} size={16} />
+          </span>
           {title}
         </h2>
         {count !== undefined && count > 0 && (

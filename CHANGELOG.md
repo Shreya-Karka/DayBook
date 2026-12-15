@@ -15,6 +15,14 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ### Changed
 
+- A warmer, more colourful look (DB-222, DB-223, DB-224), taken from the logo:
+  a cream background, sage and lime highlights, and coral for urgent work.
+  Planned time on the calendar is green and urgent blocks are coral. Today
+  opens on a tinted header card, side panels get coloured icons, board
+  columns and cards show their colour, and the weekly review's counts sit on
+  coloured tiles. The landing and sign-in pages share the same soft colour.
+  Every text colour still meets WCAG AA in light and dark, checked by a new
+  unit test that reads the stylesheet.
 - New Daybook logo (DB-219): a green D holding a lime block of time, with a
   coral clock, on a soft sage square. It is the header mark, the browser tab
   icon and the home-screen icon, and Daybook can now be added to a phone's

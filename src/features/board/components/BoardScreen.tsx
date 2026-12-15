@@ -204,13 +204,14 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
               }}
               onDrop={(e) => onDrop(e, status)}
               className={cn(
-                "bg-surface-2/60 flex min-h-48 flex-col gap-2 rounded-2xl border-2 border-transparent p-3 transition",
+                "bg-surface-2/70 flex min-h-48 flex-col gap-2.5 rounded-3xl border-2 border-transparent p-3 transition",
                 overColumn === status && "border-accent bg-accent/10",
               )}
             >
-              <h2 className="text-muted flex items-center gap-2 px-1 text-sm font-semibold">
+              <h2 className="text-ink flex items-center gap-2 px-1 py-1 text-sm font-semibold">
+                <span aria-hidden className={cn("size-2.5 rounded-full", COLUMN_DOT[status])} />
                 {tr(`tickets.status.${status}`)}
-                <span className="bg-surface rounded-full px-2 py-0.5 text-xs">
+                <span className="bg-surface text-muted rounded-full px-2 py-0.5 text-xs">
                   {isLoading ? "…" : columns[status].length}
                 </span>
               </h2>
@@ -339,3 +340,10 @@ function Chip({
     </button>
   );
 }
+
+/** Each column's colour: to do is sage, doing is lime, done is green (DB-224). */
+const COLUMN_DOT: Record<TicketStatus, string> = {
+  TODO: "bg-sage ring-1 ring-faint/40",
+  IN_PROGRESS: "bg-accent",
+  DONE: "bg-success",
+};
