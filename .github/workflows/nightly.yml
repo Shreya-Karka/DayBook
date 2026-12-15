@@ -230,7 +230,9 @@ jobs:
           - env: Prod
             url: https://daybook-plan-everyday-tasks.vercel.app
             private: false
-            specs: e2e/public-pages.spec.ts
+            # The privacy and terms pages (DB-220, DB-231) arrive on Prod with
+            # v1.2.0. Drop this filter once v1.2.0 is live.
+            specs: e2e/public-pages.spec.ts --grep-invert "DB-220|DB-231"
     env:
       E2E_BASE_URL: ${{ matrix.url }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
