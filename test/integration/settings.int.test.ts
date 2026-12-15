@@ -28,7 +28,20 @@ describe("working hours and time zone (DB-28)", () => {
       lunchEndMin: null,
       timeZone: "UTC",
       timeZoneSetByUser: false,
+      locale: null,
     });
+  });
+
+  it("saves a language, and clears it to follow the browser again (DB-161)", async () => {
+    session.userId = (await makeUser("Lucia")).id;
+    expect((await patch({ locale: "en" })).status).toBe(200);
+    expect((await get()).locale).toBe("en");
+
+    expect((await patch({ locale: "xx" })).status).toBe(400);
+    expect((await get()).locale).toBe("en");
+
+    await patch({ locale: null });
+    expect((await get()).locale).toBeNull();
   });
 
   it("follows the browser's zone until the person picks one", async () => {
