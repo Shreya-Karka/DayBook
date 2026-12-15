@@ -15,6 +15,7 @@ import { PriorityDot } from "@/features/tickets/components/PriorityPill";
 import { QuickAdd } from "@/features/tickets/components/QuickAdd";
 import { TicketPanelHost } from "@/features/tickets/components/TicketPanelHost";
 import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTickets";
+import { useOpenTicket } from "@/features/tickets/hooks/useOpenTicket";
 import { STATUS_DOT } from "@/features/tickets/ticket.format";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { movedTimes, overdueReason } from "@/features/warnings/warnings.format";
@@ -50,7 +51,7 @@ export function TodayScreen({
   const data = useWorkspaceTickets(workspaceId);
   const { tickets, error, isLoading, add, update, onPlanned } = data;
   const toast = useToast();
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useOpenTicket(data);
   const [planning, setPlanning] = useState(false);
 
   const {

@@ -64,6 +64,35 @@ test.describe("demo journey", () => {
     ).toBeVisible();
   });
 
+  test("a ticket has its own link that opens its panel", async ({ page }) => {
+    await page.getByRole("link", { name: "Board" }).click();
+    const card = page.getByRole("button", { name: /: Open a ticket and add a note$/ });
+    const panel = page.getByRole("dialog", { name: /: Open a ticket and add a note$/ });
+
+    // Opening puts the ticket in the address and moves focus into the panel.
+    await card.click();
+    await expect(panel).toBeVisible();
+    await expect(page).toHaveURL(/\/board\?ticket=[A-Z]+-\d+$/);
+    await expect(panel).toBeFocused();
+
+    // Esc closes it, clears the address and gives focus back to the card.
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(page).toHaveURL(/\/board$/);
+    await expect(card).toBeFocused();
+
+    // The link opens the same panel when loaded fresh, as a shared link would.
+    await card.click();
+    const link = page.url();
+    await page.goto(link);
+    await expect(panel).toBeVisible();
+
+    // A link to a ticket that isn't there says so instead of failing quietly.
+    await page.goto(link.replace(/\?ticket=.*$/, "?ticket=ZZ-999999"));
+    await expect(page.getByText(/Couldn't open ZZ-999999/)).toBeVisible();
+    await expect(page).toHaveURL(/\/board$/);
+  });
+
   test("the Calendar tab shows the week and the day", async ({ page }) => {
     await page.getByRole("link", { name: "Calendar" }).click();
     await expect(page).toHaveURL(/\/app\/[^/]+\/calendar$/);

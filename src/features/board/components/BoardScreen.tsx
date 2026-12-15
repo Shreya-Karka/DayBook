@@ -10,6 +10,7 @@ import { settingsKey, type UserSettingsDto } from "@/features/settings/settings.
 import { NewTicketDialog } from "@/features/tickets/components/NewTicketDialog";
 import { TicketPanelHost } from "@/features/tickets/components/TicketPanelHost";
 import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTickets";
+import { useOpenTicket } from "@/features/tickets/hooks/useOpenTicket";
 import { useToast } from "@/components/ui/Toast";
 import {
   PRIORITY_LABEL,
@@ -45,7 +46,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
   const toast = useToast();
   const { data: settings } = useSWR<UserSettingsDto>(settingsKey, fetcher);
   const [view, setView] = useState<BoardView>(DEFAULT_VIEW);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useOpenTicket(data);
   const [creating, setCreating] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overColumn, setOverColumn] = useState<TicketStatus | null>(null);
