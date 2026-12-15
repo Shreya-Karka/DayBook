@@ -10,6 +10,8 @@ const settingsSelect = {
   timeZone: true,
   timeZoneSetByUser: true,
   locale: true,
+  clock: true,
+  weekStart: true,
 } as const;
 
 export function findSettings(userId: string) {
@@ -27,6 +29,8 @@ export function saveSettings(
     timeZone: string;
     timeZoneSetByUser: boolean;
     locale: string | null;
+    clock: string | null;
+    weekStart: number | null;
   }>,
 ) {
   return prisma.user.update({ where: { id: userId }, data, select: settingsSelect });

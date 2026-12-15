@@ -22,9 +22,9 @@ export function dayLoadWarning(
   const noon = zonedTime(load.day, 12 * 60, timeZone).toISOString();
   const day = formatDayWord(load.day, noon, timeZone, t, now, locale);
   if (load.workDay && load.overMinutes > 0)
-    return t("warnings.overWorkday", { day, duration: formatDuration(load.overMinutes) });
+    return t("warnings.overWorkday", { day, duration: formatDuration(load.overMinutes, locale) });
   if (!load.workDay && load.plannedMinutes > 0)
-    return t("warnings.dayOff", { day, duration: formatDuration(load.plannedMinutes) });
+    return t("warnings.dayOff", { day, duration: formatDuration(load.plannedMinutes, locale) });
   return null;
 }
 
@@ -33,9 +33,10 @@ export function overdueReason(
   ticket: Pick<TicketDto, "status" | "dueDate">,
   t: T,
   now: Date = new Date(),
+  locale?: string,
 ): string {
   return isPastDue(ticket, now) && ticket.dueDate
-    ? t("warnings.wasDue", { day: formatDay(fromDayKey(ticket.dueDate)) })
+    ? t("warnings.wasDue", { day: formatDay(fromDayKey(ticket.dueDate), locale) })
     : t("warnings.plannedPassed");
 }
 

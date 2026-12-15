@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/dates";
 import type { DayLoadDto } from "@/features/scheduling/scheduling.types";
@@ -20,7 +21,7 @@ export function WeekLoad({
   timeZone: string;
 }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const best = mostOpenDay(week);
   return (
     <ol className="grid grid-cols-7 gap-1" aria-label={t("today.load.weekLabel")}>
@@ -30,11 +31,13 @@ export function WeekLoad({
         const words =
           pct === null
             ? d.plannedMinutes > 0
-              ? t("today.load.dayOffPlanned", { duration: formatDuration(d.plannedMinutes) })
+              ? t("today.load.dayOffPlanned", {
+                  duration: formatDuration(d.plannedMinutes, locale),
+                })
               : t("today.load.dayOff")
             : t("today.load.ofPlanned", {
-                planned: formatDuration(d.plannedMinutes),
-                capacity: formatDuration(d.capacityMinutes),
+                planned: formatDuration(d.plannedMinutes, locale),
+                capacity: formatDuration(d.capacityMinutes, locale),
               });
         return (
           <li

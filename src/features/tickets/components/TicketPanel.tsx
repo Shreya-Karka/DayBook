@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useRef, useState } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -136,7 +137,7 @@ function PanelBody({
   onFollowUpCreated: (followUp: TicketDto) => void;
 }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const toast = useToast();
   const [title, setTitle] = useState(ticket.title);
   const [description, setDescription] = useState(ticket.description);

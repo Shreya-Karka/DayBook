@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -30,7 +31,7 @@ export function PlanDialog({
   onPlanned: (result: PlanResultDto, plan: PlanItemsInput) => void;
 }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const [preview, setPreview] = useState<PlanPreviewDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -119,6 +120,7 @@ export function PlanDialog({
                             {formatTimeRange(p, preview.timeZone, t, locale)} ·{" "}
                             {formatDuration(
                               (new Date(p.end).getTime() - new Date(p.start).getTime()) / 60_000,
+                              locale,
                             )}
                             {p.afterDue && (
                               <span className="text-urgent">{t("scheduling.plan.afterDue")}</span>

@@ -13,10 +13,11 @@ import { ticketApi } from "../ticket.api";
 import { dueLabel, PRIORITY_STYLE, relativeDay } from "../ticket.format";
 import type { TicketDto } from "../ticket.types";
 import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
 /** "Due today", "Due tomorrow" or "Due Tue, Dec 15" for a chip. */
-function dueChip(dueDate: string, t: T): string {
-  return dueLabel({ dueDate, status: "TODO" }, t)?.text ?? "";
+function dueChip(dueDate: string, t: T, locale: string): string {
+  return dueLabel({ dueDate, status: "TODO" }, t, undefined, locale)?.text ?? "";
 }
 
 /**
@@ -36,6 +37,7 @@ export function QuickAdd({
   onError: (message: string) => void;
 }) {
   const t = useTranslations();
+  const { locale } = useFormats();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -84,12 +86,15 @@ export function QuickAdd({
   if (draft?.scheduledStart) {
     const start = new Date(draft.scheduledStart);
     chips.push({
-      label: t("tickets.history.when", { day: relativeDay(start, t), time: formatTime(start) }),
+      label: t("tickets.history.when", {
+        day: relativeDay(start, t, undefined, locale),
+        time: formatTime(start, locale),
+      }),
     });
   } else if (draft?.dueDate) {
-    chips.push({ label: dueChip(draft.dueDate, t) });
+    chips.push({ label: dueChip(draft.dueDate, t, locale) });
   }
-  if (draft?.durationMinutes) chips.push({ label: formatDuration(draft.durationMinutes) });
+  if (draft?.durationMinutes) chips.push({ label: formatDuration(draft.durationMinutes, locale) });
 
   return (
     <div className="border-line bg-surface shadow-card focus-within:border-accent focus-within:ring-accent rounded-2xl border transition-colors focus-within:ring-2">

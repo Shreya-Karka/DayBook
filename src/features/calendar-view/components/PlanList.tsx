@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/dates";
 import { DueChip } from "@/features/tickets/components/DueChip";
@@ -25,6 +26,7 @@ export function PlanList({
   onDragEnd: () => void;
 }) {
   const tr = useTranslations();
+  const { locale } = useFormats();
   return (
     <section
       aria-labelledby="plan-list-title"
@@ -69,7 +71,9 @@ export function PlanList({
                 </span>
                 <span className="flex flex-wrap items-center gap-1.5 pl-4.5">
                   <span className="text-faint font-mono text-xs">{t.key}</span>
-                  <span className="text-muted text-xs">{formatDuration(t.durationMinutes)}</span>
+                  <span className="text-muted text-xs">
+                    {formatDuration(t.durationMinutes, locale)}
+                  </span>
                   <DueChip ticket={t} />
                 </span>
               </button>

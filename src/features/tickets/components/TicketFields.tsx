@@ -49,6 +49,7 @@ export function Field({
 export { inputClass } from "@/components/ui/input";
 import { inputClass } from "@/components/ui/input";
 import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
 export function StatusPicker({
   value,
@@ -126,6 +127,7 @@ export function EstimateSelect({
   value: number;
   onChange: (v: number) => void;
 }) {
+  const { locale } = useFormats();
   const options: number[] = ESTIMATE_OPTIONS.includes(value as (typeof ESTIMATE_OPTIONS)[number])
     ? [...ESTIMATE_OPTIONS]
     : [...ESTIMATE_OPTIONS, value].sort((a, b) => a - b);
@@ -138,7 +140,7 @@ export function EstimateSelect({
     >
       {options.map((m) => (
         <option key={m} value={m}>
-          {estimateLabel(m)}
+          {estimateLabel(m, locale)}
         </option>
       ))}
     </select>

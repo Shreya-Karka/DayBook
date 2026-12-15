@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { MINUTE } from "@/lib/dates";
@@ -83,7 +84,7 @@ export function CalendarGrid({
   onPickDay: (day: string) => void;
 }) {
   const tr = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const [hover, setHover] = useState<{ day: string; minute: number } | null>(null);
   const [resize, setResize] = useState<{ id: string; duration: number } | null>(null);
   const resizing = useRef<{ ticket: TicketDto; startMin: number; column: HTMLElement } | null>(

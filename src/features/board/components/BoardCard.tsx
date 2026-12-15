@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { useLongPress } from "@/lib/use-long-press";
@@ -46,7 +47,7 @@ export function BoardCard({
   onDragEnd: () => void;
 }) {
   const tr = useTranslations();
-  const locale = useLocale();
+  const { locale } = useFormats();
   const t = ticket;
   const done = t.status === "DONE";
   const left = neighbourStatus(t.status, -1);
@@ -89,7 +90,7 @@ export function BoardCard({
             <span className="bg-surface-2 text-muted inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap">
               <Icon name="clock" size={12} />
               {plannedLabel(t.scheduledStart, timeZone, tr, undefined, locale)}
-              <span className="text-faint">· {formatDuration(t.durationMinutes)}</span>
+              <span className="text-faint">· {formatDuration(t.durationMinutes, locale)}</span>
             </span>
           )}
           {isMovedOften(t) && (

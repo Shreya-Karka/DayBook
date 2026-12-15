@@ -9,6 +9,7 @@ import { movedTimes } from "@/features/warnings/warnings.format";
 import { DueChip } from "./DueChip";
 import { PriorityDot } from "./PriorityPill";
 import { useTranslations } from "next-intl";
+import { useFormats } from "@/features/settings/hooks/useFormats";
 
 const WARNING_CHIP =
   "bg-urgent-soft text-urgent h-6 shrink-0 items-center rounded-full px-2 text-xs font-medium whitespace-nowrap";
@@ -38,6 +39,7 @@ export function TicketRow({
   const done = ticket.status === "DONE";
   const now = new Date();
   const t = useTranslations();
+  const { locale } = useFormats();
   const nextName = t(`tickets.status.${next}`);
   return (
     <li
@@ -122,7 +124,7 @@ export function TicketRow({
           <DueChip ticket={ticket} />
         </span>
         <span className="text-muted hidden w-14 shrink-0 text-right text-xs md:inline">
-          {estimateLabel(ticket.durationMinutes)}
+          {estimateLabel(ticket.durationMinutes, locale)}
         </span>
       </button>
     </li>
