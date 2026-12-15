@@ -4,14 +4,25 @@ import { useTranslations } from "next-intl";
 import { useFormats } from "@/features/settings/hooks/useFormats";
 import { useEffect, useMemo } from "react";
 import useSWR from "swr";
-import { CALENDAR_REFRESH_MS } from "@/features/calendar/calendar.types";
+import { CALENDAR_REFRESH_MS, type BusyResponseDto } from "@/features/calendar/calendar.types";
 import { Icon } from "@/components/ui/Icon";
 import { fetcher } from "@/lib/http-client";
 import { dayLoadsKey, type DayLoadsDto } from "@/features/scheduling/scheduling.types";
 import { PriorityDot } from "@/features/tickets/components/PriorityPill";
 import type { TicketDto } from "@/features/tickets/ticket.types";
 import { attentionList } from "../warnings";
-import { dayLoadWarning, overdueReason } from "../warnings.format";
+import { clashNote, dayLoadWarning, overdueReason } from "../warnings.format";
+import { DAY_MS, fromDayKey, startOfDay, toDayKey } from "@/lib/dates";
+
+/** How far ahead to look for meetings that clash with planned work (DB-40). */
+const CLASH_DAYS = 14;
+
+/** GET /api/calendar/busy from the start of today for two weeks. Same key all day. */
+export function clashBusyKey(today: string) {
+  const from = startOfDay(fromDayKey(today));
+  const to = new Date(from.getTime() + CLASH_DAYS * DAY_MS);
+  return `/api/calendar/busy?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
+}
 
 /** Tickets shown per group before "and N more". */
 const SHOW = 4;
@@ -32,7 +43,12 @@ export function AttentionPanel({
   const t = useTranslations();
   const { locale } = useFormats();
   const now = new Date();
-  const { overdue, needsTime } = attentionList(tickets, now);
+  // Meetings for the next two weeks, so planned work that now clashes with a
+  // new meeting gets a warning (DB-40). Read again every few minutes.
+  const { data: busy } = useSWR<BusyResponseDto>(clashBusyKey(toDayKey(now)), fetcher, {
+    refreshInterval: CALENDAR_REFRESH_MS,
+  });
+  const { overdue, needsTime, clashes } = attentionList(tickets, now, busy?.busy ?? []);
 
   // How full each day is comes from the server (it knows all workspaces and
   // the calendar). Ask again whenever a ticket changes.
@@ -48,7 +64,13 @@ export function AttentionPanel({
     .map((d) => dayLoadWarning(d, loads!.timeZone, t, now, locale))
     .filter((line): line is string => line !== null);
 
-  if (overdue.length === 0 && needsTime.length === 0 && dayLines.length === 0) return null;
+  if (
+    overdue.length === 0 &&
+    needsTime.length === 0 &&
+    clashes.length === 0 &&
+    dayLines.length === 0
+  )
+    return null;
 
   return (
     <section
@@ -81,6 +103,18 @@ export function AttentionPanel({
         <More
           text={t("warnings.moreUrgent", { count: needsTime.length - SHOW })}
           show={needsTime.length > SHOW}
+        />
+        {clashes.slice(0, SHOW).map(({ ticket, meeting }) => (
+          <TicketLine
+            key={ticket.id}
+            ticket={ticket}
+            note={clashNote(meeting, t, locale)}
+            onOpen={onOpen}
+          />
+        ))}
+        <More
+          text={t("warnings.moreClashes", { count: clashes.length - SHOW })}
+          show={clashes.length > SHOW}
         />
         {dayLines.map((line) => (
           <li key={line} className="text-ink flex items-center gap-2 px-2 py-1.5 text-sm">

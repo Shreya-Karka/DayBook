@@ -297,7 +297,9 @@
     "title": "Necesita atención",
     "urgentNoTime": "Urgente, necesita una hora",
     "moreOverdue": "y {count} vencidos más",
-    "moreUrgent": "y {count} urgentes más sin hora"
+    "moreUrgent": "y {count} urgentes más sin hora",
+    "clash": "Choca con una reunión el {day}, {time}",
+    "moreClashes": "y {count} más que chocan con reuniones"
   },
   "scheduling": {
     "load": {

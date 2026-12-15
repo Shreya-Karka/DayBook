@@ -43,6 +43,7 @@ Planned as **v1.0.0** at the end of Sprint 4 (DB-43).
 - Dates, times and lengths of time follow your region: day first in the UK, month first in the US (DB-162). Settings adds a 12 or 24-hour clock and the first day of the week, Monday or Sunday, and the Calendar week follows it.
 - Daybook in Spanish: every screen, message and the sign-in email (DB-163). A language menu on the sign-in and landing pages lets anyone switch before signing in; a test checks every translation fills in the same values as English.
 - Connect Google Calendar in Settings: one button asks Google for read-only free/busy access (never meeting titles or guests); the section shows Connected, Not connected or Connect again; Disconnect revokes the access at Google and forgets the tokens, even if Google doesn't answer; busy times on Today, the calendar and the warnings refresh every 5 minutes; new `GET /api/calendar/status` and `DELETE /api/calendar/connection` (DB-39).
+- Meeting clash warning: the Needs attention panel on Tickets lists planned work that now overlaps a Google Calendar meeting in the next two weeks, with when the meeting starts; done work and times already over don't warn; busy times refresh every 5 minutes (DB-40).
 
 ### Changed
 
