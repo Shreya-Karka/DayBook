@@ -5,7 +5,8 @@
       "workspace": "Workspace not found.",
       "ticket": "Ticket not found.",
       "note": "Note not found.",
-      "user": "User not found."
+      "user": "User not found.",
+      "checklistItem": "Checklist item not found."
     },
     "badJson": "The request body must be valid JSON.",
     "invalidFields": "Some fields are not valid.",
@@ -21,7 +22,9 @@
       "lunchOutsideDay": "The lunch break has to fall inside the workday."
     },
     "didntSave": "That didn't save. Please try again.",
-    "missingTicket": "Couldn't open {key}. It may have been deleted, finished more than two weeks ago, or be in another workspace."
+    "missingTicket": "Couldn't open {key}. It may have been deleted, finished more than two weeks ago, or be in another workspace.",
+    "checklistFull": "A checklist can have up to {max} items.",
+    "checklistChanged": "The checklist changed meanwhile. Refresh and try again."
   },
   "meta": {
     "description": "Your tickets and your time in one place: a board for what matters, a calendar for when it happens.",
@@ -32,7 +35,8 @@
       "board": "Board",
       "settings": "Settings",
       "signIn": "Sign in",
-      "checkEmail": "Check your email"
+      "checkEmail": "Check your email",
+      "review": "Weekly review"
     }
   },
   "common": {
@@ -178,7 +182,10 @@
       "DURATION_CHANGED": "Changed the estimate from {from} to {to}",
       "DUE_REMOVED": "Removed the due date (was {from})",
       "DUE_SET": "Set the due date to {to}",
-      "DUE_CHANGED": "Changed the due date from {from} to {to}"
+      "DUE_CHANGED": "Changed the due date from {from} to {to}",
+      "REPEAT_SET": "Set it to repeat: {to}",
+      "REPEAT_CHANGED": "Changed how it repeats: {to}",
+      "REPEAT_STOPPED": "Stopped it repeating"
     },
     "ago": {
       "now": "just now",
@@ -215,7 +222,9 @@
       "details": "Details",
       "linked": "Linked work",
       "notes": "Notes",
-      "history": "History"
+      "history": "History",
+      "repeat": "Repeats",
+      "checklist": "Checklist"
     },
     "list": {
       "title": "Tickets",
@@ -279,6 +288,19 @@
       "adding": "Adding…",
       "add": "Add follow-up",
       "added": "Added follow-up {key}"
+    },
+    "repeat": {
+      "none": "Doesn't repeat",
+      "chip": "Repeats",
+      "DAILY": "Every day",
+      "WEEKDAYS": "Every weekday",
+      "WEEKLY": "Every {days}",
+      "MONTHLY": "Every month on day {day}",
+      "monthEndNote": "In shorter months it comes on the last day.",
+      "nextNote": "When you mark it Done, the next one is added for you.",
+      "stop": "Stop repeating",
+      "stopped": "It won't repeat any more.",
+      "nextAdded": "Done. The next one is on your list."
     }
   },
   "dates": {
@@ -429,7 +451,8 @@
     "calendar": "Calendar",
     "settings": "Settings",
     "screens": "Screens",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "review": "Review"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -580,6 +603,54 @@
       "clock24": "24-hour ({example})",
       "weekStart": "Week starts on",
       "weekStartRegion": "Same as my region ({day})"
+    }
+  },
+  "checklist": {
+    "add": "Add",
+    "addLabel": "Add a checklist item",
+    "placeholder": "Add a step…",
+    "progressLabel": "Checklist progress",
+    "progress": "{done} of {total} checklist items done",
+    "editLabel": "Item text",
+    "rename": "Rename \"{text}\"",
+    "moveUp": "Move \"{text}\" up",
+    "moveDown": "Move \"{text}\" down",
+    "toFollowUp": "Turn \"{text}\" into a follow-up ticket",
+    "remove": "Remove \"{text}\"",
+    "removed": "Item removed.",
+    "followUpMade": "Made {key} from the item.",
+    "full": "This checklist has {max} items, the most it can hold.",
+    "openOnDone": "{count, plural, one {# checklist item is} other {# checklist items are}} still open."
+  },
+  "review": {
+    "title": "Weekly review",
+    "thisWeek": "This week, {week}",
+    "previous": "Previous week",
+    "next": "Next week",
+    "backToThisWeek": "This week",
+    "copy": "Copy summary",
+    "copied": "Summary copied. Paste it into your standup or status update.",
+    "copyFailed": "Couldn't copy. Your browser blocked the clipboard.",
+    "planOpen": "Plan open work",
+    "finished": "Finished",
+    "moved": "Moved",
+    "open": "Still open",
+    "overdue": "Overdue",
+    "missed": "Missed its time",
+    "noneFinished": "Nothing finished yet.",
+    "noneMoved": "Nothing moved. Nice and steady.",
+    "noneOpen": "Nothing left open.",
+    "empty": "A quiet week. Nothing was finished, moved or left open.",
+    "emptyThisWeek": "Nothing yet this week. Finished, moved and open work will show up here as the week goes on.",
+    "hours": "Hours",
+    "plannedHours": "Planned work",
+    "meetingHours": "Meetings",
+    "noCalendar": "Connect Google Calendar in Settings to see meeting hours.",
+    "failed": "Couldn't load this week. Try again in a moment.",
+    "loading": "Loading the week",
+    "summary": {
+      "heading": "Week of {week}",
+      "hours": "Planned work: {planned}. Meetings: {meetings}."
     }
   }
 }

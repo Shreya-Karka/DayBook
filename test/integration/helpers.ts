@@ -33,8 +33,8 @@ export async function cleanUp() {
   await prisma.user.deleteMany({ where: { id: { in: ids } } });
 }
 
-export function jsonRequest(method: string, body?: unknown) {
-  return new Request("http://test.local/api", {
+export function jsonRequest(method: string, body?: unknown, query = "") {
+  return new Request(`http://test.local/api${query}`, {
     method,
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),

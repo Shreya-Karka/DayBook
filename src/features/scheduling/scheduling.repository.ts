@@ -25,9 +25,21 @@ export function findPlannedWork(userId: string, from: Date, to: Date, exceptTick
 }
 
 /** Open work in a workspace that has no time yet: what "Plan it for me" places. */
-export function findUnplannedTickets(workspaceId: string, take: number) {
+/**
+ * Open work with no time. With `missedBefore`, also open work planned before
+ * that moment (an earlier day it wasn't done on), for the weekly review's
+ * "plan the open work" (DB-201).
+ */
+export function findUnplannedTickets(workspaceId: string, take: number, missedBefore?: Date) {
   return prisma.ticket.findMany({
-    where: { workspaceId, deletedAt: null, status: { not: "DONE" }, scheduledStart: null },
+    where: {
+      workspaceId,
+      deletedAt: null,
+      status: { not: "DONE" },
+      OR: missedBefore
+        ? [{ scheduledStart: null }, { scheduledStart: { lt: missedBefore } }]
+        : [{ scheduledStart: null }],
+    },
     select: {
       id: true,
       number: true,
@@ -36,6 +48,7 @@ export function findUnplannedTickets(workspaceId: string, take: number) {
       dueDate: true,
       durationMinutes: true,
       createdAt: true,
+      scheduledStart: true,
       workspace: { select: { key: true } },
     },
     orderBy: { createdAt: "asc" },

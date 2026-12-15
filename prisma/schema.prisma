@@ -160,22 +160,47 @@ model Ticket {
   // A follow-up ticket points at the ticket it came from.
   parentId String?
 
+  // Repeating tickets (DB-199): the rule as text, like DAILY or WEEKLY:1,3.
+  repeat     String?
+  // The ticket this one was copied from when that one was marked Done.
+  // Unique, so one ticket can only ever make one next copy.
+  repeatOfId String? @unique
+
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  parent    Ticket?       @relation("FollowUps", fields: [parentId], references: [id], onDelete: SetNull)
-  followUps Ticket[]      @relation("FollowUps")
-  createdBy User          @relation("TicketCreator", fields: [createdById], references: [id])
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent    Ticket?         @relation("FollowUps", fields: [parentId], references: [id], onDelete: SetNull)
+  followUps Ticket[]        @relation("FollowUps")
+  repeatOf  Ticket?         @relation("RepeatSeries", fields: [repeatOfId], references: [id], onDelete: SetNull)
+  nextCopy  Ticket?         @relation("RepeatSeries")
+  createdBy User            @relation("TicketCreator", fields: [createdById], references: [id])
   notes     Note[]
   events    TicketEvent[]
+  checklist ChecklistItem[]
 
   @@unique([workspaceId, number])
   @@index([workspaceId, status])
   @@index([workspaceId, scheduledStart])
   @@index([parentId])
   @@index([workspaceId, dueDate])
+}
+
+// Checklist inside a ticket (DB-200): small steps, ticked off one by one.
+model ChecklistItem {
+  id        String   @id @default(cuid())
+  ticketId  String
+  text      String
+  done      Boolean  @default(false)
+  // Order in the list, from 0. Reordering rewrites these.
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, position])
 }
 
 // Notes accumulate on a ticket, newest first in the UI.
@@ -204,6 +229,7 @@ enum TicketEventType {
   UNSCHEDULED
   DURATION_CHANGED
   DUE_DATE_CHANGED
+  REPEAT_CHANGED
 }
 
 // Append-only history: who changed what and when. This is how the app can

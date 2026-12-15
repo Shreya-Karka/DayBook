@@ -7,7 +7,36 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
-Nothing yet.
+## [1.1.0] - 2026-12-15
+
+The second release (DB-202), at the end of Sprint 6. It adds three things
+that make Daybook easier to use every week: repeating tickets, checklists
+inside a ticket, and a weekly review.
+
+Still to come: real Google and email sign-in on production needs the owner's
+Google and Resend keys (DB-22), and separate QA and Staging databases need two
+Neon branches (DB-184).
+
+### Added
+
+- Weekly review (DB-201): a new Review tab looks back on one week at a time,
+  in your time zone and with your first day of the week. It lists what you
+  finished, what moved to a later day and how often, and what is still open
+  or overdue, with planned hours next to meeting hours. "Plan open work"
+  runs Plan it for me on the open work, including work missed on an earlier
+  day (Undo puts that back at its old time), and "Copy summary" copies a
+  plain-text summary for a standup or status update.
+- Checklists inside a ticket (DB-200): break a ticket into up to 50 small
+  steps. Tick them, rename them, move them up or down with buttons (works
+  from the keyboard and on a phone), delete one with Undo, or turn one into
+  a follow-up ticket with the same urgency. Rows and board cards show "2/5",
+  and marking a ticket Done with steps left says how many are still open.
+- Repeating tickets (DB-199): a ticket can repeat every day, every weekday,
+  every week on its day, or every month on its date. Marking it Done adds the
+  next one, at the same time of day in your time zone. Quick add understands
+  "every day", "every weekday", "every Friday", "weekly" and "monthly". A
+  repeat mark shows on rows, cards and the ticket panel, and the history
+  records when a repeat is set, changed or stopped.
 
 ## [1.0.0] - 2026-12-15
 
@@ -65,5 +94,6 @@ Neon branches (DB-184).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
 
-[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Shreya-Karka/DayBook/releases/tag/v1.0.0
