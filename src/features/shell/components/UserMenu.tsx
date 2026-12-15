@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { clearDeviceData } from "@/features/pwa/clear-caches";
 import { signOutAction } from "@/server/auth/actions";
 import { SHOW_SHORTCUTS_EVENT } from "@/features/shortcuts/shortcut-events";
 import { initialOf, type ShellUser } from "../shell.types";
@@ -66,7 +67,12 @@ export function UserMenu({ user }: { user: ShellUser }) {
               <Icon name="keyboard" size={18} className="text-muted" /> {t("shortcuts")}
               <span className="text-faint ml-auto text-xs">?</span>
             </button>
-            <form action={signOutAction} className="border-line border-t pt-1">
+            <form
+              action={signOutAction}
+              // On a shared phone, leave nothing of this person behind (DB-227).
+              onSubmit={() => void clearDeviceData()}
+              className="border-line border-t pt-1"
+            >
               <button
                 type="submit"
                 role="menuitem"

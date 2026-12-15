@@ -166,6 +166,11 @@ model Ticket {
   // Unique, so one ticket can only ever make one next copy.
   repeatOfId String? @unique
 
+  // The ticket's key in the tool it was imported from, like PROJ-12 from a
+  // Jira CSV (DB-228). Unique per workspace, so importing the same file
+  // twice never makes the same ticket twice.
+  externalKey String?
+
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -181,6 +186,7 @@ model Ticket {
   checklist ChecklistItem[]
 
   @@unique([workspaceId, number])
+  @@unique([workspaceId, externalKey])
   @@index([workspaceId, status])
   @@index([workspaceId, scheduledStart])
   @@index([parentId])
