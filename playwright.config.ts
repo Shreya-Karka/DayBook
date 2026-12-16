@@ -32,6 +32,10 @@ export default defineConfig({
     : [["list"], ["html", { open: "on-failure" }]],
   use: {
     baseURL: remoteUrl ?? `http://localhost:${PORT}`,
+    // Browsers run on Chicago time, like the demo person. Otherwise the app
+    // follows the runner's UTC clock, and from 6 PM to midnight in Chicago
+    // "today" is a different day for the app and for the tests (DB-265).
+    timezoneId: "America/Chicago",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     extraHTTPHeaders: bypass
