@@ -230,9 +230,10 @@ jobs:
           - env: Prod
             url: https://daybook-plan-everyday-tasks.vercel.app
             private: false
-            # The privacy and terms pages (DB-220, DB-231) arrive on Prod with
-            # v1.2.0. Drop this filter once v1.2.0 is live.
-            specs: e2e/public-pages.spec.ts --grep-invert "DB-220|DB-231"
+            # The privacy and terms pages (DB-220, DB-231) and the landing
+            # page's real date (DB-232) arrive on Prod with v1.2.0. Until then
+            # Prod shows a fixed "Tue 15". Drop this filter once v1.2.0 is live.
+            specs: e2e/public-pages.spec.ts --grep-invert "DB-220|DB-231|DB-232"
     env:
       E2E_BASE_URL: ${{ matrix.url }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
