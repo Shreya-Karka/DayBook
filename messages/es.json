@@ -24,7 +24,15 @@
     "didntSave": "No se guardó. Vuelve a intentarlo.",
     "missingTicket": "No se pudo abrir {key}. Puede que se haya eliminado, que se terminara hace más de dos semanas o que esté en otro espacio de trabajo.",
     "checklistFull": "Una lista puede tener hasta {max} elementos.",
-    "checklistChanged": "La lista cambió mientras tanto. Actualiza e inténtalo de nuevo."
+    "checklistChanged": "La lista cambió mientras tanto. Actualiza e inténtalo de nuevo.",
+    "import": {
+      "tooBig": "Ese archivo pesa más de 2 MB. Exporta menos incidencias e inténtalo de nuevo.",
+      "empty": "Ese archivo no tiene incidencias.",
+      "notJira": "No parece una exportación de Jira. Necesita las columnas Summary e Issue key.",
+      "tooManyRows": "Ese archivo tiene más de 500 incidencias. Exporta menos e inténtalo de nuevo.",
+      "badQuotes": "No se pudo leer ese archivo: unas comillas nunca se cierran. Vuelve a exportarlo desde Jira.",
+      "changed": "Algunos de estos tickets se importaron mientras tanto, así que no se guardó nada. Inténtalo de nuevo."
+    }
   },
   "meta": {
     "description": "Tus tickets y tu tiempo en un solo lugar: un tablero para lo importante y un calendario para cuándo ocurre.",
@@ -36,7 +44,8 @@
       "settings": "Ajustes",
       "signIn": "Iniciar sesión",
       "checkEmail": "Revisa tu correo",
-      "review": "Resumen semanal"
+      "review": "Resumen semanal",
+      "insights": "Estadísticas"
     }
   },
   "common": {
@@ -84,7 +93,8 @@
     "footer": "© {year} Daybook",
     "preview": {
       "label": "Ejemplo de un día planificado en Daybook",
-      "day": "Hoy · mar 15",
+      "day": "Hoy · {date}",
+      "today": "Hoy",
       "load": "5h 30m de 8h",
       "standup": "Reunión diaria",
       "meeting": "Reunión",
@@ -107,7 +117,7 @@
       "demo": "El inicio de sesión con Google y correo aún no está configurado aquí. Puedes probar la demo.",
       "none": "El inicio de sesión aún no está configurado en este servidor."
     },
-    "terms": "Al continuar aceptas los Términos y la Política de privacidad de Daybook.",
+    "terms": "Al continuar aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy> de Daybook.",
     "errors": {
       "OAuthAccountNotLinked": "Este correo ya inicia sesión de otra forma. Usa el mismo método que antes.",
       "AccessDenied": "El inicio de sesión se canceló o no se permitió. Vuelve a intentarlo.",
@@ -654,6 +664,160 @@
     "summary": {
       "heading": "Semana del {week}",
       "hours": "Trabajo planificado: {planned}. Reuniones: {meetings}."
+    },
+    "views": {
+      "label": "Vistas del resumen",
+      "week": "Semana",
+      "insights": "Estadísticas"
     }
+  },
+  "legal": {
+    "updated": "Última actualización: {date}",
+    "back": "Volver a Daybook",
+    "contactFallback": "el correo de soporte que muestra Google al iniciar sesión en Daybook",
+    "contact": "¿Preguntas? Escribe a {contact}.",
+    "privacyLink": "Privacidad",
+    "termsLink": "Términos",
+    "privacy": {
+      "title": "Política de privacidad",
+      "description": "Qué guarda Daybook, para qué y cómo borrarlo.",
+      "intro": "Esta página explica qué guarda Daybook sobre ti y por qué. Guardamos lo mínimo posible.",
+      "policyLink": "Leer la política de Google",
+      "sections": {
+        "collect": {
+          "title": "Qué guarda Daybook",
+          "text": "Tu nombre, tu correo y tu foto de perfil de Google, o solo tu correo si entras con un enlace por correo. Además, el trabajo que añades: espacios, tickets, notas, listas, horas planificadas y ajustes como tu zona horaria e idioma."
+        },
+        "calendar": {
+          "title": "Google Calendar",
+          "text": "Si conectas Google Calendar, Daybook solo pide permiso para ver cuándo estás ocupado. Usa esas horas para sugerir tiempo libre para tu trabajo. Daybook no puede ver títulos, descripciones, lugares ni invitados de los eventos, nunca crea ni cambia eventos y no guarda tus horas ocupadas. Puedes desconectarlo en Daybook cuando quieras, y eso también quita el acceso de Daybook en Google."
+        },
+        "google": {
+          "title": "Datos de usuario de Google",
+          "text": "El uso y la transferencia que hace Daybook de la información recibida de las API de Google cumple la Política de datos de usuario de los servicios de API de Google, incluidos los requisitos de uso limitado."
+        },
+        "use": {
+          "title": "Cómo se usan tus datos",
+          "text": "Solo para que Daybook funcione para ti: iniciar sesión, mostrar tu plan y sugerir horas. No hay anuncios ni herramientas de seguimiento o analítica."
+        },
+        "share": {
+          "title": "Quién puede verlos",
+          "text": "Daybook no vende tus datos ni los comparte con nadie para su propio uso. Algunos servicios hacen funcionar Daybook: Vercel aloja la app, Neon guarda la base de datos y Resend envía los correos de acceso. Si compartes un espacio, sus miembros pueden ver los tickets de ese espacio."
+        },
+        "delete": {
+          "title": "Borrar tus datos",
+          "text": "Tus datos se guardan mientras tengas una cuenta. Para borrar tu cuenta y todo lo que contiene, escribe a {contact}. La borraremos y te lo confirmaremos por correo."
+        },
+        "security": {
+          "title": "Seguridad",
+          "text": "Todo viaja por HTTPS. Los tokens de acceso de Google se quedan en el servidor de Daybook y nunca se envían a tu navegador."
+        },
+        "changes": {
+          "title": "Cambios",
+          "text": "Si esta política cambia, actualizaremos esta página y la fecha de arriba."
+        }
+      }
+    },
+    "terms": {
+      "title": "Términos del servicio",
+      "description": "Las reglas sencillas para usar Daybook.",
+      "intro": "Al usar Daybook aceptas estos términos. Son cortos a propósito.",
+      "sections": {
+        "use": {
+          "title": "Usar Daybook",
+          "text": "Daybook es un planificador para tu propio trabajo. Es gratis mientras esté en beta. Úsalo dentro de la ley y no intentes romperlo, sobrecargarlo ni entrar en cuentas de otras personas."
+        },
+        "content": {
+          "title": "Tu contenido",
+          "text": "Lo que añades a Daybook sigue siendo tuyo. Permites que Daybook lo guarde y te lo muestre, a ti y a los miembros de los espacios que compartas, para que la app funcione."
+        },
+        "account": {
+          "title": "Tu cuenta",
+          "text": "Mantén segura tu forma de entrar. Puedes dejar de usar Daybook cuando quieras y pedirnos que borremos tu cuenta, como explica la política de privacidad."
+        },
+        "service": {
+          "title": "El servicio",
+          "text": "Daybook se ofrece tal cual, sin garantías. Puede cambiar, pausarse o terminar, y no podemos prometer que siempre esté disponible o sin errores. Guarda tu propia copia de lo importante."
+        },
+        "liability": {
+          "title": "Responsabilidad",
+          "text": "En la medida que lo permita la ley, Daybook no es responsable de pérdidas indirectas, como plazos perdidos o trabajo perdido, por usarlo."
+        },
+        "changes": {
+          "title": "Cambios",
+          "text": "Si estos términos cambian, actualizaremos esta página y la fecha de arriba. Seguir usando Daybook después de un cambio significa que aceptas los nuevos términos."
+        }
+      }
+    }
+  },
+  "insights": {
+    "title": "Estadísticas",
+    "intro": "En qué se fue tu tiempo planificado, junto a la semana anterior.",
+    "planned": "Planificado",
+    "done": "Hecho",
+    "movedOften": "Movido 2 veces o más",
+    "doneOf": "{percent}% de lo planificado",
+    "upOnLastWeek": "Un {percent}% más que la semana pasada",
+    "downOnLastWeek": "Un {percent}% menos que la semana pasada",
+    "sameAsLastWeek": "Igual que la semana pasada",
+    "noLastWeek": "Nada que comparar con la semana pasada",
+    "plannedVsDone": "Planificado y hecho",
+    "thisWeek": "Esta semana",
+    "lastWeek": "Semana pasada",
+    "weekOf": "Semana del {week}",
+    "doneOfPlanned": "{done} hecho de {planned}",
+    "byPriority": "En qué se fue el tiempo planificado",
+    "byPriorityNote": "Dividido por urgencia.",
+    "nothingPlanned": "No se planificó nada esta semana.",
+    "mostMoved": "Lo más movido",
+    "mostMovedHint": "El trabajo que se sigue moviendo puede ser demasiado grande o ya no hacer falta. Piensa en dividirlo o descartarlo.",
+    "noneMoved": "Nada se movió dos veces. Tus planes se cumplen.",
+    "failed": "No se pudieron cargar las estadísticas. Inténtalo de nuevo en un momento.",
+    "loading": "Cargando estadísticas"
+  },
+  "pwa": {
+    "offline": "Estás sin conexión. Los cambios no se guardarán hasta que vuelvas a estar en línea.",
+    "hintLabel": "Instalar Daybook",
+    "hintTitle": "Añade Daybook a tu pantalla de inicio",
+    "hintAndroid": "Abre tu plan del día con un toque, como cualquier otra app.",
+    "hintIos": "Toca Compartir en Safari y luego Añadir a pantalla de inicio para abrir tu plan del día con un toque.",
+    "install": "Instalar",
+    "dismiss": "Cerrar el consejo de instalación"
+  },
+  "import": {
+    "title": "Importar desde Jira",
+    "hint": "Trae tus tickets desde una exportación CSV de Jira, hasta 500 incidencias y 2 MB. Verás lo que se añadirá antes de guardar nada.",
+    "howTo": "En Jira, abre tu lista de incidencias, elige Exportar y luego Exportar CSV (todos los campos).",
+    "choose": "Elegir un archivo CSV",
+    "reading": "Leyendo el archivo…",
+    "failed": "No se pudo leer ese archivo. Inténtalo de nuevo.",
+    "newTickets": "{count, plural, one {# ticket nuevo para añadir} other {# tickets nuevos para añadir}}",
+    "nothingNew": "No hay nada nuevo que añadir de este archivo.",
+    "alreadyHere": "{count, plural, one {# incidencia ya se importó} other {# incidencias ya se importaron}} antes y se dejarán como están.",
+    "problemsTitle": "{count, plural, one {# fila no se puede leer} other {# filas no se pueden leer}} y se dejarán fuera",
+    "line": "Línea {line}",
+    "problems": {
+      "noSummary": "No tiene resumen.",
+      "noKey": "No tiene clave de incidencia.",
+      "badKey": "La clave no tiene la forma ABC-12.",
+      "badDueDate": "Daybook no puede leer la fecha de vencimiento.",
+      "duplicateKey": "La misma clave aparece en una línea anterior."
+    },
+    "columns": {
+      "key": "Clave",
+      "title": "Resumen",
+      "priority": "Prioridad",
+      "status": "Estado",
+      "due": "Vence"
+    },
+    "noDue": "Ninguna",
+    "more": "Y {count} más.",
+    "labelsNote": "Daybook aún no tiene etiquetas, así que las etiquetas van al final de cada descripción.",
+    "save": "Añadir {count, plural, one {# ticket} other {# tickets}}",
+    "saving": "Añadiendo…",
+    "another": "Elegir otro archivo",
+    "added": "{count, plural, one {# ticket añadido} other {# tickets añadidos}} desde Jira.",
+    "openBoard": "Abrir el tablero",
+    "saveFailed": "No se añadió nada. Inténtalo de nuevo."
   }
 }

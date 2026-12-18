@@ -67,6 +67,9 @@ test.describe("plan a time and drag on a phone", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(title);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await page
       .getByRole("button", { name: new RegExp(title) })
       .first()

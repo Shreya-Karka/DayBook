@@ -7,12 +7,69 @@ a minor bump (0.1 to 0.2) can change behaviour.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
+Release 2: a new look, Insights, installing on a phone, and importing from
+Jira.
+
+### Added
+
+- A privacy policy at /privacy and terms of service at /terms (DB-220), open
+  to everyone and linked from the home page footer. Google needs both before
+  Daybook's Google sign-in can be published.
+- Install Daybook on your phone (DB-227): the app can be added to the home
+  screen and opens full screen. A one-time tip on phones shows how. When the
+  connection drops, pages show a clear "You're offline" message and the app
+  shows a banner. The service worker keeps only built files and icons,
+  never pages or ticket data, and signing out clears its cache.
+- Import from Jira in Settings (DB-228). Pick a Jira CSV export (up to 500
+  issues and 2 MB) and see what will be added before anything is saved.
+  Summary, description, priority, status and due date come across; labels go
+  at the end of the description, since Daybook has no labels yet. Rows that
+  can't be read are listed with the reason and left out, the rest are added
+  all at once or not at all, and importing the same file again skips issues
+  already brought in, matched on the Jira key.
+- Insights (DB-226), next to the weekly review: planned hours against the
+  part that got done, for the chosen week and the week before, planned time
+  split by urgency, and the tickets moved twice or more, so they can be
+  split or dropped. Planned hours match the weekly review.
+
 ### Changed
 
+- A warmer, more colourful look (DB-222, DB-223, DB-224), taken from the logo:
+  a cream background, sage and lime highlights, and coral for urgent work.
+  Planned time on the calendar is green and urgent blocks are coral. Today
+  opens on a tinted header card, side panels get coloured icons, board
+  columns and cards show their colour, and the weekly review's counts sit on
+  coloured tiles. The landing and sign-in pages share the same soft colour.
+  Every text colour still meets WCAG AA in light and dark, checked by a new
+  unit test that reads the stylesheet.
 - New Daybook logo (DB-219): a green D holding a lime block of time, with a
   coral clock, on a soft sage square. It is the header mark, the browser tab
   icon and the home-screen icon, and Daybook can now be added to a phone's
   home screen with its own name and icon.
+
+### Fixed
+
+- Today's planned-time bar said "of 8h planned" with the amount missing when
+  nothing was planned; it now says "0m of 8h planned" (DB-257).
+- The sign-in page's Terms and Privacy Policy words now link to those pages
+  (DB-231), and the line shows on every sign-in screen.
+- The sample day on the home page shows today's date in the visitor's
+  language, not a fixed "Tue 15" (DB-232).
+- A 15-minute ticket on the calendar was a thin sliver, too small to tap on
+  a phone. Planned blocks are now at least 28px tall (DB-262).
+- With Reduce Motion on, the ticket panel no longer slides in on Safari; it
+  appears in place (DB-263).
+
+### Tests
+
+- Every browser test now also runs in Firefox, Safari, on an iPhone and on
+  an Android phone, every night and on every pull request (DB-258).
+- New checks for security headers, signed-out access to the API and page
+  speed, run on the fresh build and on each environment (DB-258).
+- New integration tests for the Jira import and Insights on a real database
+  (DB-258).
 
 ## [1.1.1] - 2026-12-15
 
@@ -116,7 +173,8 @@ Neon branches (DB-184).
 - The prototype backlog (WP-1 to WP-21) is archived in `docs/archive/prototype-plan/`.
   Its code is reused under the new Jira tickets DB-14 to DB-43.
 
-[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Shreya-Karka/DayBook/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Shreya-Karka/DayBook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Shreya-Karka/DayBook/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Shreya-Karka/DayBook/releases/tag/v1.0.0

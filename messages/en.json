@@ -24,7 +24,15 @@
     "didntSave": "That didn't save. Please try again.",
     "missingTicket": "Couldn't open {key}. It may have been deleted, finished more than two weeks ago, or be in another workspace.",
     "checklistFull": "A checklist can have up to {max} items.",
-    "checklistChanged": "The checklist changed meanwhile. Refresh and try again."
+    "checklistChanged": "The checklist changed meanwhile. Refresh and try again.",
+    "import": {
+      "tooBig": "That file is over 2 MB. Export fewer issues and try again.",
+      "empty": "That file has no issues in it.",
+      "notJira": "That doesn't look like a Jira export. It needs Summary and Issue key columns.",
+      "tooManyRows": "That file has more than 500 issues. Export fewer and try again.",
+      "badQuotes": "That file couldn't be read: a quote mark is never closed. Export it from Jira again.",
+      "changed": "Some of these tickets were imported meanwhile, so nothing was saved. Please try again."
+    }
   },
   "meta": {
     "description": "Your tickets and your time in one place: a board for what matters, a calendar for when it happens.",
@@ -36,7 +44,8 @@
       "settings": "Settings",
       "signIn": "Sign in",
       "checkEmail": "Check your email",
-      "review": "Weekly review"
+      "review": "Weekly review",
+      "insights": "Insights"
     }
   },
   "common": {
@@ -84,7 +93,8 @@
     "footer": "© {year} Daybook",
     "preview": {
       "label": "Example of a planned day in Daybook",
-      "day": "Today · Tue 15",
+      "day": "Today · {date}",
+      "today": "Today",
       "load": "5h 30m of 8h",
       "standup": "Standup",
       "meeting": "Meeting",
@@ -107,7 +117,7 @@
       "demo": "Sign-in with Google and email isn't set up here yet. You can try the demo.",
       "none": "Sign-in isn't set up on this server yet."
     },
-    "terms": "By continuing you agree to Daybook's Terms and Privacy Policy.",
+    "terms": "By continuing you agree to Daybook's <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     "errors": {
       "OAuthAccountNotLinked": "This email already signs in another way. Use the same method you used before.",
       "AccessDenied": "Sign-in was cancelled or not allowed. Please try again.",
@@ -654,6 +664,160 @@
     "summary": {
       "heading": "Week of {week}",
       "hours": "Planned work: {planned}. Meetings: {meetings}."
+    },
+    "views": {
+      "label": "Review views",
+      "week": "Week",
+      "insights": "Insights"
     }
+  },
+  "legal": {
+    "updated": "Last updated {date}",
+    "back": "Back to Daybook",
+    "contactFallback": "the support email shown on Google's sign-in screen for Daybook",
+    "contact": "Questions? Email {contact}.",
+    "privacyLink": "Privacy",
+    "termsLink": "Terms",
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "What Daybook stores, why, and how to delete it.",
+      "intro": "This page explains what Daybook keeps about you and why. We keep as little as we can.",
+      "policyLink": "Read Google's policy",
+      "sections": {
+        "collect": {
+          "title": "What Daybook stores",
+          "text": "Your name, email address and profile picture from Google, or only your email address if you sign in with an email link. Then the work you add: workspaces, tickets, notes, checklists, planned times, and settings such as your time zone and language."
+        },
+        "calendar": {
+          "title": "Google Calendar",
+          "text": "If you connect Google Calendar, Daybook asks only for permission to see when you're busy. It uses those busy times to suggest open time for your work. Daybook can't see event titles, descriptions, places or guests, never creates or changes calendar events, and doesn't save your busy times. You can disconnect in Daybook at any time, which also removes Daybook's access on Google's side."
+        },
+        "google": {
+          "title": "Google user data",
+          "text": "Daybook's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
+        },
+        "use": {
+          "title": "How your data is used",
+          "text": "Only to run Daybook for you: to sign you in, show your plan and suggest times. There are no ads, and no tracking or analytics tools."
+        },
+        "share": {
+          "title": "Who can see it",
+          "text": "Daybook doesn't sell your data or share it with anyone for their own use. A few services run Daybook for us: Vercel hosts the app, Neon stores the database, and Resend sends sign-in emails. If you share a workspace, its members can see that workspace's tickets."
+        },
+        "delete": {
+          "title": "Deleting your data",
+          "text": "Your data stays while you have an account. To delete your account and everything in it, email {contact}. We'll delete it and confirm by email."
+        },
+        "security": {
+          "title": "Security",
+          "text": "Everything is sent over HTTPS. Google access tokens stay on Daybook's server and are never sent to your browser."
+        },
+        "changes": {
+          "title": "Changes",
+          "text": "If this policy changes, we'll update this page and the date at the top."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of service",
+      "description": "The simple rules for using Daybook.",
+      "intro": "By using Daybook you agree to these terms. They're short on purpose.",
+      "sections": {
+        "use": {
+          "title": "Using Daybook",
+          "text": "Daybook is a planner for your own work. It's free while in beta. Use it lawfully and don't try to break it, overload it or get into other people's accounts."
+        },
+        "content": {
+          "title": "Your content",
+          "text": "What you add to Daybook stays yours. You let Daybook store and show it to you, and to the members of any workspace you share, so the app can work."
+        },
+        "account": {
+          "title": "Your account",
+          "text": "Keep your sign-in safe. You can stop using Daybook at any time and ask us to delete your account, as the privacy policy explains."
+        },
+        "service": {
+          "title": "The service",
+          "text": "Daybook is offered as it is, without warranties. It may change, pause or stop, and we can't promise it will always be available or free of mistakes. Keep your own copy of anything important."
+        },
+        "liability": {
+          "title": "Liability",
+          "text": "As far as the law allows, Daybook isn't responsible for indirect losses, such as missed deadlines or lost work, that come from using it."
+        },
+        "changes": {
+          "title": "Changes",
+          "text": "If these terms change, we'll update this page and the date at the top. Using Daybook after a change means you accept the new terms."
+        }
+      }
+    }
+  },
+  "insights": {
+    "title": "Insights",
+    "intro": "Where your planned time went, next to the week before.",
+    "planned": "Planned",
+    "done": "Done",
+    "movedOften": "Moved twice or more",
+    "doneOf": "{percent}% of planned",
+    "upOnLastWeek": "Up {percent}% on last week",
+    "downOnLastWeek": "Down {percent}% on last week",
+    "sameAsLastWeek": "Same as last week",
+    "noLastWeek": "Nothing to compare with last week",
+    "plannedVsDone": "Planned and done",
+    "thisWeek": "This week",
+    "lastWeek": "Last week",
+    "weekOf": "Week of {week}",
+    "doneOfPlanned": "{done} done of {planned}",
+    "byPriority": "Where planned time went",
+    "byPriorityNote": "Split by urgency.",
+    "nothingPlanned": "Nothing was planned this week.",
+    "mostMoved": "Most moved",
+    "mostMovedHint": "Work that keeps moving may be too big or no longer needed. Think about splitting it or dropping it.",
+    "noneMoved": "Nothing moved twice. Your plans are holding.",
+    "failed": "Couldn't load insights. Try again in a moment.",
+    "loading": "Loading insights"
+  },
+  "pwa": {
+    "offline": "You're offline. Changes won't save until you're back online.",
+    "hintLabel": "Install Daybook",
+    "hintTitle": "Add Daybook to your home screen",
+    "hintAndroid": "Open your day plan in one tap, like any other app.",
+    "hintIos": "Tap Share in Safari, then Add to Home Screen, to open your day plan in one tap.",
+    "install": "Install",
+    "dismiss": "Close the install tip"
+  },
+  "import": {
+    "title": "Import from Jira",
+    "hint": "Bring your tickets over from a Jira CSV export, up to 500 issues and 2 MB. You'll see what will be added before anything is saved.",
+    "howTo": "In Jira, open your issue list, choose Export, then Export CSV (all fields).",
+    "choose": "Choose a CSV file",
+    "reading": "Reading the file…",
+    "failed": "That file couldn't be read. Please try again.",
+    "newTickets": "{count, plural, one {# new ticket to add} other {# new tickets to add}}",
+    "nothingNew": "There's nothing new to add from this file.",
+    "alreadyHere": "{count, plural, one {# issue was} other {# issues were}} imported before and will be left as they are.",
+    "problemsTitle": "{count, plural, one {# row can't be read} other {# rows can't be read}} and will be left out",
+    "line": "Line {line}",
+    "problems": {
+      "noSummary": "It has no summary.",
+      "noKey": "It has no issue key.",
+      "badKey": "The issue key isn't like ABC-12.",
+      "badDueDate": "The due date isn't one Daybook can read.",
+      "duplicateKey": "The same issue key is on an earlier line."
+    },
+    "columns": {
+      "key": "Key",
+      "title": "Summary",
+      "priority": "Priority",
+      "status": "Status",
+      "due": "Due"
+    },
+    "noDue": "None",
+    "more": "And {count} more.",
+    "labelsNote": "Daybook has no labels yet, so labels go at the end of each description.",
+    "save": "Add {count, plural, one {# ticket} other {# tickets}}",
+    "saving": "Adding…",
+    "another": "Choose another file",
+    "added": "{count, plural, one {# ticket was} other {# tickets were}} added from Jira.",
+    "openBoard": "Open the board",
+    "saveFailed": "Nothing was added. Please try again."
   }
 }

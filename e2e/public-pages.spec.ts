@@ -71,3 +71,35 @@ test.describe("in Spanish (DB-163)", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });
+
+test("privacy policy and terms open without signing in (DB-220)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
+  await expect(page.getByText(/only for permission to see when you're busy/)).toBeVisible();
+
+  await page.goto("/terms");
+  await expect(page.getByRole("heading", { level: 1, name: "Terms of service" })).toBeVisible();
+});
+
+test("the sign-in page links to the terms and privacy policy (DB-231)", async ({ page }) => {
+  await page.goto("/signin");
+  await page.getByRole("link", { name: "Terms", exact: true }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+
+  await page.goto("/signin");
+  await page.getByRole("link", { name: "Privacy Policy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+});
+
+test("the sample day on the landing page shows today's date (DB-232)", async ({ page }) => {
+  await page.goto("/");
+  const today = await page.evaluate(() => {
+    const parts = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric" }).formatToParts(
+      new Date(),
+    );
+    return `${parts.find((p) => p.type === "weekday")?.value} ${parts.find((p) => p.type === "day")?.value}`;
+  });
+  await expect(page.getByText(`Today · ${today}`)).toBeVisible();
+});

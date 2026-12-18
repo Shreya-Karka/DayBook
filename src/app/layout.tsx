@@ -6,6 +6,7 @@ import { formatLocale } from "@/i18n/formats";
 import { RegionProvider } from "@/i18n/RegionProvider";
 import { Inter, Inter_Tight } from "next/font/google";
 import { MotionProvider } from "@/components/ui/MotionProvider";
+import { ServiceWorkerRegister } from "@/features/pwa/components/ServiceWorkerRegister";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#00463c" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1412" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1513" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider>
           <RegionProvider region={region}>
             <MotionProvider>{children}</MotionProvider>
+            <ServiceWorkerRegister />
           </RegionProvider>
         </NextIntlClientProvider>
       </body>

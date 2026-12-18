@@ -98,6 +98,8 @@ test.describe("demo journey", () => {
     await expect(page).toHaveURL(/\/app\/[^/]+\/calendar$/);
     await expect(page.getByRole("heading", { level: 1, name: "Calendar" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "To plan" })).toBeVisible();
+    // Phones open on one day, so pick the week first (DB-258).
+    await page.getByRole("radio", { name: "Week" }).click();
     await expect(page.locator("[data-day]")).toHaveCount(7);
     await page.getByRole("radio", { name: "Day" }).click();
     await expect(page.locator("[data-day]")).toHaveCount(1);
@@ -111,6 +113,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(`${title} today 3pm 30m`);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await expect(page.getByText(title).first()).toBeVisible();
 
     await page.getByRole("link", { name: "Calendar" }).click();
@@ -131,6 +136,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(title);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await expect(page.getByText(title).first()).toBeVisible();
   });
   test("finishing a repeating ticket adds the next one (DB-199)", async ({ page }) => {
@@ -141,6 +149,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(`${title} every day`);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await page.getByText(title).first().click();
 
     const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
@@ -165,6 +176,9 @@ test.describe("demo journey", () => {
     const box = page.getByRole("textbox", { name: "Add work" });
     await box.fill(title);
     await box.press("Enter");
+    // The box clears only once the ticket is saved. Until then the preview
+    // under the box shows the same title, and a click there opens nothing.
+    await expect(box).toHaveValue("");
     await page.getByText(title).first().click();
 
     const panel = page.getByRole("dialog", { name: new RegExp(`: ${title}$`) });
@@ -205,5 +219,34 @@ test.describe("demo journey", () => {
     await page.getByRole("button", { name: "Plan open work" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
+  });
+
+  test("Insights compares this week with the last one (DB-226)", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Screens" })
+      .getByRole("link", { name: "Review", exact: true })
+      .click();
+    await page
+      .getByRole("navigation", { name: "Review views" })
+      .getByRole("link", { name: "Insights" })
+      .click();
+    await expect(page).toHaveURL(/\/review\/insights$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Insights" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Planned and done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Most moved" })).toBeVisible();
+    // Review stays the active screen in the menu while Insights is open.
+    await expect(
+      page
+        .getByRole("navigation", { name: "Screens" })
+        .getByRole("link", { name: "Review", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+
+    await page.getByRole("button", { name: "Previous week" }).click();
+    await expect(page.getByText(/^This week, /)).toHaveCount(0);
+    await page
+      .getByRole("navigation", { name: "Review views" })
+      .getByRole("link", { name: "Week" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "Weekly review" })).toBeVisible();
   });
 });

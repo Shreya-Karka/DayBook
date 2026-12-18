@@ -3,33 +3,21 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import useSWR from "swr";
-import { Button, IconButton } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 import { fetcher } from "@/lib/http-client";
 import { formatDuration } from "@/lib/dates";
-import { addDayKey, dayInZone } from "@/lib/zoned-time";
-import { weekStart } from "@/features/calendar-view/calendar-view";
 import { PlanDialog } from "@/features/scheduling/components/PlanDialog";
-import { useFormats } from "@/features/settings/hooks/useFormats";
-import { settingsKey, type UserSettingsDto } from "@/features/settings/settings.types";
 import { PriorityDot } from "@/features/tickets/components/PriorityPill";
 import { TicketPanelHost } from "@/features/tickets/components/TicketPanelHost";
 import { useOpenTicket } from "@/features/tickets/hooks/useOpenTicket";
 import { useWorkspaceTickets } from "@/features/tickets/hooks/useWorkspaceTickets";
 import { summaryText } from "../review.rules";
 import { reviewKey, type ReviewTicketDto, type WeekReviewDto } from "../review.types";
-
-/** "Dec 7 – 13" (or across months and years as needed), from day keys. */
-function weekLabel(first: string, last: string, locale: string): string {
-  const d = (k: string) => new Date(`${k}T12:00:00Z`);
-  return new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).formatRange(d(first), d(last));
-}
+import { ReviewViews } from "./ReviewViews";
+import { useChosenWeek, WeekPicker } from "./WeekPicker";
 
 /**
  * The weekly review (DB-201): what got finished, what moved and what is
@@ -40,25 +28,17 @@ function weekLabel(first: string, last: string, locale: string): string {
 export function ReviewScreen({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations();
   const toast = useToast();
-  const { locale, weekStart: firstDay } = useFormats();
-  const { data: settings } = useSWR<UserSettingsDto>(settingsKey, fetcher);
+  const picker = useChosenWeek();
+  const { ready, week, isThisWeek, label, locale } = picker;
   const data = useWorkspaceTickets(workspaceId);
   const [openId, setOpenId] = useOpenTicket(data);
   const [planning, setPlanning] = useState(false);
-
-  const today = dayInZone(new Date(), settings?.timeZone ?? "UTC");
-  const thisWeek = weekStart(today, firstDay);
-  const [chosen, setChosen] = useState<string | null>(null);
-  const week = chosen ?? thisWeek;
-  const isThisWeek = week === thisWeek;
 
   const {
     data: review,
     error,
     mutate,
-  } = useSWR<WeekReviewDto>(settings ? reviewKey(workspaceId, week) : null, fetcher);
-
-  const label = weekLabel(week, addDayKey(week, 6), locale);
+  } = useSWR<WeekReviewDto>(ready ? reviewKey(workspaceId, week) : null, fetcher);
   const empty = review && review.finished.length + review.moved.length + review.open.length === 0;
 
   async function copySummary() {
@@ -86,34 +66,11 @@ export function ReviewScreen({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <ReviewViews workspaceId={workspaceId} current="week" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">{t("review.title")}</h1>
-          <div className="mt-1 flex items-center gap-1">
-            <IconButton
-              aria-label={t("review.previous")}
-              size="sm"
-              onClick={() => setChosen(addDayKey(week, -7))}
-            >
-              <Icon name="chevronLeft" size={16} />
-            </IconButton>
-            <p className="text-muted min-w-32 text-center text-sm font-medium" aria-live="polite">
-              {isThisWeek ? t("review.thisWeek", { week: label }) : label}
-            </p>
-            <IconButton
-              aria-label={t("review.next")}
-              size="sm"
-              disabled={isThisWeek || week > thisWeek}
-              onClick={() => setChosen(addDayKey(week, 7))}
-            >
-              <Icon name="chevronRight" size={16} />
-            </IconButton>
-            {!isThisWeek && (
-              <Button size="sm" variant="ghost" onClick={() => setChosen(null)}>
-                {t("review.backToThisWeek")}
-              </Button>
-            )}
-          </div>
+          <WeekPicker picker={picker} />
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => void copySummary()} disabled={!review}>
@@ -147,9 +104,16 @@ export function ReviewScreen({ workspaceId }: { workspaceId: string }) {
                 ["open", review.open.length],
               ] as const
             ).map(([name, count]) => (
-              <div key={name} className="bg-surface shadow-card rounded-2xl px-4 py-3">
-                <dt className="text-muted text-xs font-medium">{t(`review.${name}`)}</dt>
-                <dd className="font-display text-2xl font-bold tabular-nums">{count}</dd>
+              <div
+                key={name}
+                className={cn("shadow-card rounded-3xl px-4 py-4 sm:px-5", STAT_TILE[name])}
+              >
+                <dt className="text-muted text-xs font-semibold sm:text-sm">
+                  {t(`review.${name}`)}
+                </dt>
+                <dd className="font-display mt-1 text-3xl font-bold tabular-nums sm:text-4xl">
+                  {count}
+                </dd>
               </div>
             ))}
           </dl>
@@ -222,7 +186,7 @@ function HoursBars({ review, locale }: { review: WeekReviewDto; locale: string }
   return (
     <section
       aria-labelledby="review-hours"
-      className="bg-surface shadow-card flex flex-col gap-3 rounded-2xl px-5 py-4"
+      className="bg-surface shadow-card border-line flex flex-col gap-3 rounded-3xl border px-5 py-5"
     >
       <h2 id="review-hours" className="font-display text-lg font-bold">
         {t("review.hours")}
@@ -311,3 +275,10 @@ function Group<T extends ReviewTicketDto>({
     </section>
   );
 }
+
+/** The three counts each get a colour: finished green, moved amber, still open plain (DB-224). */
+const STAT_TILE = {
+  finished: "bg-success-soft",
+  moved: "bg-high-soft",
+  open: "bg-surface border border-line",
+} as const;

@@ -1,6 +1,6 @@
 {
   "name": "daybook",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "Ticket tracking and time-blocking in one planner: a board for urgency and status, a week calendar for when the work happens.",
   "scripts": {
@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm test",
     "test:e2e": "playwright test",
+    "screens": "playwright test -c playwright.screens.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:migrate": "prisma migrate dev",

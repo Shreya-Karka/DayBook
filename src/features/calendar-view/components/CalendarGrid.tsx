@@ -9,7 +9,6 @@ import { MINUTE } from "@/lib/dates";
 import type { BusyBlockDto } from "@/features/calendar/calendar.types";
 import { formatTimeRange } from "@/features/scheduling/scheduling.format";
 import type { UserSettingsDto } from "@/features/settings/settings.types";
-import { PRIORITY_STYLE } from "@/features/tickets/ticket.format";
 import { ChecklistBadge } from "@/features/checklists/components/TicketChecklist";
 import type { TicketDto, TicketPriority } from "@/features/tickets/ticket.types";
 import {
@@ -30,6 +29,12 @@ import {
 
 /** Height of one hour on screen. */
 export const HOUR_PX = 48;
+/**
+ * Shortest a planned block is drawn: its button is then at least 24px tall,
+ * the smallest tap target WCAG 2.5.8 allows (DB-262). A 15-minute ticket
+ * would otherwise be a 10px sliver that a finger can't hit.
+ */
+export const MIN_BLOCK_PX = 28;
 
 export interface DragInfo {
   ticket: TicketDto;
@@ -57,11 +62,15 @@ export function slotAtPoint(
   return { day, minute: dropMinute(y, HOUR_PX, grabOffsetPx, durationMinutes) };
 }
 
+/**
+ * Planned time reads as green, and urgent work stands out in coral (DB-224).
+ * The edge shows the urgency; the text stays ink, which is readable on both.
+ */
 const EDGE: Record<TicketPriority, string> = {
-  URGENT: "border-urgent",
+  URGENT: "border-coral",
   HIGH: "border-high",
   MEDIUM: "border-medium",
-  LOW: "border-low",
+  LOW: "border-sage",
 };
 
 interface Block {
@@ -357,7 +366,7 @@ export function CalendarGrid({
                   const laid = lanes.get(b.id) ?? { lane: 0, lanes: 1 };
                   const style = {
                     top: px(b.seg.startMin),
-                    height: Math.max(px(b.seg.endMin - b.seg.startMin), 14),
+                    height: Math.max(px(b.seg.endMin - b.seg.startMin), MIN_BLOCK_PX),
                     left: `${(laid.lane / laid.lanes) * 100}%`,
                     width: `${100 / laid.lanes}%`,
                   };
@@ -443,10 +452,12 @@ export function CalendarGrid({
                           "shadow-card flex h-full w-full cursor-grab flex-col overflow-hidden border-l-4 px-2 py-1 text-left text-xs active:cursor-grabbing",
                           // Done work is greyed with a line through, not faded, so
                           // its text still meets contrast (DB-159).
+                          EDGE[t.priority],
                           t.status === "DONE"
                             ? "bg-surface-2 text-muted line-through"
-                            : PRIORITY_STYLE[t.priority].pill,
-                          EDGE[t.priority],
+                            : t.priority === "URGENT"
+                              ? "bg-urgent-soft text-ink"
+                              : "bg-success-soft text-ink",
                           b.seg.fromBefore ? "rounded-t-none" : "rounded-t-lg",
                           b.seg.goesOn ? "rounded-b-none" : "rounded-b-lg",
                           openId === t.id && "ring-accent ring-2",
@@ -501,10 +512,10 @@ export function CalendarGrid({
                 {line?.day === day && (
                   <div
                     aria-hidden
-                    className="bg-urgent pointer-events-none absolute inset-x-0 z-30 h-0.5"
+                    className="bg-coral pointer-events-none absolute inset-x-0 z-30 h-0.5"
                     style={{ top: px(line.minute) }}
                   >
-                    <span className="bg-urgent absolute -top-1 -left-1 size-2.5 rounded-full" />
+                    <span className="bg-coral absolute -top-1 -left-1 size-2.5 rounded-full" />
                   </div>
                 )}
               </div>

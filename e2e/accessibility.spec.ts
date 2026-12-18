@@ -21,7 +21,24 @@ const themes = ["light", "dark"] as const;
 /** Scans the page and returns one readable line per serious or critical problem. */
 async function blockingProblems(page: Page) {
   // Let slide and fade animations finish, so colours are read at full strength.
+  // Slower phones (Safari on iPhone) need longer than a fixed pause (DB-258).
+  // Colour changes also fade (a tab turning lime as you open it). Turn those
+  // fades off so axe reads the final colours, not a mix half-way (DB-264).
+  await page.addStyleTag({
+    content: "*, *::before, *::after { transition: none !important; }",
+  });
   await page.waitForTimeout(400);
+  await page
+    .waitForFunction(
+      () =>
+        document.getAnimations().every((a) => a.playState !== "running") &&
+        [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].every(
+          (d) => getComputedStyle(d).opacity === "1",
+        ),
+      undefined,
+      { timeout: 3_000 },
+    )
+    .catch(() => undefined);
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   return violations
     .filter((v) => BLOCKING.has(v.impact ?? ""))
@@ -91,6 +108,17 @@ for (const size of sizes) {
             expect(await blockingProblems(page)).toEqual([]);
           });
         }
+
+        test("Insights", async ({ page }) => {
+          await openScreen(page, "Review");
+          await page
+            .getByRole("navigation", { name: "Review views" })
+            .getByRole("link", { name: "Insights" })
+            .click();
+          await expect(page.getByRole("heading", { level: 1, name: "Insights" })).toBeVisible();
+          await expect(page.getByRole("heading", { name: "Planned and done" })).toBeVisible();
+          expect(await blockingProblems(page)).toEqual([]);
+        });
 
         test("ticket panel", async ({ page }) => {
           await openScreen(page, "Tickets");

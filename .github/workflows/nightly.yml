@@ -134,3 +134,151 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+  browsers:
+    # DB-258: every test again in Firefox, Safari's engine (WebKit), on an
+    # iPhone (Safari) and on an Android phone (Chrome), on a fresh build.
+    name: Browser tests in Firefox, Safari and on phones
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: daybook
+          POSTGRES_PASSWORD: daybook
+          POSTGRES_DB: daybook_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U daybook"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://daybook:daybook@localhost:5432/daybook_test
+      DIRECT_URL: postgresql://daybook:daybook@localhost:5432/daybook_test
+      AUTH_SECRET: ci-only-not-a-real-secret
+      AUTH_TRUST_HOST: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      DEMO_SIGNIN: "true"
+      VERCEL_ENV: preview
+      E2E_DEMO: "true"
+      E2E_ALL_BROWSERS: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Database migrations
+        run: npx prisma migrate deploy
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install the browsers for Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Browser tests in every browser
+        run: npx playwright test --project=firefox --project=webkit --project=iphone-safari --project=android-chrome
+
+      - name: Save the Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-browsers
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  environments:
+    # DB-258: smoke, security and speed checks on each deployed site. They
+    # read pages and change nothing. Dev, QA and Staging sit behind Vercel's
+    # login, so they run only once VERCEL_AUTOMATION_BYPASS_SECRET is saved
+    # (see docs/environments.md); until then those steps are skipped with a
+    # notice. Production is public. It gets the smoke tests only, because the
+    # security and speed checks include pages that arrive with v1.2.0.
+    name: Smoke tests on ${{ matrix.env }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - env: Dev
+            url: https://daybook-git-develop-shreyas-projects-4f4275e2.vercel.app
+            private: true
+            specs: e2e/public-pages.spec.ts e2e/security-and-speed.spec.ts
+          - env: QA
+            url: https://daybook-git-qa-shreyas-projects-4f4275e2.vercel.app
+            private: true
+            specs: e2e/public-pages.spec.ts e2e/security-and-speed.spec.ts
+          - env: Staging
+            url: https://daybook-git-staging-shreyas-projects-4f4275e2.vercel.app
+            private: true
+            specs: e2e/public-pages.spec.ts e2e/security-and-speed.spec.ts
+          - env: Prod
+            url: https://daybook-plan-everyday-tasks.vercel.app
+            private: false
+            # The privacy and terms pages (DB-220, DB-231) and the landing
+            # page's real date (DB-232) arrive on Prod with v1.2.0. Until then
+            # Prod shows a fixed "Tue 15". Drop this filter once v1.2.0 is live.
+            specs: e2e/public-pages.spec.ts --grep-invert "DB-220|DB-231|DB-232"
+    env:
+      E2E_BASE_URL: ${{ matrix.url }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+
+    steps:
+      - name: Check the site can be reached
+        id: gate
+        env:
+          PRIVATE: ${{ matrix.private }}
+        run: |
+          if [ "$PRIVATE" = "true" ] && [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::notice::${{ matrix.env }} is behind Vercel's login and no bypass secret is saved, so its checks were skipped."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci
+
+      - name: Install the browser for Playwright
+        if: steps.gate.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke, security and speed checks
+        if: steps.gate.outputs.run == 'true'
+        run: npx playwright test ${{ matrix.specs }}
+
+      - name: Save the Playwright report
+        if: ${{ !cancelled() && steps.gate.outputs.run == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.env }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore

@@ -80,14 +80,31 @@ test.describe("phone layout", () => {
     });
   }
 
+  test("Insights fits the screen and its buttons are easy to tap", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Screens" })
+      .getByRole("link", { name: "Review" })
+      .click();
+    await page
+      .getByRole("navigation", { name: "Review views" })
+      .getByRole("link", { name: "Insights" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "Insights" })).toBeVisible();
+    expect(await pageScrollsSideways(page)).toBe(false);
+    expect(await smallTapTargets(page)).toEqual([]);
+  });
+
   test("touch and hold a card to choose its column", async ({ page }) => {
     await page
       .getByRole("navigation", { name: "Screens" })
       .getByRole("link", { name: "Board" })
       .click();
+    // The demo account is shared by every browser test, and the desktop demo
+    // test moves "Try moving this ticket to Doing" while this one runs. Use a
+    // sample ticket that no test moves, so the two can't clash.
     const card = page
       .getByRole("region", { name: "To do column" })
-      .getByRole("button", { name: /Try moving this ticket to Doing/ });
+      .getByRole("button", { name: /^Add a follow-up to a ticket/ });
     await expect(card).toBeVisible();
     const box = await card.boundingBox();
     if (!box) throw new Error("The card has no size.");
